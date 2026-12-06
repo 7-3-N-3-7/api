@@ -43,6 +43,18 @@
       }
     }
   },
+  "contracts": {
+    "openapi": {
+      "enabled": true,
+      "backendSpecPath": "backend/target/openapi/openapi.json",
+      "committedSpecPath": "specs/openapi/openapi.json",
+      "frontendTypesPath": "frontend/src/generated/api-types.ts",
+      "headerPrefix": "// @openapi-sha256:",
+      "skipSdlcTag": "[skip sdlc]",
+      "directCommitBranchPrefixes": ["feature/"],
+      "prBranches": ["dev", "main"]
+    }
+  },
   "projectBoard": {
     "statuses": [
       "Backlog",

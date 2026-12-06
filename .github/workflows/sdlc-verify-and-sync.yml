@@ -110,9 +110,12 @@ jobs:
           path: |
             backend/target/cucumber-reports/cucumber-report.json
             backend/target/site/jacoco/jacoco.xml
+            backend/target/openapi/openapi.json
 
   frontend-verify:
     name: 2b. Frontend + SDLC Core Vitest (100% Istanbul) & Cucumber.js BDD
+    needs: [backend-verify]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control-plane repository (api, sdlc/ & specs/features/)
@@ -154,6 +157,22 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Download Backend OpenAPI Artifact & Verify Contract Parity
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: backend-verification-reports
+          path: backend/target
+
+      - name: Verify OpenAPI TypeScript Contract & Typecheck
+        working-directory: frontend
+        run: |
+          npm run check:api-types
+          npx tsc --noEmit
+        
+      - name: Verify Control-Plane OpenAPI Parity
+        run: npm run sdlc:verify-contracts
+
       - name: Run Vitest + Enforce 100% Istanbul Gate (All 4 Counters)
         working-directory: frontend
         run: npm run test:coverage
@@ -181,6 +200,7 @@ jobs:
           path: |
             frontend/reports/cucumber-report.json
             frontend/coverage/coverage-summary.json
+            frontend/src/generated/api-types.ts
 
   sdlc-gate:
     name: SDLC Full-Stack Gate

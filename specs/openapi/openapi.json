@@ -1,0 +1,6161 @@
+{
+  "components" : {
+    "schemas" : {
+      "AppointmentDto" : {
+        "properties" : {
+          "clientName" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "endTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "serviceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "startTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [
+              "SCHEDULED",
+              "CONFIRMED",
+              "COMPLETED",
+              "CANCELLED",
+              "NO_SHOW"
+            ],
+            "type" : "string"
+          },
+          "therapistName" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "clientName",
+          "startTime"
+        ],
+        "type" : "object"
+      },
+      "AppointmentGitCommitDto" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "branch" : {
+            "type" : "string"
+          },
+          "commitHash" : {
+            "type" : "string"
+          },
+          "fullHash" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "snapshot" : {
+            "type" : "string"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "author",
+          "branch",
+          "commitHash",
+          "fullHash",
+          "message",
+          "snapshot",
+          "timestamp"
+        ],
+        "type" : "object"
+      },
+      "ClientFinanceOverviewDto" : {
+        "properties" : {
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "gitHistory" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceGitCommitDto"
+            },
+            "type" : "array"
+          },
+          "installmentPlans" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InstallmentPlanDto"
+            },
+            "type" : "array"
+          },
+          "invoices" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceInvoiceItemDto"
+            },
+            "type" : "array"
+          },
+          "prepaidSavings" : {
+            "$ref" : "#/components/schemas/PrepaidSavingsDto"
+          },
+          "subscriptions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceSubscriptionDto"
+            },
+            "type" : "array"
+          },
+          "vippsAgreements" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VippsAgreementItemDto"
+            },
+            "type" : "array"
+          },
+          "vippsConfig" : {
+            "$ref" : "#/components/schemas/VippsConfigDto"
+          }
+        },
+        "required" : [
+          "clientUuid",
+          "gitHistory",
+          "installmentPlans",
+          "invoices",
+          "prepaidSavings",
+          "subscriptions",
+          "vippsAgreements",
+          "vippsConfig"
+        ],
+        "type" : "object"
+      },
+      "ClientJournalBundleDto" : {
+        "properties" : {
+          "allowedBranches" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "branchRestrictions" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clinicalNotes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TherapistClinicalNoteDto"
+            },
+            "type" : "array"
+          },
+          "customRestrictions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/JournalEntryDto"
+            },
+            "type" : "array"
+          },
+          "historyEndDate" : {
+            "type" : "string"
+          },
+          "historyFilterActive" : {
+            "type" : "boolean"
+          },
+          "historyStartDate" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "clientUuid",
+          "clinicalNotes",
+          "entries"
+        ],
+        "type" : "object"
+      },
+      "ClientOverviewAppointmentDto" : {
+        "properties" : {
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "cvrNumber" : {
+            "type" : "string"
+          },
+          "endTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "serviceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "startTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "therapistName" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "videoMeetingUrl" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ClientOverviewDto" : {
+        "properties" : {
+          "appointments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClientOverviewAppointmentDto"
+            },
+            "type" : "array"
+          },
+          "clientProfile" : {
+            "$ref" : "#/components/schemas/ClientProfileDto"
+          },
+          "handshakes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClientOverviewHandshakeDto"
+            },
+            "type" : "array"
+          },
+          "journals" : {
+            "items" : {
+              "$ref" : "#/components/schemas/JournalEntryDto"
+            },
+            "type" : "array"
+          },
+          "pcl5Tests" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+            },
+            "type" : "array"
+          },
+          "providerProfile" : {
+            "$ref" : "#/components/schemas/ProviderProfileDto"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderProfileDto"
+            },
+            "type" : "array"
+          },
+          "services" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [
+          "appointments",
+          "handshakes",
+          "journals",
+          "pcl5Tests",
+          "providers",
+          "services"
+        ],
+        "type" : "object"
+      },
+      "ClientOverviewHandshakeDto" : {
+        "properties" : {
+          "allowedBranches" : {
+            "type" : "string"
+          },
+          "allowedBranchesList" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "customRestrictions" : {
+            "type" : "string"
+          },
+          "customRestrictionsList" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "cvrNumber" : {
+            "type" : "string"
+          },
+          "grantedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "historyEndDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "historyStartDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "isCurrentlyValid" : {
+            "type" : "boolean"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "revokedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [
+              "PENDING",
+              "REQUESTED",
+              "ACTIVE",
+              "ACCEPTED",
+              "TERMINATED",
+              "REVOKED"
+            ],
+            "type" : "string"
+          },
+          "therapistName" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validTo" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ClientProfileDto" : {
+        "properties" : {
+          "dateOfBirth" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "homeAddress" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "phoneNumber" : {
+            "type" : "string"
+          },
+          "postalCode" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "email",
+          "fullName"
+        ],
+        "type" : "object"
+      },
+      "ClientTherapistHandshakeDto" : {
+        "properties" : {
+          "allowedBranches" : {
+            "type" : "string"
+          },
+          "branchRestrictions" : {
+            "type" : "string"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "customRestrictions" : {
+            "type" : "string"
+          },
+          "grantedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "historyEndDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "historyStartDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "revokedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [
+              "PENDING",
+              "REQUESTED",
+              "ACTIVE",
+              "ACCEPTED",
+              "TERMINATED",
+              "REVOKED"
+            ],
+            "type" : "string"
+          },
+          "therapistName" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validTo" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "status"
+        ],
+        "type" : "object"
+      },
+      "ClinicDirectoryDto" : {
+        "properties" : {
+          "organisations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrganisationDto"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderProfileDto"
+            },
+            "type" : "array"
+          },
+          "services" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [
+          "organisations",
+          "providers",
+          "services"
+        ],
+        "type" : "object"
+      },
+      "CreateInstallmentPlanRequestDto" : {
+        "properties" : {
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "installmentsCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "principalAmount" : {
+            "type" : "number"
+          }
+        },
+        "required" : [
+          "clientUuid",
+          "principalAmount"
+        ],
+        "type" : "object"
+      },
+      "CreateSubscriptionRequestDto" : {
+        "properties" : {
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "monthlyAmount" : {
+            "type" : "number"
+          },
+          "planName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "clientUuid",
+          "monthlyAmount"
+        ],
+        "type" : "object"
+      },
+      "CreateTherapistNoteRequestDto" : {
+        "properties" : {
+          "appointmentId" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "therapistName" : {
+            "type" : "string"
+          },
+          "therapistNote" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CreateTranslationEntryRequestDto" : {
+        "properties" : {
+          "locale" : {
+            "type" : "string"
+          },
+          "translationKey" : {
+            "type" : "string"
+          },
+          "translationValue" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "locale",
+          "translationKey",
+          "translationValue"
+        ],
+        "type" : "object"
+      },
+      "DeleteLocaleResponseDto" : {
+        "properties" : {
+          "deletedLocale" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "deletedLocale"
+        ],
+        "type" : "object"
+      },
+      "DeleteServiceResponseDto" : {
+        "properties" : {
+          "deletedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "deletedId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "deletedCount",
+          "deletedId"
+        ],
+        "type" : "object"
+      },
+      "FinanceCommitSnapshotDto" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "commitHash" : {
+            "type" : "string"
+          },
+          "fullHash" : {
+            "type" : "string"
+          },
+          "generalLedgerSnapshot" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "author",
+          "commitHash",
+          "fullHash",
+          "generalLedgerSnapshot",
+          "message",
+          "timestamp"
+        ],
+        "type" : "object"
+      },
+      "FinanceGitCommitDto" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "commitHash" : {
+            "type" : "string"
+          },
+          "fullHash" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "snapshot" : {
+            "type" : "string"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "author",
+          "commitHash",
+          "fullHash",
+          "message",
+          "snapshot",
+          "timestamp"
+        ],
+        "type" : "object"
+      },
+      "FinanceInvoiceItemDto" : {
+        "properties" : {
+          "accountId" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "amountGrossDkk" : {
+            "type" : "number"
+          },
+          "appointmentUuid" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string"
+          },
+          "creditNoteId" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "invoiceId" : {
+            "type" : "string"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "type" : "string"
+          },
+          "paymentId" : {
+            "type" : "string"
+          },
+          "referencedInvoiceCommitHash" : {
+            "type" : "string"
+          },
+          "refundReason" : {
+            "type" : "string"
+          },
+          "refundedAmount" : {
+            "type" : "number"
+          },
+          "reversalJournalEntryId" : {
+            "type" : "string"
+          },
+          "settlementJournalEntryId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "clientUuid",
+          "currency"
+        ],
+        "type" : "object"
+      },
+      "FinanceSubscriptionDto" : {
+        "properties" : {
+          "accountId" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "initialInvoiceId" : {
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "type" : "string"
+          },
+          "monthlyAmount" : {
+            "type" : "number"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subscriptionId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "currency",
+          "monthlyAmount",
+          "planName",
+          "status",
+          "subscriptionId"
+        ],
+        "type" : "object"
+      },
+      "GeneralLedgerSummaryDto" : {
+        "properties" : {
+          "chartOfAccounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GlAccountDto"
+            },
+            "type" : "array"
+          },
+          "gitHistory" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceGitCommitDto"
+            },
+            "type" : "array"
+          },
+          "journalEntries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GlJournalEntryDto"
+            },
+            "type" : "array"
+          },
+          "vippsAgreements" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VippsAgreementItemDto"
+            },
+            "type" : "array"
+          },
+          "vippsConfig" : {
+            "$ref" : "#/components/schemas/VippsConfigDto"
+          }
+        },
+        "required" : [
+          "chartOfAccounts",
+          "gitHistory",
+          "journalEntries",
+          "vippsAgreements",
+          "vippsConfig"
+        ],
+        "type" : "object"
+      },
+      "GitCommitDto" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "branch" : {
+            "type" : "string"
+          },
+          "commitHash" : {
+            "type" : "string"
+          },
+          "fullHash" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "snapshot" : {
+            "type" : "string"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "author",
+          "branch",
+          "commitHash",
+          "fullHash",
+          "message",
+          "snapshot",
+          "timestamp"
+        ],
+        "type" : "object"
+      },
+      "GlAccountDto" : {
+        "properties" : {
+          "balance" : {
+            "type" : "number"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "glCode" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "totalCredits" : {
+            "type" : "number"
+          },
+          "totalDebits" : {
+            "type" : "number"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "balance",
+          "code",
+          "glCode",
+          "name",
+          "totalCredits",
+          "totalDebits",
+          "type"
+        ],
+        "type" : "object"
+      },
+      "GlJournalEntryDto" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "comments" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string"
+          },
+          "creditAccountName" : {
+            "type" : "string"
+          },
+          "creditGlCode" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "debitAccountName" : {
+            "type" : "string"
+          },
+          "debitGlCode" : {
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "type" : "string"
+          },
+          "referenceId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "amount",
+          "createdAt",
+          "creditAccountName",
+          "creditGlCode",
+          "currency",
+          "debitAccountName",
+          "debitGlCode",
+          "journalEntryId"
+        ],
+        "type" : "object"
+      },
+      "HandshakeStatusUpdateRequestDto" : {
+        "properties" : {
+          "allowedBranches" : {
+            "type" : "string"
+          },
+          "branchRestrictions" : {
+            "type" : "string"
+          },
+          "customRestrictions" : {
+            "type" : "string"
+          },
+          "historyEndDate" : {
+            "type" : "string"
+          },
+          "historyStartDate" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [
+              "PENDING",
+              "REQUESTED",
+              "ACTIVE",
+              "ACCEPTED",
+              "TERMINATED",
+              "REVOKED"
+            ],
+            "type" : "string"
+          },
+          "validFrom" : {
+            "type" : "string"
+          },
+          "validTo" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "HealthStatusDto" : {
+        "properties" : {
+          "service" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "service",
+          "status"
+        ],
+        "type" : "object"
+      },
+      "I18nDictionaryDto" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "flag" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "locale" : {
+            "type" : "string"
+          },
+          "published" : {
+            "type" : "boolean"
+          },
+          "translations" : {
+            "additionalProperties" : {
+              "type" : "object"
+            },
+            "type" : "object"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "displayName",
+          "flag",
+          "locale",
+          "translations"
+        ],
+        "type" : "object"
+      },
+      "InstallmentPlanDto" : {
+        "properties" : {
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "installmentAmount" : {
+            "type" : "number"
+          },
+          "installmentsCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "invoiceId" : {
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "type" : "string"
+          },
+          "loanId" : {
+            "type" : "string"
+          },
+          "paidAmount" : {
+            "type" : "number"
+          },
+          "paidInstallments" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "principalAmount" : {
+            "type" : "number"
+          },
+          "remainingPrincipal" : {
+            "type" : "number"
+          },
+          "repaymentJournalEntryId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "currency",
+          "description",
+          "installmentsCount",
+          "loanId",
+          "paidInstallments",
+          "principalAmount",
+          "remainingPrincipal",
+          "status"
+        ],
+        "type" : "object"
+      },
+      "JournalEntryDto" : {
+        "properties" : {
+          "appointmentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "gitBranch" : {
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "moodRating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sharedTherapistUuids" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "sharedWithTherapists" : {
+            "type" : "boolean"
+          },
+          "timestamp" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "content",
+          "title"
+        ],
+        "type" : "object"
+      },
+      "JournalSharingUpdateRequestDto" : {
+        "properties" : {
+          "gitBranch" : {
+            "type" : "string"
+          },
+          "sharedTherapistUuids" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "sharedWithTherapists" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "LocaleSummaryDto" : {
+        "properties" : {
+          "completionPct" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "flag" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "locale" : {
+            "type" : "string"
+          },
+          "missingCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "published" : {
+            "type" : "boolean"
+          },
+          "totalKeysInDoc" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalReferenceKeys" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "translatedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "completionPct",
+          "displayName",
+          "flag",
+          "locale",
+          "missingCount",
+          "totalKeysInDoc",
+          "totalReferenceKeys",
+          "translatedCount"
+        ],
+        "type" : "object"
+      },
+      "ManagementKpiDto" : {
+        "properties" : {
+          "department" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "metricName" : {
+            "type" : "string"
+          },
+          "metricValue" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "unit" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "department",
+          "metricName",
+          "metricValue",
+          "unit"
+        ],
+        "type" : "object"
+      },
+      "MeUserContextDto" : {
+        "properties" : {
+          "canCreateServices" : {
+            "type" : "boolean"
+          },
+          "clientProfile" : {
+            "$ref" : "#/components/schemas/ClientProfileDto"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "isAdmin" : {
+            "type" : "boolean"
+          },
+          "isTherapist" : {
+            "type" : "boolean"
+          },
+          "missingProfileFields" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providerProfile" : {
+            "$ref" : "#/components/schemas/ProviderProfileDto"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "userUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "isAdmin",
+          "isTherapist",
+          "roles",
+          "userUuid"
+        ],
+        "type" : "object"
+      },
+      "OrganisationDto" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "cvrNumber" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "iban" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phoneNumber" : {
+            "type" : "string"
+          },
+          "postalCode" : {
+            "type" : "string"
+          },
+          "videoMeetingUrl" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "cvrNumber",
+          "name"
+        ],
+        "type" : "object"
+      },
+      "PageAppointmentDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AppointmentDto"
+            },
+            "type" : "array"
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "numberOfElements" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sort" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageClientProfileDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClientProfileDto"
+            },
+            "type" : "array"
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "numberOfElements" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sort" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageJournalEntryDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/JournalEntryDto"
+            },
+            "type" : "array"
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "numberOfElements" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sort" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageManagementKpiDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ManagementKpiDto"
+            },
+            "type" : "array"
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "numberOfElements" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sort" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PagePsychotraumatologyTestDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+            },
+            "type" : "array"
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "numberOfElements" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sort" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageUserDto" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UserDto"
+            },
+            "type" : "array"
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "numberOfElements" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sort" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Pageable" : {
+        "properties" : {
+          "page" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "sort" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "PageableObject" : {
+        "properties" : {
+          "offset" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "pageNumber" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paged" : {
+            "type" : "boolean"
+          },
+          "sort" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            },
+            "type" : "array"
+          },
+          "unpaged" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "PrepaidConsumeRequestDto" : {
+        "properties" : {
+          "appointmentUuid" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clinicalCommitHash" : {
+            "type" : "string"
+          },
+          "clips" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [
+          "clientUuid"
+        ],
+        "type" : "object"
+      },
+      "PrepaidSavingsDto" : {
+        "properties" : {
+          "balance" : {
+            "type" : "number"
+          },
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "clipUnitPrice" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "deductedAmount" : {
+            "type" : "number"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "invoiceId" : {
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "type" : "string"
+          },
+          "remainingClips" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "savingsAccountId" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "balance",
+          "clientUuid",
+          "currency",
+          "remainingClips",
+          "savingsAccountId"
+        ],
+        "type" : "object"
+      },
+      "PrepaidTopUpRequestDto" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clips" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "currency" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "amount",
+          "clientUuid"
+        ],
+        "type" : "object"
+      },
+      "ProviderProfileDto" : {
+        "properties" : {
+          "biography" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "iban" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "organisation" : {
+            "$ref" : "#/components/schemas/OrganisationDto"
+          },
+          "organisationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "userUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "videoMeetingUrl" : {
+            "type" : "string"
+          },
+          "workingHoursJson" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PsychotraumatologyTestDto" : {
+        "properties" : {
+          "answersJson" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "score" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "testType" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "timestamp" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "answersJson",
+          "clientUuid",
+          "score",
+          "severity",
+          "testType"
+        ],
+        "type" : "object"
+      },
+      "RefundInvoiceRequestDto" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "RepayInstallmentRequestDto" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "ReplaceTranslationsRequestDto" : {
+        "properties" : {
+          "translations" : {
+            "additionalProperties" : {
+              "type" : "object"
+            },
+            "type" : "object"
+          }
+        },
+        "required" : [
+          "translations"
+        ],
+        "type" : "object"
+      },
+      "SecureDataDto" : {
+        "properties" : {
+          "data" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "data"
+        ],
+        "type" : "object"
+      },
+      "ServiceDto" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "organisation" : {
+            "$ref" : "#/components/schemas/OrganisationDto"
+          },
+          "organisationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "provider" : {
+            "$ref" : "#/components/schemas/ProviderProfileDto"
+          },
+          "providerProfileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "durationMinutes",
+          "name"
+        ],
+        "type" : "object"
+      },
+      "ServiceUpsertRequestDto" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "descriptionDa" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameDa" : {
+            "type" : "string"
+          },
+          "organisationId" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "priceDkk" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "providerProfileId" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "type" : "string"
+          },
+          "userUuid" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SessionBillingRequestDto" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "amountGrossDkk" : {
+            "type" : "number"
+          },
+          "appointmentUuid" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clinicalCommitHash" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "payImmediately" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [
+          "clientUuid"
+        ],
+        "type" : "object"
+      },
+      "SortObject" : {
+        "properties" : {
+          "ascending" : {
+            "type" : "boolean"
+          },
+          "direction" : {
+            "type" : "string"
+          },
+          "ignoreCase" : {
+            "type" : "boolean"
+          },
+          "nullHandling" : {
+            "type" : "string"
+          },
+          "property" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TherapistClinicalNoteDto" : {
+        "properties" : {
+          "appointmentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "authorTherapistName" : {
+            "type" : "string"
+          },
+          "authorTherapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "confidentialMarkdown" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "organisationName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TherapistOnboardingRequestDto" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "bioDa" : {
+            "type" : "string"
+          },
+          "biography" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "cvrNumber" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "iban" : {
+            "type" : "string"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "phoneNumber" : {
+            "type" : "string"
+          },
+          "postalCode" : {
+            "type" : "string"
+          },
+          "userUuid" : {
+            "type" : "string"
+          },
+          "videoMeetingUrl" : {
+            "type" : "string"
+          },
+          "workingHoursJson" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "cvrNumber"
+        ],
+        "type" : "object"
+      },
+      "TherapistOverviewAppointmentDto" : {
+        "properties" : {
+          "clientAddress" : {
+            "type" : "string"
+          },
+          "clientEmail" : {
+            "type" : "string"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "clientPhone" : {
+            "type" : "string"
+          },
+          "clientPostalCode" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "endTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "serviceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "startTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "videoMeetingUrl" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TherapistOverviewClientDto" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "allowedBranches" : {
+            "type" : "string"
+          },
+          "branchRestrictions" : {
+            "type" : "string"
+          },
+          "customRestrictions" : {
+            "type" : "string"
+          },
+          "dob" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "handshakeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "handshakeStatus" : {
+            "type" : "string"
+          },
+          "latestMood" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "latestPcl5Score" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "latestPcl5Severity" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nextAppointment" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "postalCode" : {
+            "type" : "string"
+          },
+          "uuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TherapistOverviewDto" : {
+        "properties" : {
+          "appointments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TherapistOverviewAppointmentDto"
+            },
+            "type" : "array"
+          },
+          "canCreateServices" : {
+            "type" : "boolean"
+          },
+          "clientProfile" : {
+            "$ref" : "#/components/schemas/ClientProfileDto"
+          },
+          "clients" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TherapistOverviewClientDto"
+            },
+            "type" : "array"
+          },
+          "dailyCounts" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
+          "missingProfileFields" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providerProfile" : {
+            "$ref" : "#/components/schemas/ProviderProfileDto"
+          },
+          "services" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceDto"
+            },
+            "type" : "array"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "appointments",
+          "canCreateServices",
+          "clients",
+          "dailyCounts",
+          "missingProfileFields",
+          "services",
+          "therapistUuid"
+        ],
+        "type" : "object"
+      },
+      "TimefoldScheduleResponseDto" : {
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "feasible" : {
+            "type" : "boolean"
+          },
+          "recommendedSlot" : {
+            "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TimefoldSlotSuggestionDto"
+            },
+            "type" : "array"
+          },
+          "solver" : {
+            "type" : "string"
+          },
+          "solverScore" : {
+            "type" : "string"
+          },
+          "therapistUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "workingHoursWindow" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "closed",
+          "date",
+          "durationMinutes",
+          "feasible",
+          "slots",
+          "solver",
+          "solverScore",
+          "therapistUuid",
+          "workingHoursWindow"
+        ],
+        "type" : "object"
+      },
+      "TimefoldSlotSuggestionDto" : {
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "endTime" : {
+            "type" : "string"
+          },
+          "hardScore" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "inPast" : {
+            "type" : "boolean"
+          },
+          "overlaps" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "recommended" : {
+            "type" : "boolean"
+          },
+          "score" : {
+            "type" : "string"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "softScore" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startTime" : {
+            "type" : "string"
+          },
+          "withinWorkingHours" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [
+          "available",
+          "endTime",
+          "hardScore",
+          "inPast",
+          "overlaps",
+          "reason",
+          "recommended",
+          "score",
+          "slot",
+          "softScore",
+          "startTime",
+          "withinWorkingHours"
+        ],
+        "type" : "object"
+      },
+      "TimelineEntryDto" : {
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "content",
+          "id"
+        ],
+        "type" : "object"
+      },
+      "TranslationEntryDto" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "locale" : {
+            "type" : "string"
+          },
+          "namespace" : {
+            "type" : "string"
+          },
+          "translationKey" : {
+            "type" : "string"
+          },
+          "translationValue" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "id",
+          "locale",
+          "namespace",
+          "translationKey",
+          "translationValue"
+        ],
+        "type" : "object"
+      },
+      "TranslationUpdateRequest" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "value"
+        ],
+        "type" : "object"
+      },
+      "UpdateLocaleStatusRequestDto" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "flag" : {
+            "type" : "string"
+          },
+          "published" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "UpsertLocaleRequestDto" : {
+        "properties" : {
+          "cloneFromLocale" : {
+            "type" : "string"
+          },
+          "copyValues" : {
+            "type" : "boolean"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "flag" : {
+            "type" : "string"
+          },
+          "locale" : {
+            "type" : "string"
+          },
+          "published" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [
+          "locale"
+        ],
+        "type" : "object"
+      },
+      "UserDto" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string",
+            "writeOnly" : true
+          },
+          "role" : {
+            "enum" : [
+              "CLIENT",
+              "THERAPIST",
+              "ADMIN"
+            ],
+            "pattern" : "^(CLIENT|ADMIN|THERAPIST)$",
+            "type" : "string"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "password",
+          "role",
+          "username"
+        ],
+        "type" : "object"
+      },
+      "UserProfileDto" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "primaryRole" : {
+            "enum" : [
+              "CLIENT",
+              "THERAPIST",
+              "ADMIN",
+              "PROVIDER",
+              "MANAGEMENT"
+            ],
+            "type" : "string"
+          },
+          "userUuid" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "email",
+          "name",
+          "primaryRole",
+          "userUuid"
+        ],
+        "type" : "object"
+      },
+      "VippsAgreementItemDto" : {
+        "properties" : {
+          "agreementId" : {
+            "type" : "string"
+          },
+          "amountDkk" : {
+            "type" : "number"
+          },
+          "chargeCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "glCreditAccount" : {
+            "type" : "string"
+          },
+          "grantedRole" : {
+            "type" : "string"
+          },
+          "invoiceId" : {
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "type" : "string"
+          },
+          "keycloakRealmRole" : {
+            "type" : "string"
+          },
+          "lastChargeId" : {
+            "type" : "string"
+          },
+          "maskedInstrument" : {
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "type" : "string"
+          },
+          "payoutIban" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "productType" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subscriptionId" : {
+            "type" : "string"
+          },
+          "vippsMsn" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "agreementId",
+          "amountDkk",
+          "currency",
+          "maskedInstrument",
+          "paymentMethod",
+          "payoutIban",
+          "planName",
+          "productType",
+          "status",
+          "vippsMsn"
+        ],
+        "type" : "object"
+      },
+      "VippsCheckoutReceiptDto" : {
+        "properties" : {
+          "agreementId" : {
+            "type" : "string"
+          },
+          "amountDkk" : {
+            "type" : "number"
+          },
+          "apiBaseUrl" : {
+            "type" : "string"
+          },
+          "bundleSymbolicName" : {
+            "type" : "string"
+          },
+          "chargeId" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "gitCommitHash" : {
+            "type" : "string"
+          },
+          "glCreditAccount" : {
+            "type" : "string"
+          },
+          "grantedRole" : {
+            "type" : "string"
+          },
+          "invoiceId" : {
+            "type" : "string"
+          },
+          "journalEntryId" : {
+            "type" : "string"
+          },
+          "keycloakRealmRole" : {
+            "type" : "string"
+          },
+          "maskedInstrument" : {
+            "type" : "string"
+          },
+          "merchantCvr" : {
+            "type" : "string"
+          },
+          "merchantName" : {
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "type" : "string"
+          },
+          "payoutIban" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "pluginName" : {
+            "type" : "string"
+          },
+          "prepaidSavings" : {
+            "$ref" : "#/components/schemas/PrepaidSavingsDto"
+          },
+          "productType" : {
+            "type" : "string"
+          },
+          "redirectUrl" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subscription" : {
+            "$ref" : "#/components/schemas/FinanceSubscriptionDto"
+          },
+          "subscriptionId" : {
+            "type" : "string"
+          },
+          "vippsMsn" : {
+            "type" : "string"
+          },
+          "vippsReferenceId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "amountDkk",
+          "clientUuid",
+          "currency",
+          "gitCommitHash",
+          "maskedInstrument",
+          "payoutIban",
+          "planName",
+          "productType",
+          "status",
+          "vippsMsn",
+          "vippsReferenceId"
+        ],
+        "type" : "object"
+      },
+      "VippsCheckoutRequestDto" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "cardBrand" : {
+            "type" : "string"
+          },
+          "cardLast4" : {
+            "type" : "string"
+          },
+          "cardToken" : {
+            "type" : "string"
+          },
+          "clientUuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clips" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "type" : "string"
+          },
+          "phoneNumber" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "productType" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "productType"
+        ],
+        "type" : "object"
+      },
+      "VippsConfigDto" : {
+        "properties" : {
+          "agreements" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VippsAgreementItemDto"
+            },
+            "type" : "array"
+          },
+          "apiBaseUrl" : {
+            "type" : "string"
+          },
+          "bundleSymbolicName" : {
+            "type" : "string"
+          },
+          "bundleVersion" : {
+            "type" : "string"
+          },
+          "clinicPayoutIban" : {
+            "type" : "string"
+          },
+          "clinicVippsMsn" : {
+            "type" : "string"
+          },
+          "clipCardAmountDkk" : {
+            "type" : "number"
+          },
+          "grantedRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "merchantCvr" : {
+            "type" : "string"
+          },
+          "merchantName" : {
+            "type" : "string"
+          },
+          "pluginName" : {
+            "type" : "string"
+          },
+          "remoteEnabled" : {
+            "type" : "boolean"
+          },
+          "singleSessionAmountDkk" : {
+            "type" : "number"
+          },
+          "subscriptionAmountDkk" : {
+            "type" : "number"
+          },
+          "tiers" : {
+            "$ref" : "#/components/schemas/VippsTiersDto"
+          }
+        },
+        "required" : [
+          "bundleSymbolicName",
+          "bundleVersion",
+          "clinicPayoutIban",
+          "clinicVippsMsn",
+          "pluginName",
+          "tiers"
+        ],
+        "type" : "object"
+      },
+      "VippsTierConfigDto" : {
+        "properties" : {
+          "amountDkk" : {
+            "type" : "number"
+          },
+          "glAccount" : {
+            "type" : "string"
+          },
+          "grantedRole" : {
+            "type" : "string"
+          },
+          "payoutIban" : {
+            "type" : "string"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "productType" : {
+            "type" : "string"
+          },
+          "vippsMsn" : {
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "amountDkk",
+          "glAccount",
+          "grantedRole",
+          "payoutIban",
+          "planName",
+          "productType",
+          "vippsMsn"
+        ],
+        "type" : "object"
+      },
+      "VippsTiersDto" : {
+        "properties" : {
+          "MANAGEMENT_ACCESS" : {
+            "$ref" : "#/components/schemas/VippsTierConfigDto"
+          },
+          "THERAPIST_ACCESS" : {
+            "$ref" : "#/components/schemas/VippsTierConfigDto"
+          }
+        },
+        "required" : [
+          "MANAGEMENT_ACCESS",
+          "THERAPIST_ACCESS"
+        ],
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "name" : "bearerAuth",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Single Source of Truth OpenAPI 3.0 contract for the EduJournal vertical-slice backend",
+    "title" : "EduJournal Platform API",
+    "version" : "v1"
+  },
+  "openapi" : "3.0.1",
+  "paths" : {
+    "/api/users" : {
+      "get" : {
+        "operationId" : "getAll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/UserDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      }
+    },
+    "/api/users/paged" : {
+      "get" : {
+        "operationId" : "getAllPaged_1",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "pageable",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageUserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      }
+    },
+    "/api/users/{id}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      },
+      "get" : {
+        "operationId" : "getById",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "update",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      }
+    },
+    "/api/v1/appointments" : {
+      "get" : {
+        "operationId" : "getAll_6",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AppointmentDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "create_6",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AppointmentDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppointmentDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      }
+    },
+    "/api/v1/appointments/client/{clientUuid}" : {
+      "get" : {
+        "operationId" : "getAppointmentsForClient",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "from",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "to",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AppointmentDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      }
+    },
+    "/api/v1/appointments/paged" : {
+      "get" : {
+        "operationId" : "getAllPaged_6",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "pageable",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageAppointmentDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      }
+    },
+    "/api/v1/appointments/therapist/{therapistUuid}" : {
+      "get" : {
+        "operationId" : "getAppointmentsForTherapist",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "therapistUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AppointmentDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      }
+    },
+    "/api/v1/appointments/timefold-slots" : {
+      "get" : {
+        "operationId" : "getTimefoldOptimalSlots",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "therapistUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "date",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "durationMinutes",
+            "required" : false,
+            "schema" : {
+              "default" : 60,
+              "format" : "int32",
+              "type" : "integer"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "preferredTime",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "excludeAppointmentId",
+            "required" : false,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "includeOutsideHours",
+            "required" : false,
+            "schema" : {
+              "default" : false,
+              "type" : "boolean"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimefoldScheduleResponseDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      }
+    },
+    "/api/v1/appointments/{id}" : {
+      "delete" : {
+        "operationId" : "delete_6",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      },
+      "get" : {
+        "operationId" : "getById_6",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppointmentDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "update_6",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AppointmentDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppointmentDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      }
+    },
+    "/api/v1/appointments/{id}/git-history" : {
+      "get" : {
+        "operationId" : "getAppointmentGitHistory",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AppointmentGitCommitDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "appointment-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/client-profile" : {
+      "put" : {
+        "operationId" : "updateClientProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientProfileDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/client-profile/{userUuid}" : {
+      "get" : {
+        "operationId" : "getClientProfile",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "userUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/client/{clientUuid}/overview" : {
+      "get" : {
+        "operationId" : "getClientOverview",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientOverviewDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/clients" : {
+      "get" : {
+        "operationId" : "getAll_5",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClientProfileDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "create_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientProfileDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/clients/paged" : {
+      "get" : {
+        "operationId" : "getAllPaged_5",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "pageable",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageClientProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/clients/{id}" : {
+      "delete" : {
+        "operationId" : "delete_5",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      },
+      "get" : {
+        "operationId" : "getById_5",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "update_5",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientProfileDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/directory" : {
+      "get" : {
+        "operationId" : "getMarketplaceDirectory",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClinicDirectoryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/handshakes" : {
+      "post" : {
+        "operationId" : "createOrUpdateHandshake",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientTherapistHandshakeDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientTherapistHandshakeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/handshakes/client/{clientUuid}" : {
+      "get" : {
+        "operationId" : "getClientHandshakes",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClientTherapistHandshakeDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/handshakes/therapist/{therapistUuid}" : {
+      "get" : {
+        "operationId" : "getTherapistHandshakes",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "therapistUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClientTherapistHandshakeDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/handshakes/{id}" : {
+      "patch" : {
+        "operationId" : "updateHandshakeStatus_1",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HandshakeStatusUpdateRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientTherapistHandshakeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/handshakes/{id}/status" : {
+      "patch" : {
+        "operationId" : "updateHandshakeStatus",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HandshakeStatusUpdateRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientTherapistHandshakeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/me" : {
+      "get" : {
+        "operationId" : "getCurrentUserContext",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeUserContextDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/organisations" : {
+      "get" : {
+        "operationId" : "getOrganisations",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganisationDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/services" : {
+      "get" : {
+        "operationId" : "getServices",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "therapistUuid",
+            "required" : false,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "activeOnly",
+            "required" : false,
+            "schema" : {
+              "default" : false,
+              "type" : "boolean"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServiceDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "createService",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServiceUpsertRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/services/{id}" : {
+      "delete" : {
+        "operationId" : "deleteService",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DeleteServiceResponseDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "updateService",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServiceUpsertRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/services/{id}/toggle" : {
+      "patch" : {
+        "operationId" : "toggleServiceActive",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/therapist-onboarding" : {
+      "post" : {
+        "operationId" : "onboardTherapist",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TherapistOnboardingRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProviderProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/clinic/therapist/{therapistUuid}/overview" : {
+      "get" : {
+        "operationId" : "getTherapistOverview",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "therapistUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TherapistOverviewDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/finance" : {
+      "get" : {
+        "operationId" : "listInvoices",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinanceInvoiceItemDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "createInvoice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionBillingRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceInvoiceItemDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/client/{clientUuid}/overview" : {
+      "get" : {
+        "operationId" : "getClientFinanceOverview",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientFinanceOverviewDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/installment-plans" : {
+      "post" : {
+        "operationId" : "createInstallmentPlan",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateInstallmentPlanRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstallmentPlanDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/installment-plans/{planId}/repay" : {
+      "post" : {
+        "operationId" : "repayInstallment",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "planId",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RepayInstallmentRequestDto"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstallmentPlanDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/invoices/session" : {
+      "post" : {
+        "operationId" : "billSingleSession",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionBillingRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceInvoiceItemDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/invoices/{invoiceId}/refund" : {
+      "post" : {
+        "operationId" : "refundInvoice",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "invoiceId",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundInvoiceRequestDto"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceInvoiceItemDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/ledger/commits/{commitHash}" : {
+      "get" : {
+        "operationId" : "getCommitSnapshot",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "commitHash",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceCommitSnapshotDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/ledger/summary" : {
+      "get" : {
+        "operationId" : "getGeneralLedgerSummary",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GeneralLedgerSummaryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/prepaid/consume" : {
+      "post" : {
+        "operationId" : "consumePrepaidClip",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PrepaidConsumeRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrepaidSavingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/prepaid/topup" : {
+      "post" : {
+        "operationId" : "topUpPrepaidCard",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PrepaidTopUpRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrepaidSavingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/subscriptions" : {
+      "post" : {
+        "operationId" : "createSubscription",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSubscriptionRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceSubscriptionDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/vipps/agreements/{agreementId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelVippsAgreement",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "agreementId",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VippsAgreementItemDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/vipps/agreements/{agreementId}/charge" : {
+      "post" : {
+        "operationId" : "chargeVippsAgreement",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "agreementId",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VippsAgreementItemDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/vipps/checkout" : {
+      "post" : {
+        "operationId" : "vippsCheckout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VippsCheckoutRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VippsCheckoutReceiptDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/finance/vipps/config" : {
+      "get" : {
+        "operationId" : "getVippsConfig",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VippsConfigDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "finance-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n" : {
+      "get" : {
+        "operationId" : "getAllEntries",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TranslationEntryDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "createEntry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTranslationEntryRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TranslationEntryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n/document/{locale}" : {
+      "get" : {
+        "operationId" : "getRawDocument",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "locale",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/I18nDictionaryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "replaceRawTranslations",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "locale",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReplaceTranslationsRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/I18nDictionaryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n/locales" : {
+      "get" : {
+        "operationId" : "getLocales",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "ref",
+            "required" : false,
+            "schema" : {
+              "default" : "da",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocaleSummaryDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "createOrUpdateLocale",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpsertLocaleRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/I18nDictionaryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n/locales/{locale}" : {
+      "delete" : {
+        "operationId" : "deleteLocale",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "locale",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DeleteLocaleResponseDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n/locales/{locale}/status" : {
+      "patch" : {
+        "operationId" : "updateLocaleStatus",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "locale",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLocaleStatusRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/I18nDictionaryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n/{entryId}" : {
+      "delete" : {
+        "operationId" : "deleteEntry",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "entryId",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n/{locale}" : {
+      "get" : {
+        "operationId" : "getDictionary",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "locale",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "object"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/i18n/{locale}/{key}" : {
+      "delete" : {
+        "operationId" : "deleteTranslationKey",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "locale",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "path",
+            "name" : "key",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "updateTranslation",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "locale",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "path",
+            "name" : "key",
+            "required" : true,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TranslationUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "i-18n-controller"
+        ]
+      }
+    },
+    "/api/v1/journals" : {
+      "get" : {
+        "operationId" : "getAll_4",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/JournalEntryDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "create_4",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JournalEntryDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JournalEntryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/journals/client/{clientUuid}" : {
+      "get" : {
+        "operationId" : "getClientJournalBundle",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "therapistUuid",
+            "required" : false,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientJournalBundleDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/journals/history/{clientUuid}" : {
+      "get" : {
+        "operationId" : "getJournalCommitHistory",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "therapistUuid",
+            "required" : false,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/GitCommitDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/journals/paged" : {
+      "get" : {
+        "operationId" : "getAllPaged_4",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "pageable",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageJournalEntryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/journals/therapist-notes" : {
+      "post" : {
+        "operationId" : "createTherapistNote",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTherapistNoteRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TherapistClinicalNoteDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/journals/timeline/{clientUuid}" : {
+      "get" : {
+        "operationId" : "getClientTimeline",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimelineEntryDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/journals/{entryId}/sharing" : {
+      "patch" : {
+        "operationId" : "updateJournalEntrySharing",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "entryId",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JournalSharingUpdateRequestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JournalEntryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/journals/{id}" : {
+      "delete" : {
+        "operationId" : "delete_4",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      },
+      "get" : {
+        "operationId" : "getById_4",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JournalEntryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "update_4",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JournalEntryDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JournalEntryDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "journal-controller"
+        ]
+      }
+    },
+    "/api/v1/management/kpis" : {
+      "get" : {
+        "operationId" : "getAll_3",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ManagementKpiDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "management-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "create_3",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ManagementKpiDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ManagementKpiDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "management-controller"
+        ]
+      }
+    },
+    "/api/v1/management/kpis/paged" : {
+      "get" : {
+        "operationId" : "getAllPaged_3",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "pageable",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageManagementKpiDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "management-controller"
+        ]
+      }
+    },
+    "/api/v1/management/kpis/{id}" : {
+      "delete" : {
+        "operationId" : "delete_3",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "management-controller"
+        ]
+      },
+      "get" : {
+        "operationId" : "getById_3",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ManagementKpiDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "management-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "update_3",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ManagementKpiDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ManagementKpiDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "management-controller"
+        ]
+      }
+    },
+    "/api/v1/psychotraumatology/tests" : {
+      "get" : {
+        "operationId" : "getAll_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "psychotraumatology-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "create_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "psychotraumatology-controller"
+        ]
+      }
+    },
+    "/api/v1/psychotraumatology/tests/client/{clientUuid}" : {
+      "get" : {
+        "operationId" : "getTestsByClient",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "clientUuid",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "psychotraumatology-controller"
+        ]
+      }
+    },
+    "/api/v1/psychotraumatology/tests/paged" : {
+      "get" : {
+        "operationId" : "getAllPaged_2",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "pageable",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePsychotraumatologyTestDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "psychotraumatology-controller"
+        ]
+      }
+    },
+    "/api/v1/psychotraumatology/tests/{id}" : {
+      "delete" : {
+        "operationId" : "delete_2",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "psychotraumatology-controller"
+        ]
+      },
+      "get" : {
+        "operationId" : "getById_2",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "psychotraumatology-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "update_2",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PsychotraumatologyTestDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "psychotraumatology-controller"
+        ]
+      }
+    },
+    "/api/v1/public/client-profile" : {
+      "post" : {
+        "operationId" : "savePublicClientProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientProfileDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "clinic-platform-controller"
+        ]
+      }
+    },
+    "/api/v1/public/health" : {
+      "get" : {
+        "operationId" : "healthCheck",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthStatusDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "public-health-controller"
+        ]
+      }
+    },
+    "/api/v1/secure-data" : {
+      "get" : {
+        "operationId" : "getSecureData",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SecureDataDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "secure-data-controller"
+        ]
+      }
+    },
+    "/api/v1/user/profile" : {
+      "get" : {
+        "operationId" : "getUserProfile",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "profile-controller"
+        ]
+      }
+    },
+    "/api/v1/users" : {
+      "get" : {
+        "operationId" : "getAll_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/UserDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      },
+      "post" : {
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      }
+    },
+    "/api/v1/users/paged" : {
+      "get" : {
+        "operationId" : "getAllPaged",
+        "parameters" : [
+          {
+            "in" : "query",
+            "name" : "pageable",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageUserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      }
+    },
+    "/api/v1/users/{id}" : {
+      "delete" : {
+        "operationId" : "delete_1",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      },
+      "get" : {
+        "operationId" : "getById_1",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      },
+      "put" : {
+        "operationId" : "update_1",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "id",
+            "required" : true,
+            "schema" : {
+              "format" : "uuid",
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [
+          "user-controller"
+        ]
+      }
+    }
+  },
+  "security" : [
+    {
+      "bearerAuth" : [ ]
+    }
+  ],
+  "servers" : [
+    {
+      "description" : "Generated server url",
+      "url" : "http://localhost"
+    }
+  ]
+}

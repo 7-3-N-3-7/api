@@ -8,9 +8,12 @@ import {
   DEFAULT_COMMIT_STATUS_TAGS,
   buildSeedFieldValues,
   buildStatusOptionInputs,
+  computeNormalizedSha256,
   deriveSliceFromFeaturePath,
+  evaluateOpenApiContract,
   evaluateSdlcState,
   extractFeatureMetadata,
+  extractOpenApiHeaderHash,
   extractSeedFeatureFromGherkin,
   formatSeedParentIssueBody,
   formatSeedSubIssueBody,
@@ -25,6 +28,7 @@ import {
   parseJacocoXmlReport,
   replaceSpawnSubIssueTag,
   resolveBranchPlan,
+  resolveContractDeliveryPlan,
   resolveTargetRepositories,
   slugifyTitle,
   syncFeatureToIssueBody,
@@ -38,6 +42,8 @@ import {
   spawnSubIssues,
   syncCommitTags,
   syncIssueToFeature,
+  syncOpenApiContracts,
+  verifyOpenApiContracts,
   verifyWorkspaceAndSync,
 } from "./sdlc-github.ts";
 
@@ -2171,5 +2177,211 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       )
     ).toBe(0);
     expect(await runCli(["commit-sync", "--root", rootDir, "--dry-run"], { log: () => {} })).toBe(0);
+  });
+
+  it("evaluates, syncs, and gates OpenAPI SSOT contracts across domain, adapter, and CLI", async () => {
+    const sampleSpec = '{\n  "openapi": "3.0.1"\n}\n';
+    const sampleSpecCrlf = sampleSpec.replace(/\n/g, "\r\n");
+    const hash = computeNormalizedSha256(sampleSpec);
+    expect(computeNormalizedSha256(sampleSpecCrlf)).toBe(hash);
+    expect(extractOpenApiHeaderHash(`// @openapi-sha256: ${hash}\nexport type paths = {};`)).toBe(hash);
+    expect(extractOpenApiHeaderHash("export type paths = {};")).toBeNull();
+
+    const contractConfig: SdlcConfig = {
+      ...baseConfig,
+      contracts: {
+        openapi: {
+          enabled: true,
+          backendSpecPath: "backend/target/openapi/openapi.json",
+          committedSpecPath: "specs/openapi/openapi.json",
+          frontendTypesPath: "frontend/src/generated/api-types.ts",
+          headerPrefix: "// @openapi-sha256:",
+          skipSdlcTag: "[skip sdlc]",
+          directCommitBranchPrefixes: ["feature/"],
+          prBranches: ["dev", "main"],
+        },
+      },
+    };
+
+    const disabledRes = evaluateOpenApiContract(
+      { backendSpecRaw: null, committedSpecRaw: null, frontendTypesRaw: null },
+      baseConfig
+    );
+    expect(disabledRes.enabled).toBe(false);
+    expect(disabledRes.passed).toBe(true);
+
+    const passingTs = `/* eslint-disable */\n// @openapi-sha256: ${hash}\nexport type paths = {};\n`;
+    const passContract = evaluateOpenApiContract(
+      { backendSpecRaw: sampleSpecCrlf, committedSpecRaw: sampleSpec, frontendTypesRaw: passingTs },
+      contractConfig
+    );
+    expect(passContract.passed).toBe(true);
+    expect(passContract.expectedSha256).toBe(hash);
+
+    const noBackendPass = evaluateOpenApiContract(
+      { backendSpecRaw: null, committedSpecRaw: sampleSpec, frontendTypesRaw: passingTs },
+      contractConfig
+    );
+    expect(noBackendPass.passed).toBe(true);
+
+    const missingAll = evaluateOpenApiContract(
+      { backendSpecRaw: null, committedSpecRaw: null, frontendTypesRaw: null },
+      contractConfig
+    );
+    expect(missingAll.passed).toBe(false);
+    expect(missingAll.reasons).toContain("Committed OpenAPI spec missing.");
+    expect(missingAll.reasons).toContain("Generated frontend API types file missing.");
+
+    const missingBanner = evaluateOpenApiContract(
+      { backendSpecRaw: sampleSpec, committedSpecRaw: sampleSpec, frontendTypesRaw: "export type paths = {};" },
+      contractConfig
+    );
+    expect(missingBanner.reasons).toContain("Missing OpenAPI SHA-256 banner in generated frontend API types.");
+
+    const drifted = evaluateOpenApiContract(
+      {
+        backendSpecRaw: '{"openapi":"3.1.0"}',
+        committedSpecRaw: sampleSpec,
+        frontendTypesRaw: "// @openapi-sha256: 0000dead\n",
+      },
+      contractConfig
+    );
+    expect(drifted.passed).toBe(false);
+    expect(drifted.reasons).toContain("Backend OpenAPI spec differs from committed specs/openapi/openapi.json.");
+    expect(drifted.reasons).toContain("Generated frontend API types SHA-256 does not match OpenAPI specification.");
+
+    // Delivery plan strategies (feature direct-commit, dev/main PR, unknown none, fallback defaults)
+    expect(resolveContractDeliveryPlan("feature/42-clinic", contractConfig).strategy).toBe("direct-commit");
+    expect(resolveContractDeliveryPlan("dev", contractConfig).strategy).toBe("pull-request");
+    expect(resolveContractDeliveryPlan("hotfix/urgent", baseConfig).strategy).toBe("none");
+
+    // evaluateSdlcState integrates contracts (Green Gate on pass, Regression on drift when previously Done)
+    const greenWithContract = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: false,
+        isMerged: false,
+        subIssues: [],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+        contracts: passContract,
+      },
+      contractConfig
+    );
+    expect(greenWithContract.contractsPassed).toBe(true);
+    expect(greenWithContract.canMerge).toBe(true);
+    expect(greenWithContract.summaryMarkdown).toContain("| OpenAPI Kontrakt (SSOT) | PASS |");
+
+    const regressionOnDrift = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: true,
+        isMerged: false,
+        subIssues: [],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+        contracts: drifted,
+      },
+      contractConfig
+    );
+    expect(regressionOnDrift.contractsPassed).toBe(false);
+    expect(regressionOnDrift.canMerge).toBe(false);
+    expect(regressionOnDrift.status).toBe("Regression");
+    expect(regressionOnDrift.summaryMarkdown).toContain("| OpenAPI Kontrakt (SSOT) | FAIL |");
+
+    // Adapter + CLI tests
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "sdlc-contracts-"));
+    try {
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(baseConfig), "utf8");
+      const disabledCliCode = await runCli(["verify-contracts", "--root", rootDir], { log: () => {} });
+      expect(disabledCliCode).toBe(0);
+      expect(() => syncOpenApiContracts({ rootDir, skipBackendBuild: true }, { log: () => {} })).toThrow(
+        /Backend OpenAPI spec not found/
+      );
+
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(contractConfig), "utf8");
+      expect(await runCli(["verify-contracts", "--root", rootDir], { log: () => {} })).toBe(1);
+
+      const backendSpecAbs = path.join(rootDir, "backend/target/openapi/openapi.json");
+      const frontendTypesAbs = path.join(rootDir, "frontend/src/generated/api-types.ts");
+      fs.mkdirSync(path.dirname(backendSpecAbs), { recursive: true });
+      fs.mkdirSync(path.dirname(frontendTypesAbs), { recursive: true });
+      fs.writeFileSync(backendSpecAbs, sampleSpec, "utf8");
+
+      const commandsRun: string[] = [];
+      const syncFailOut = syncOpenApiContracts(
+        { rootDir, branch: "feature/42-sync" },
+        {
+          dryRun: true,
+          log: () => {},
+          runCommand: (cmd, args) => {
+            commandsRun.push(`${cmd} ${args.join(" ")}`);
+            return "ok";
+          },
+        }
+      );
+      expect(commandsRun.some((c) => c.startsWith("mvn "))).toBe(true);
+      expect(commandsRun.some((c) => c.startsWith("node scripts/generate-api-types.mjs"))).toBe(true);
+      expect(syncFailOut.result.passed).toBe(false);
+      expect(syncFailOut.deliveryPlan.strategy).toBe("direct-commit");
+
+      expect(
+        await runCli(
+          ["sync-contracts", "--root", rootDir, "--skip-backend-build", "--branch", "dev"],
+          {
+            dryRun: true,
+            log: () => {},
+            runCommand: () => {
+              fs.writeFileSync(frontendTypesAbs, passingTs, "utf8");
+              return "ok";
+            },
+          }
+        )
+      ).toBe(0);
+      expect(await runCli(["sync-contracts", "--root", rootDir], { dryRun: true, log: () => {} })).toBe(0);
+      expect(await runCli(["verify-contracts", "--root", rootDir], { log: () => {} })).toBe(0);
+      // Exercise default parameter branches (`deps = {}`) on both exported contract functions
+      expect(verifyOpenApiContracts({ rootDir }).passed).toBe(true);
+      expect(syncOpenApiContracts({ rootDir }).result.passed).toBe(true);
+
+      // Verify full-stack workspace check includes OpenAPI contract evaluation when enabled
+      await expect(
+        verifyWorkspaceAndSync({ rootDir, branch: "dev" }, { dryRun: true, log: () => {} })
+      ).resolves.toMatchObject({
+        evaluation: { contractsPassed: true },
+      });
+
+      // Stale CLI failure code when frontend types drift
+      fs.writeFileSync(frontendTypesAbs, "export type paths = {};", "utf8");
+      expect(
+        await runCli(["sync-contracts", "--root", rootDir, "--skip-backend-build"], {
+          dryRun: true,
+          log: () => {},
+          runCommand: () => "stale",
+        })
+      ).toBe(1);
+    } finally {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+    }
   });
 });

@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 export type ProjectStatus =
   | "Backlog"
   | "Spec Ready"
@@ -73,6 +75,44 @@ export interface SeedFeatureSpec {
   scenarios: SeedScenarioSpec[];
 }
 
+export interface OpenApiContractConfig {
+  enabled: boolean;
+  backendSpecPath: string;
+  committedSpecPath: string;
+  frontendTypesPath: string;
+  headerPrefix: string;
+  skipSdlcTag: string;
+  directCommitBranchPrefixes: string[];
+  prBranches: string[];
+}
+
+export interface ContractsConfig {
+  openapi?: OpenApiContractConfig;
+}
+
+export interface OpenApiContractCheckInput {
+  backendSpecRaw: string | null;
+  committedSpecRaw: string | null;
+  frontendTypesRaw: string | null;
+}
+
+export interface OpenApiContractCheckResult {
+  enabled: boolean;
+  passed: boolean;
+  expectedSha256: string | null;
+  backendSha256: string | null;
+  committedSha256: string | null;
+  frontendHeaderSha256: string | null;
+  reasons: string[];
+}
+
+export interface ContractDeliveryPlan {
+  branch: string;
+  strategy: "direct-commit" | "pull-request" | "none";
+  targetBranch: string;
+  commitMessage: string;
+}
+
 export interface SdlcConfig {
   projectTitle: string;
   repositories?: RepositoryTargetsConfig;
@@ -98,6 +138,7 @@ export interface SdlcConfig {
       frontend: FrontendTargetConfig;
     };
   };
+  contracts?: ContractsConfig;
   projectBoard: {
     statuses: ProjectStatus[];
     commitStatusTags?: Record<string, ProjectStatus>;
@@ -227,6 +268,7 @@ export interface SdlcEvaluationInput {
   subIssues: SdlcNodeStatus[];
   backend?: TargetVerificationInput;
   frontend?: TargetVerificationInput;
+  contracts?: OpenApiContractCheckResult | null;
 }
 
 export interface SdlcEvaluationResult {
@@ -237,6 +279,7 @@ export interface SdlcEvaluationResult {
   backendPassed: boolean;
   frontendPassed: boolean;
   coveragePassed: boolean;
+  contractsPassed: boolean;
   summaryMarkdown: string;
 }
 
@@ -663,6 +706,111 @@ function pct(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
 
+export function computeNormalizedSha256(content: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(content.replace(/\r\n/g, "\n"), "utf8")
+    .digest("hex");
+}
+
+export function extractOpenApiHeaderHash(
+  tsContent: string,
+  headerPrefix = "// @openapi-sha256:"
+): string | null {
+  const escaped = headerPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`^${escaped}\\s*([a-f0-9]+)`, "m");
+  const match = tsContent.replace(/\r\n/g, "\n").match(regex);
+  return match ? match[1] : null;
+}
+
+export function evaluateOpenApiContract(
+  input: OpenApiContractCheckInput,
+  config: SdlcConfig
+): OpenApiContractCheckResult {
+  const openapi = config.contracts?.openapi;
+  if (!openapi?.enabled) {
+    return {
+      enabled: false,
+      passed: true,
+      expectedSha256: null,
+      backendSha256: null,
+      committedSha256: null,
+      frontendHeaderSha256: null,
+      reasons: [],
+    };
+  }
+
+  const backendSha256 =
+    input.backendSpecRaw !== null ? computeNormalizedSha256(input.backendSpecRaw) : null;
+  const committedSha256 =
+    input.committedSpecRaw !== null ? computeNormalizedSha256(input.committedSpecRaw) : null;
+  const frontendHeaderSha256 =
+    input.frontendTypesRaw !== null
+      ? extractOpenApiHeaderHash(input.frontendTypesRaw, openapi.headerPrefix)
+      : null;
+  const expectedSha256 = committedSha256 ?? backendSha256;
+  const reasons: string[] = [];
+
+  if (!committedSha256) {
+    reasons.push("Committed OpenAPI spec missing.");
+  }
+  if (backendSha256 && committedSha256 && backendSha256 !== committedSha256) {
+    reasons.push("Backend OpenAPI spec differs from committed specs/openapi/openapi.json.");
+  }
+  if (input.frontendTypesRaw === null) {
+    reasons.push("Generated frontend API types file missing.");
+  } else if (!frontendHeaderSha256) {
+    reasons.push("Missing OpenAPI SHA-256 banner in generated frontend API types.");
+  } else if (expectedSha256 && frontendHeaderSha256 !== expectedSha256) {
+    reasons.push(
+      "Generated frontend API types SHA-256 does not match OpenAPI specification."
+    );
+  }
+
+  return {
+    enabled: true,
+    passed: reasons.length === 0,
+    expectedSha256,
+    backendSha256,
+    committedSha256,
+    frontendHeaderSha256,
+    reasons,
+  };
+}
+
+export function resolveContractDeliveryPlan(
+  branch: string,
+  config: SdlcConfig
+): ContractDeliveryPlan {
+  const openapi = config.contracts?.openapi;
+  const skipTag = openapi?.skipSdlcTag || "[skip sdlc]";
+  const directPrefixes = openapi?.directCommitBranchPrefixes || ["feature/"];
+  const prBranches = openapi?.prBranches || ["dev", "main"];
+
+  if (directPrefixes.some((prefix) => branch.startsWith(prefix))) {
+    return {
+      branch,
+      strategy: "direct-commit",
+      targetBranch: branch,
+      commitMessage: `chore(openapi): sync TypeScript contract from ${branch} ${skipTag}`,
+    };
+  }
+  if (prBranches.includes(branch)) {
+    return {
+      branch,
+      strategy: "pull-request",
+      targetBranch: `chore/openapi-sync-${slugifyTitle(branch)}`,
+      commitMessage: `chore(openapi): sync TypeScript contract from trunk (${branch}) ${skipTag}`,
+    };
+  }
+  return {
+    branch,
+    strategy: "none",
+    targetBranch: branch,
+    commitMessage: "",
+  };
+}
+
 export function evaluateSdlcState(
   input: SdlcEvaluationInput,
   config: SdlcConfig
@@ -733,6 +881,13 @@ export function evaluateSdlcState(
     );
   }
 
+  const contractEnabled = Boolean(config.contracts?.openapi?.enabled);
+  const contractsPassed =
+    !contractEnabled || !input.contracts ? true : input.contracts.passed;
+  if (contractEnabled && input.contracts && !contractsPassed) {
+    reasons.push(...input.contracts.reasons);
+  }
+
   const openSubIssues = input.subIssues.filter((sub) => sub.status !== "Done");
   const subIssuesOk =
     !config.gates.requireAllSubIssuesDone || openSubIssues.length === 0;
@@ -751,7 +906,13 @@ export function evaluateSdlcState(
   const brokenIssueIds = [...brokenSet].sort((a, b) => a - b);
 
   const canMerge =
-    input.specValid && beBddOk && feBddOk && beCovOk && feCovOk && subIssuesOk;
+    input.specValid &&
+    beBddOk &&
+    feBddOk &&
+    beCovOk &&
+    feCovOk &&
+    contractsPassed &&
+    subIssuesOk;
 
   const hasAnyPassingBdd =
     (needBackend && Boolean(input.backend?.cucumber && input.backend.cucumber.passedScenarios > 0)) ||
@@ -760,7 +921,10 @@ export function evaluateSdlcState(
   let status: ProjectStatus;
   if (
     input.isPreviouslyDone &&
-    ((!beBddOk && needBackend) || (!feBddOk && needFrontend) || brokenIssueIds.includes(input.issueId))
+    ((!beBddOk && needBackend) ||
+      (!feBddOk && needFrontend) ||
+      !contractsPassed ||
+      brokenIssueIds.includes(input.issueId))
   ) {
     status = "Regression";
   } else if (input.isMerged && canMerge) {
@@ -790,6 +954,7 @@ export function evaluateSdlcState(
     `| Backend JaCoCo (6 tællere) | ${needBackend ? (beCovOk ? "PASS" : "FAIL") : "N/A"} | ${beCov ? `L:${pct(beCov.line)} B:${pct(beCov.branch)} I:${pct(beCov.instruction)} C:${pct(beCov.complexity)} M:${pct(beCov.method)} Cl:${pct(beCov.clazz)}` : "Ikke kørt"} |`,
     `| Frontend BDD | ${needFrontend ? (feBddOk ? "PASS" : "FAIL") : "N/A"} | ${input.frontend?.cucumber ? `${input.frontend.cucumber.passedScenarios}/${input.frontend.cucumber.totalScenarios} scenarier` : "Ikke kørt"} |`,
     `| Frontend Istanbul (4 tællere) | ${needFrontend ? (feCovOk ? "PASS" : "FAIL") : "N/A"} | ${feCov ? `L:${pct(feCov.line)} S:${pct(feCov.statement)} F:${pct(feCov.function)} B:${pct(feCov.branch)}` : "Ikke kørt"} |`,
+    `| OpenAPI Kontrakt (SSOT) | ${contractEnabled && input.contracts ? (contractsPassed ? "PASS" : "FAIL") : "N/A"} | ${input.contracts?.expectedSha256 ? `sha256:${input.contracts.expectedSha256.slice(0, 12)}` : "Ikke kørt"} |`,
     `| Hierarkiske Sub-Issues | ${subIssuesOk ? "PASS" : "BLOCKED"} | ${input.subIssues.length - openSubIssues.length}/${input.subIssues.length} Done |`,
   ].join("\n");
 
@@ -801,6 +966,7 @@ export function evaluateSdlcState(
     backendPassed: beBddOk && beCovOk,
     frontendPassed: feBddOk && feCovOk,
     coveragePassed: beCovOk && feCovOk,
+    contractsPassed,
     summaryMarkdown,
   };
 }

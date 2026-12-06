@@ -6,9 +6,11 @@ import {
   type BranchPlan,
   type CommitInput,
   type CommitTagAction,
+  type ContractDeliveryPlan,
   type CucumberReportSummary,
   type IstanbulCoverageMetrics,
   type JacocoCoverageMetrics,
+  type OpenApiContractCheckResult,
   type ProjectStatus,
   type SdlcConfig,
   type SdlcEvaluationResult,
@@ -17,6 +19,7 @@ import {
   type SpecTarget,
   buildSeedFieldValues,
   buildStatusOptionInputs,
+  evaluateOpenApiContract,
   evaluateSdlcState,
   extractFeatureMetadata,
   extractSeedFeatureFromGherkin,
@@ -32,6 +35,7 @@ import {
   parseJacocoXmlReport,
   replaceSpawnSubIssueTag,
   resolveBranchPlan,
+  resolveContractDeliveryPlan,
   resolveTargetRepositories,
   syncFeatureToIssueBody,
 } from "./sdlc-domain.ts";
@@ -48,8 +52,26 @@ export interface SdlcAdapterDeps {
   repoName?: string;
   dryRunLogPath?: string;
   runGh?: (args: string[]) => string;
+  runCommand?: (command: string, args: string[], cwd: string) => string;
   graphql?: <T>(query: string, variables: Record<string, unknown>, token: string) => Promise<T>;
   log?: (msg: string) => void;
+}
+
+export interface VerifyContractsOptions {
+  rootDir: string;
+}
+
+export interface SyncContractsOptions {
+  rootDir: string;
+  skipBackendBuild?: boolean;
+  branch?: string;
+}
+
+export interface SyncContractsOutput {
+  dryRun: boolean;
+  deliveryPlan: ContractDeliveryPlan;
+  result: OpenApiContractCheckResult;
+  operations: SdlcDryRunOperation[];
 }
 
 export interface BootstrapOptions {
@@ -146,6 +168,10 @@ function defaultRunGh(args: string[]): string {
   return execFileSync("gh", args, { encoding: "utf8" }).trim();
 }
 
+function defaultRunCommand(command: string, args: string[], cwd: string): string {
+  return execFileSync(command, args, { cwd, encoding: "utf8" }).trim();
+}
+
 async function defaultGraphql<T>(
   query: string,
   variables: Record<string, unknown>,
@@ -181,6 +207,7 @@ function resolveContext(rootDir: string, deps: SdlcAdapterDeps) {
     repo: deps.repoName || envName,
     dryRunLogPath: deps.dryRunLogPath || path.join(rootDir, ".sdlc-dry-run-log.json"),
     runGh: deps.runGh || defaultRunGh,
+    runCommand: deps.runCommand || defaultRunCommand,
     graphql: deps.graphql || defaultGraphql,
     log: deps.log || ((msg: string) => console.log(msg)),
   };
@@ -786,6 +813,88 @@ export async function spawnSubIssues(
   return { spawned, operations };
 }
 
+function resolveOpenApiPaths(rootDir: string, config: SdlcConfig) {
+  const openapi = config.contracts?.openapi;
+  return {
+    enabled: Boolean(openapi?.enabled),
+    backendSpecPath: path.join(rootDir, openapi?.backendSpecPath || "backend/target/openapi/openapi.json"),
+    committedSpecPath: path.join(rootDir, openapi?.committedSpecPath || "specs/openapi/openapi.json"),
+    frontendTypesPath: path.join(rootDir, openapi?.frontendTypesPath || "frontend/src/generated/api-types.ts"),
+  };
+}
+
+export function verifyOpenApiContracts(
+  options: VerifyContractsOptions,
+  deps: SdlcAdapterDeps = {}
+): OpenApiContractCheckResult {
+  const config = loadSdlcConfig(options.rootDir);
+  const ctx = resolveContext(options.rootDir, deps);
+  const paths = resolveOpenApiPaths(options.rootDir, config);
+  const result = evaluateOpenApiContract(
+    {
+      backendSpecRaw: readOptionalFile(paths.backendSpecPath),
+      committedSpecRaw: readOptionalFile(paths.committedSpecPath),
+      frontendTypesRaw: readOptionalFile(paths.frontendTypesPath),
+    },
+    config
+  );
+  if (!result.enabled) {
+    ctx.log("OpenAPI contract check disabled in sdlc.config.json.");
+  } else if (result.passed) {
+    ctx.log(`OpenAPI contract verified (sha256: ${result.expectedSha256}).`);
+  } else {
+    ctx.log(`OpenAPI contract drift detected: ${result.reasons.join(" | ")}`);
+  }
+  return result;
+}
+
+export function syncOpenApiContracts(
+  options: SyncContractsOptions,
+  deps: SdlcAdapterDeps = {}
+): SyncContractsOutput {
+  const config = loadSdlcConfig(options.rootDir);
+  const ctx = resolveContext(options.rootDir, deps);
+  const paths = resolveOpenApiPaths(options.rootDir, config);
+
+  if (!options.skipBackendBuild) {
+    ctx.runCommand(
+      "mvn",
+      ["-B", "test", "-Dtest=OpenApiExportTest", "-Djacoco.skip=true"],
+      path.join(options.rootDir, "backend")
+    );
+  }
+
+  const backendRaw = readOptionalFile(paths.backendSpecPath);
+  if (backendRaw === null) {
+    throw new Error(`Backend OpenAPI spec not found at: ${paths.backendSpecPath}`);
+  }
+
+  const normalizedSpec = backendRaw.replace(/\r\n/g, "\n");
+  ensureDir(path.dirname(paths.committedSpecPath));
+  fs.writeFileSync(paths.committedSpecPath, normalizedSpec, "utf8");
+
+  const frontendDir = path.join(options.rootDir, "frontend");
+  const relativeSpecArg = path.relative(frontendDir, paths.committedSpecPath);
+  ctx.runCommand("node", ["scripts/generate-api-types.mjs", relativeSpecArg], frontendDir);
+
+  const result = verifyOpenApiContracts({ rootDir: options.rootDir }, deps);
+  const branch = options.branch || config.branches.integration;
+  const deliveryPlan = resolveContractDeliveryPlan(branch, config);
+  const operations: SdlcDryRunOperation[] = [
+    {
+      action: "sync_openapi_contract",
+      details: {
+        strategy: deliveryPlan.strategy,
+        targetBranch: deliveryPlan.targetBranch,
+        sha256: result.expectedSha256,
+        passed: result.passed,
+      },
+    },
+  ];
+  recordOperations(options.rootDir, ctx.dryRunLogPath, operations, ctx.dryRun);
+  return { dryRun: ctx.dryRun, deliveryPlan, result, operations };
+}
+
 export async function verifyWorkspaceAndSync(
   options: VerifyWorkspaceOptions,
   deps: SdlcAdapterDeps = {}
@@ -822,6 +931,9 @@ export async function verifyWorkspaceAndSync(
   const feIstanbul: IstanbulCoverageMetrics | null = feIstanbulRaw
     ? parseIstanbulSummaryJson(feIstanbulRaw)
     : null;
+  const contracts: OpenApiContractCheckResult | null = config.contracts?.openapi?.enabled
+    ? verifyOpenApiContracts({ rootDir: options.rootDir }, deps)
+    : null;
 
   const evaluation = evaluateSdlcState(
     {
@@ -835,6 +947,7 @@ export async function verifyWorkspaceAndSync(
       subIssues: options.subIssues ?? [],
       backend: { cucumber: beCucumber, jacoco: beJacoco },
       frontend: { cucumber: feCucumber, istanbul: feIstanbul },
+      contracts,
     },
     config
   );
@@ -1565,8 +1678,23 @@ export async function runCli(
     return 0;
   }
 
+  if (command === "verify-contracts") {
+    const res = verifyOpenApiContracts({ rootDir }, effectiveDeps);
+    return res.enabled && !res.passed ? 1 : 0;
+  }
+
+  if (command === "sync-contracts") {
+    const skipBackendBuild = rest.includes("--skip-backend-build");
+    const branch = getArg(rest, "--branch", "");
+    const out = syncOpenApiContracts(
+      { rootDir, skipBackendBuild, ...(branch ? { branch } : {}) },
+      effectiveDeps
+    );
+    return out.result.enabled && !out.result.passed ? 1 : 0;
+  }
+
   (effectiveDeps.log || console.error)(
-    `Unknown SDLC command '${command || ""}'. Use: bootstrap | sync-issue | spawn | verify | status | seed | commit-sync`
+    `Unknown SDLC command '${command || ""}'. Use: bootstrap | sync-issue | spawn | verify | status | seed | commit-sync | verify-contracts | sync-contracts`
   );
   return 2;
 }
