@@ -5,13 +5,13 @@ flowchart TB
 & Playwright E2E Runner"]
     end
 
-    subgraph DockerHost ["Docker Host / Cloud Server (Linux VM)"]
+    subgraph DockerHost ["Lokal Docker Host (Docker Compose)"]
         direction TB
 
         subgraph EdgeLayer ["Edge & Sikkerheds-gateway (public-net)"]
             direction LR
             Traefik["traefik:v3.1
-Reverse Proxy & Let's Encrypt TLS
+Reverse Proxy (klargjort til TLS)
 Port 80 / 443"]
             OAuth2Proxy["oauth2-proxy:v7.6.0
 OIDC Gatekeeper
@@ -69,12 +69,9 @@ Redisson L2 Cache
 appointment-events
 & domæne-topics (:29092)"]
         end
-
-        Watchtower["watchtower
-Automatisk Container Rollout"]
     end
 
-    Browser -->|"1. HTTPS (443) OIDC & API"| Traefik
+    Browser -->|"1. HTTP/HTTPS OIDC & API"| Traefik
     Traefik -->|"2. Router UI"| Frontend
     Traefik -->|"2. Router REST API"| Backend
     Traefik -->|"2. Router Login"| Keycloak
@@ -95,7 +92,7 @@ Automatisk Container Rollout"]
     class Browser,Traefik,OAuth2Proxy,Keycloak,AuthDb auth
     class Frontend,KillBill,Fineract slice
     class Backend core
-    class JGitRepo,BusinessDb,MongoDb,Redis,Kafka,Watchtower data
+    class JGitRepo,BusinessDb,MongoDb,Redis,Kafka data
     style DockerHost fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px
     style EdgeLayer fill:#FFFBEB,stroke:#F59E0B
     style IamLayer fill:#FFFBEB,stroke:#D97706

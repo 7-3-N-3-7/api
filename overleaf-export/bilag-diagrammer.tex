@@ -30,20 +30,11 @@ Dette bilag supplerer Bilag~17.2 med det ottende backend-domænes swimlane (\tex
 \landscapefigure{backend_class_diagram.pdf}{Oprindeligt samlet PlantUML-klassediagram for backend-arkitekturen (historisk reference).}{Bilag: Oprindeligt samlet PlantUML-klassediagram (\texttt{backend\_class\_diagram.puml} -- historisk Package-by-Layer reference; brug det interaktive GitHub Pages-link for fuld zoom).}{fig:bilag_puml_backend}
 
 \newpage
-\subsection{Bilag 17.4: Projektforløb, GitGraph, Polyglot ER og State Machines}
-Nedenstående diagrammer stammer fra projektets samlede diagramkatalog og dokumenterer Git-historik, branch-strategi, fuldt polyglot ER-skema og tilstandsmaskiner.
-
-% --- katalog-02-commit-tidslinje ---
-\landscapefigure{katalog-02-commit-tidslinje.pdf}{Visuel commit-tidslinje på tværs af Sprint 1 til Sprint 5.}{Bilag: Visuel commit-tidslinje på tværs af Sprint~1--5 med centrale arkitektoniske milepæle.}{fig:bilag_katalog_02_commits}
-
-% --- katalog-03-gitgraph-github-branches ---
-\landscapefigure{katalog-03-gitgraph-github-branches.pdf}{GitGraph over udviklings-branches (main, dev og feature-branches).}{Bilag: GitGraph over projektets udviklings-branches (\texttt{main}, \texttt{dev} og \texttt{feature/*}).}{fig:bilag_katalog_03_gitgraph_gh}
-
-% --- katalog-04-gitgraph-jgit-patient-journal ---
-\portraitfigure{katalog-04-gitgraph-jgit-patient-journal.pdf}{GitGraph over logiske Eclipse JGit patientjournal-branches i JournalGitService.}{Bilag: GitGraph over logiske patientjournal-branches i \texttt{JournalFeature.JournalGitService} (\texttt{main}, \texttt{trauma-therapy}, \texttt{private-diary}).}{fig:bilag_katalog_04_gitgraph_jgit}
+\subsection{Bilag 17.4: CI/CD-Pipeline, Polyglot ER og State Machines}
+Nedenstående diagrammer stammer fra projektets samlede diagramkatalog og dokumenterer CI/CD- og SDLC-pipelinen, fuldt polyglot ER-skema og tilstandsmaskiner.
 
 % --- katalog-05-cicd-pipeline-bdd-tdd ---
-\portraitfigure{katalog-05-cicd-pipeline-bdd-tdd.pdf}{CI/CD og SDLC pipeline med GitHub Actions commit-tag-synk, 100 \% JaCoCo gate, Vitest/Istanbul og Docker/GHCR udrulning.}{Bilag: Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over commit-tag-synk og 100\,\% coverage gates til GHCR-udrulning.}{fig:bilag_katalog_05_cicd}
+\portraitfigure{katalog-05-cicd-pipeline-bdd-tdd.pdf}{CI/CD og SDLC pipeline med GitHub Actions commit-tag-synk, 100 \% JaCoCo gate, Vitest/Istanbul og Docker/GHCR-build med lokal verifikation.}{Bilag: Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over commit-tag-synk og 100\,\% coverage gates til GHCR-image-build og lokal verifikation.}{fig:bilag_katalog_05_cicd}
 
 % --- katalog-06-er-diagram-polyglot ---
 \portraitfigure{katalog-06-er-diagram-polyglot.pdf}{Komplet ER-diagram for PostgreSQL, MongoDB og Eclipse JGit.}{Bilag: Komplet Polyglot ER-diagram for PostgreSQL (\texttt{business-db}), MongoDB (\texttt{i18n\_dictionaries}) og Eclipse JGit (\texttt{journal-repo}).}{fig:bilag_katalog_06_er}

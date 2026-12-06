@@ -1,0 +1,452 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+networks:
+  public-net:
+    name: edujournal_public-net
+    driver: bridge
+  backend-net:
+    driver: bridge
+  keycloak-net:
+    driver: bridge
+  kafka-net:
+    driver: bridge
+
+volumes:
+  traefik_letsencrypt:
+  auth_db_data:
+  business_db_data:
+  mongo_data:
+  redis_data:
+
+services:
+  # ----------------------------------------------------
+  # Reverse Proxy & Let's Encrypt TLS
+  # ----------------------------------------------------
+  traefik:
+    image: traefik:v3
+    container_name: traefik
+    restart: unless-stopped
+    logging: *default-logging
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=edujournal_public-net"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.tls.certResolver=letsencrypt"
+      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?Set ACME_EMAIL in .env.prod}"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--log.level=INFO"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "traefik_letsencrypt:/letsencrypt"
+    networks:
+      public-net:
+        aliases:
+          - "${DOMAIN:-164.90.233.226.nip.io}"
+          - "platform.${DOMAIN:-164.90.233.226.nip.io}"
+          - "api.${DOMAIN:-164.90.233.226.nip.io}"
+
+  # ----------------------------------------------------
+  # Watchtower (Opt-in auto-updates for frontend & backend)
+  # ----------------------------------------------------
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    logging: *default-logging
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "${DOCKER_CONFIG_DIR:-/root/.docker}:/root/.docker:ro"
+    environment:
+      - DOCKER_CONFIG=/root/.docker
+      - WATCHTOWER_LABEL_ENABLE=true
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_POLL_INTERVAL=${WATCHTOWER_POLL_INTERVAL:-600}
+      - WATCHTOWER_ROLLING_RESTART=true
+      - TZ=Europe/Copenhagen
+
+  # ----------------------------------------------------
+  # IAM (PostgreSQL + optional Mailpit + Keycloak 24.0.4)
+  # ----------------------------------------------------
+  auth-db:
+    image: postgres:16-alpine
+    container_name: auth-db
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=30", "-c", "work_mem=2MB"]
+    environment:
+      - POSTGRES_DB=${AUTH_DB_NAME:-keycloak_auth}
+      - POSTGRES_USER=${AUTH_DB_USER:-keycloak_user}
+      - POSTGRES_PASSWORD=${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env.prod}
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    networks:
+      - keycloak-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AUTH_DB_USER:-keycloak_user} -d ${AUTH_DB_NAME:-keycloak_auth}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    profiles: ["mail"]
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - keycloak-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.4
+    container_name: keycloak
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["start", "--import-realm"]
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    environment:
+      - JAVA_OPTS_APPEND=-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m
+      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN:-admin}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env.prod}
+      - KC_DB=postgres
+      - KC_DB_URL=jdbc:postgresql://auth-db:5432/${AUTH_DB_NAME:-keycloak_auth}
+      - KC_DB_USERNAME=${AUTH_DB_USER:-keycloak_user}
+      - KC_DB_PASSWORD=${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env.prod}
+      - KC_HTTP_ENABLED=true
+      - KC_HTTP_RELATIVE_PATH=/auth
+      - KC_PROXY_HEADERS=xforwarded
+      - KC_HOSTNAME_URL=https://${DOMAIN:-164.90.233.226.nip.io}/auth
+      - KC_HOSTNAME_ADMIN_URL=https://${DOMAIN:-164.90.233.226.nip.io}/auth
+      - KC_HOSTNAME_STRICT=false
+      - KC_HOSTNAME_STRICT_BACKCHANNEL=false
+      - KC_HEALTH_ENABLED=true
+    volumes:
+      - "./infrastructure/keycloak/EduJournal-realm.json:/opt/keycloak/data/import/EduJournal-realm.json:ro"
+    networks:
+      - public-net
+      - backend-net
+      - keycloak-net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /auth/realms/EduJournal/.well-known/openid-configuration HTTP/1.0\\r\\nHost: ${DOMAIN:-164.90.233.226.nip.io}\\r\\n\\r\\n' >&3 && IFS= read -r status <&3 && [[ \"$$status\" == *\"200\"* ]]"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=edujournal_public-net"
+      - "traefik.http.routers.keycloak.rule=(Host(`${DOMAIN:-164.90.233.226.nip.io}`) || Host(`platform.${DOMAIN:-164.90.233.226.nip.io}`)) && PathPrefix(`/auth`)"
+      - "traefik.http.routers.keycloak.entrypoints=websecure"
+      - "traefik.http.routers.keycloak.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.keycloak.priority=100"
+      - "traefik.http.services.keycloak.loadbalancer.server.port=8080"
+
+  keycloak-init:
+    image: quay.io/keycloak/keycloak:24.0.4
+    container_name: keycloak-init
+    restart: "no"
+    logging: *default-logging
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      - JAVA_OPTS=-Xms32m -Xmx96m
+      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN:-admin}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env.prod}
+      - KEYCLOAK_PUBLIC_URL=https://${DOMAIN:-164.90.233.226.nip.io}
+      - KEYCLOAK_EXTRA_HOSTS=https://platform.${DOMAIN:-164.90.233.226.nip.io}
+      - KEYCLOAK_SSL_REQUIRED=external
+    volumes:
+      - "./infrastructure/keycloak/init-keycloak.sh:/scripts/init-keycloak.sh:ro"
+    entrypoint: ["/bin/bash", "-c", "tr -d '\\r' < /scripts/init-keycloak.sh | /bin/bash"]
+    networks:
+      - keycloak-net
+
+  # ----------------------------------------------------
+  # Application Services (GHCR + Watchtower)
+  # ----------------------------------------------------
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:-7-3-n-3-7}/frontend:${FRONTEND_TAG:-main}
+    container_name: frontend
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      - BACKEND_INTERNAL_URL=http://backend:8081
+    networks:
+      - public-net
+    depends_on:
+      backend:
+        condition: service_started
+      keycloak-init:
+        condition: service_completed_successfully
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+      - "traefik.enable=true"
+      - "traefik.docker.network=edujournal_public-net"
+      - "traefik.http.routers.frontend.rule=Host(`${DOMAIN:-164.90.233.226.nip.io}`) || Host(`platform.${DOMAIN:-164.90.233.226.nip.io}`)"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.frontend.priority=10"
+      - "traefik.http.services.frontend.loadbalancer.server.port=3000"
+    secrets:
+      - nextauth_url
+      - nextauth_cookie_domain
+      - nextauth_secret
+      - node_options
+      - keycloak_client_id
+      - keycloak_client_secret
+      - keycloak_issuer
+      - keycloak_admin_client_id
+      - keycloak_admin_client_secret
+
+  backend:
+    image: ghcr.io/${GHCR_OWNER:-7-3-n-3-7}/backend:${BACKEND_TAG:-main}
+    container_name: backend
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC
+      - SPRING_AUTOCONFIGURE_EXCLUDE=${SPRING_AUTOCONFIGURE_EXCLUDE:-org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=${KEYCLOAK_ISSUER:-https://${DOMAIN:-164.90.233.226.nip.io}/auth/realms/EduJournal}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/auth/realms/EduJournal/protocol/openid-connect/certs
+      - MONGO_USER=${MONGO_INITDB_ROOT_USERNAME:-mongo_user}
+      - MONGO_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:-mongo_password}
+      - FINANCE_REMOTE_ENABLED=${FINANCE_REMOTE_ENABLED:-false}
+      - APP_OPENAPI_PUBLIC_ENABLED=${APP_OPENAPI_PUBLIC_ENABLED:-false}
+    networks:
+      - public-net
+      - backend-net
+    depends_on:
+      keycloak-init:
+        condition: service_completed_successfully
+      business-db:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+      - "traefik.enable=true"
+      - "traefik.docker.network=edujournal_public-net"
+      - "traefik.http.routers.backend.rule=((Host(`${DOMAIN:-164.90.233.226.nip.io}`) || Host(`platform.${DOMAIN:-164.90.233.226.nip.io}`)) && (PathPrefix(`/api/v1`) || PathPrefix(`/actuator`) || PathPrefix(`/swagger-ui`) || PathPrefix(`/v3/api-docs`) || PathPrefix(`/backend-coverage`) || PathPrefix(`/backend-cucumber`))) || Host(`api.${DOMAIN:-164.90.233.226.nip.io}`)"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.backend.priority=90"
+      - "traefik.http.services.backend.loadbalancer.server.port=8081"
+    secrets:
+      - spring_datasource_url
+      - spring_datasource_username
+      - spring_datasource_password
+      - spring_data_mongodb_host
+      - spring_data_redis_host
+      - spring_kafka_bootstrap_servers
+      - vipps_client_id
+      - vipps_client_secret
+      - vipps_subscription_key
+      - vipps_api_base_url
+      - vipps_merchant_serial_number
+      - vipps_clinic_default_iban
+      - vipps_clinic_default_msn
+      - vipps_public_base_url
+      - vipps_remote_enabled
+      - vipps_merchant_name
+      - vipps_merchant_cvr
+      - vipps_therapist_payout_iban
+      - vipps_therapist_vipps_msn
+      - vipps_management_payout_iban
+      - vipps_management_vipps_msn
+
+  # ----------------------------------------------------
+  # Stateful Data & Messaging Services (Internal Only)
+  # ----------------------------------------------------
+  business-db:
+    image: postgres:16-alpine
+    container_name: business-db
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=40", "-c", "work_mem=2MB"]
+    environment:
+      - POSTGRES_DB_FILE=/run/secrets/postgres_db
+      - POSTGRES_USER_FILE=/run/secrets/postgres_user
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+    volumes:
+      - business_db_data:/var/lib/postgresql/data
+    networks:
+      - backend-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$(cat /run/secrets/postgres_user) -d $$(cat /run/secrets/postgres_db)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    secrets:
+      - postgres_db
+      - postgres_user
+      - postgres_password
+
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongo_initdb_root_username
+      - MONGO_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongo_initdb_root_password
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - backend-net
+    secrets:
+      - mongo_initdb_root_username
+      - mongo_initdb_root_password
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["redis-server", "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend-net
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: zookeeper
+    profiles: ["streaming"]
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - kafka-net
+    secrets:
+      - zookeeper_client_port
+      - zookeeper_tick_time
+    command: /bin/sh -c "export ZOOKEEPER_CLIENT_PORT=$$(cat /run/secrets/zookeeper_client_port) && export ZOOKEEPER_TICK_TIME=$$(cat /run/secrets/zookeeper_tick_time) && exec /etc/confluent/docker/run"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: kafka
+    profiles: ["streaming"]
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - zookeeper
+    networks:
+      - backend-net
+      - kafka-net
+    secrets:
+      - kafka_broker_id
+      - kafka_zookeeper_connect
+      - kafka_advertised_listeners
+      - kafka_listener_security_protocol_map
+      - kafka_inter_broker_listener_name
+      - kafka_offsets_topic_replication_factor
+    command: /bin/sh -c "export KAFKA_BROKER_ID=$$(cat /run/secrets/kafka_broker_id) && export KAFKA_ZOOKEEPER_CONNECT=$$(cat /run/secrets/kafka_zookeeper_connect) && export KAFKA_ADVERTISED_LISTENERS=$$(cat /run/secrets/kafka_advertised_listeners) && export KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=$$(cat /run/secrets/kafka_listener_security_protocol_map) && export KAFKA_INTER_BROKER_LISTENER_NAME=$$(cat /run/secrets/kafka_inter_broker_listener_name) && export KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=$$(cat /run/secrets/kafka_offsets_topic_replication_factor) && exec /etc/confluent/docker/run"
+
+secrets:
+  kafka_listener_security_protocol_map:
+    environment: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+  node_options:
+    environment: NODE_OPTIONS
+  mongo_initdb_root_username:
+    environment: MONGO_INITDB_ROOT_USERNAME
+  keycloak_client_secret:
+    environment: KEYCLOAK_CLIENT_SECRET
+  spring_data_redis_host:
+    environment: SPRING_DATA_REDIS_HOST
+  keycloak_admin_client_secret:
+    environment: KEYCLOAK_ADMIN_CLIENT_SECRET
+  kafka_zookeeper_connect:
+    environment: KAFKA_ZOOKEEPER_CONNECT
+  nextauth_url:
+    environment: NEXTAUTH_URL
+  nextauth_cookie_domain:
+    environment: NEXTAUTH_COOKIE_DOMAIN
+  spring_datasource_username:
+    environment: SPRING_DATASOURCE_USERNAME
+  kafka_broker_id:
+    environment: KAFKA_BROKER_ID
+  postgres_user:
+    environment: POSTGRES_USER
+  keycloak_admin_client_id:
+    environment: KEYCLOAK_ADMIN_CLIENT_ID
+  kafka_offsets_topic_replication_factor:
+    environment: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+  postgres_db:
+    environment: POSTGRES_DB
+  spring_data_mongodb_host:
+    environment: SPRING_DATA_MONGODB_HOST
+  nextauth_secret:
+    environment: NEXTAUTH_SECRET
+  kafka_inter_broker_listener_name:
+    environment: KAFKA_INTER_BROKER_LISTENER_NAME
+  kafka_advertised_listeners:
+    environment: KAFKA_ADVERTISED_LISTENERS
+  zookeeper_tick_time:
+    environment: ZOOKEEPER_TICK_TIME
+  postgres_password:
+    environment: POSTGRES_PASSWORD
+  zookeeper_client_port:
+    environment: ZOOKEEPER_CLIENT_PORT
+  keycloak_issuer:
+    environment: KEYCLOAK_ISSUER
+  spring_datasource_password:
+    environment: SPRING_DATASOURCE_PASSWORD
+  mongo_initdb_root_password:
+    environment: MONGO_INITDB_ROOT_PASSWORD
+  spring_datasource_url:
+    environment: SPRING_DATASOURCE_URL
+  spring_kafka_bootstrap_servers:
+    environment: SPRING_KAFKA_BOOTSTRAP_SERVERS
+  keycloak_client_id:
+    environment: KEYCLOAK_CLIENT_ID
+  vipps_client_id:
+    environment: VIPPS_CLIENT_ID
+  vipps_client_secret:
+    environment: VIPPS_CLIENT_SECRET
+  vipps_subscription_key:
+    environment: VIPPS_SUBSCRIPTION_KEY
+  vipps_api_base_url:
+    environment: VIPPS_API_BASE_URL
+  vipps_merchant_serial_number:
+    environment: VIPPS_MERCHANT_SERIAL_NUMBER
+  vipps_clinic_default_iban:
+    environment: VIPPS_CLINIC_DEFAULT_IBAN
+  vipps_clinic_default_msn:
+    environment: VIPPS_CLINIC_DEFAULT_MSN
+  vipps_public_base_url:
+    environment: VIPPS_PUBLIC_BASE_URL
+  vipps_remote_enabled:
+    environment: VIPPS_REMOTE_ENABLED
+  vipps_merchant_name:
+    environment: VIPPS_MERCHANT_NAME
+  vipps_merchant_cvr:
+    environment: VIPPS_MERCHANT_CVR
+  vipps_therapist_payout_iban:
+    environment: VIPPS_THERAPIST_PAYOUT_IBAN
+  vipps_therapist_vipps_msn:
+    environment: VIPPS_THERAPIST_VIPPS_MSN
+  vipps_management_payout_iban:
+    environment: VIPPS_MANAGEMENT_PAYOUT_IBAN
+  vipps_management_vipps_msn:
+    environment: VIPPS_MANAGEMENT_VIPPS_MSN

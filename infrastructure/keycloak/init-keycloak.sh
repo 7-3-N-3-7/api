@@ -6,6 +6,10 @@ SERVER_URL="http://keycloak:8080/auth"
 ADMIN_USER="${KEYCLOAK_ADMIN:-admin}"
 ADMIN_PASS="${KEYCLOAK_ADMIN_PASSWORD:-admin}"
 REALM="EduJournal"
+SSL_REQUIRED="${KEYCLOAK_SSL_REQUIRED:-none}"
+PUBLIC_URL="${KEYCLOAK_PUBLIC_URL:-http://localhost}"
+PUBLIC_URL="${PUBLIC_URL%/}"
+EXTRA_HOSTS="${KEYCLOAK_EXTRA_HOSTS:-}"
 
 echo "[keycloak-init] Authenticating kcadm against ${SERVER_URL}..."
 "$KCADM" config credentials \
@@ -14,9 +18,9 @@ echo "[keycloak-init] Authenticating kcadm against ${SERVER_URL}..."
   --user "$ADMIN_USER" \
   --password "$ADMIN_PASS"
 
-echo "[keycloak-init] Disabling sslRequired on master and ${REALM} realms for local HTTP dev..."
-"$KCADM" update realms/master -s sslRequired=none
-"$KCADM" update "realms/${REALM}" -s sslRequired=none
+echo "[keycloak-init] Setting sslRequired=${SSL_REQUIRED} on master and ${REALM} realms..."
+"$KCADM" update realms/master -s "sslRequired=${SSL_REQUIRED}"
+"$KCADM" update "realms/${REALM}" -s "sslRequired=${SSL_REQUIRED}"
 
 echo "[keycloak-init] Granting realm-admin role to service-account-platform-admin..."
 "$KCADM" add-roles -r "$REALM" \
@@ -33,12 +37,34 @@ else
 fi
 "$KCADM" update users/profile -r "$REALM" -f /tmp/profile.json
 
-echo "[keycloak-init] Ensuring platform-frontend client has rootUrl and baseUrl..."
+echo "[keycloak-init] Ensuring platform-frontend client has rootUrl and baseUrl (${PUBLIC_URL})..."
 FRONTEND_CLIENT_UUID="$("$KCADM" get clients -r "$REALM" -q clientId=platform-frontend --fields id --format csv --noquotes | tr -d '\r\n')"
 if [ -n "$FRONTEND_CLIENT_UUID" ]; then
-  "$KCADM" update "clients/${FRONTEND_CLIENT_UUID}" -r "$REALM" \
-    -s 'rootUrl=http://localhost' \
-    -s 'baseUrl=/da'
+  if [ "$PUBLIC_URL" != "http://localhost" ]; then
+    REDIRECT_URIS_JSON="[\"${PUBLIC_URL}/*\""
+    if [ -n "$EXTRA_HOSTS" ]; then
+      OLD_IFS="$IFS"
+      IFS=','
+      for raw_host in $EXTRA_HOSTS; do
+        host="$(printf '%s' "$raw_host" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's:/*$::')"
+        if [ -n "$host" ]; then
+          REDIRECT_URIS_JSON="${REDIRECT_URIS_JSON},\"${host}/*\""
+        fi
+      done
+      IFS="$OLD_IFS"
+    fi
+    REDIRECT_URIS_JSON="${REDIRECT_URIS_JSON}]"
+
+    "$KCADM" update "clients/${FRONTEND_CLIENT_UUID}" -r "$REALM" \
+      -s "rootUrl=${PUBLIC_URL}" \
+      -s 'baseUrl=/da' \
+      -s "redirectUris=${REDIRECT_URIS_JSON}" \
+      -s 'webOrigins=["+"]'
+  else
+    "$KCADM" update "clients/${FRONTEND_CLIENT_UUID}" -r "$REALM" \
+      -s 'rootUrl=http://localhost' \
+      -s 'baseUrl=/da'
+  fi
 fi
 
-echo "[keycloak-init] Local Keycloak IAM initialization complete."
+echo "[keycloak-init] Keycloak IAM initialization complete."

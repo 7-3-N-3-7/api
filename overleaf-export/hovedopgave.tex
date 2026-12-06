@@ -104,7 +104,7 @@
     }%
 }
 
-% Interaktiv GitHub Pages-vektorfremviser (samtlige 44 diagrammer med Pan & Zoom)
+% Interaktiv GitHub Pages-vektorfremviser (samtlige 41 diagrammer med Pan & Zoom)
 \newcommand{\diagramviewerurl}{https://7-3-n-3-7.github.io/api/diagrams/diagram-oversigt.html}
 \newcommand{\diagramlink}[1]{%
     \par\vspace{2pt}{\footnotesize\href{\diagramviewerurl\#\detokenize{#1}}{Åbn interaktivt vektor-diagram i fuld opløsning (GitHub Pages)}}%
@@ -206,7 +206,7 @@ Rapporten udgør den afsluttende hovedopgave på datamatikeruddannelsens 5. seme
     \item Hovedopgavevejleder: Kim Melkane
     \item Interaktiv diagramfremviser (GitHub Pages):\newline
     \href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/diagrams/diagram-oversigt.html}}\newline
-    (alle 44 vektor-diagrammer med Pan \& Zoom; hver figur i rapporten linker direkte til det tilhørende diagram).
+    (alle 41 vektor-diagrammer med Pan \& Zoom; hver figur i rapporten linker direkte til det tilhørende diagram).
 \end{itemize}
 
 \subsection{Sammenhæng mellem læring fra studiet, praktik og hovedopgave}
@@ -314,7 +314,7 @@ Tabel~\ref{tab:scope} afgrænser hovedopgavens leverancer mellem In Scope og Out
 \toprule
 \textbf{In Scope (En del af hovedopgaven)} & \textbf{Out of Scope (Uden for hovedopgavens rammer)} \\
 \midrule
-Fysisk adskillelse i 3 repos: Frontend (Dual-App Vite + Next.js 16 BFF), Backend (Spring Boot 3.3) og Infrastruktur (Docker/Traefik). &
+Fysisk adskillelse i 3 repos: Frontend (Dual-App Vite + Next.js 16 BFF), Backend (Spring Boot 3.3) og Infrastruktur (lokal Docker Compose / Traefik). &
 Direkte integration til offentlige sundhedsregistre (Sundhedsplatformen / MedCom). \\
 \midrule
 RBAC-sikkerhed via Keycloak OIDC, OAuth2-Proxy og deklarativ \texttt{<RoleGuard />}. &
@@ -324,7 +324,7 @@ Native iOS- og Android-applikationer (leveres som responsiv webapplikation). \\
 Indlejret WebRTC-video (håndteres via ekstern \texttt{videoMeetingUrl}). \\
 \midrule
 Klinik-onboarding (CVR/IBAN), Timefold-booking, Handshakes, JGit-journal, PCL-5, MongoDB/Redis i18n, Kill Bill/Fineract/Vipps og 100\,\% BDD/TDD-gates i GitHub SDLC. &
-Fysiske betalingskortterminaler i klinikkerne. \\
+Ekstern cloud-/VPS-deployment og offentlig driftsserver (platformen afvikles lokalt i Docker Compose, klargjort til fremtidig serverudrulning) samt fysiske betalingskortterminaler. \\
 \bottomrule
 \end{tabularx}
 \caption{Afgrænsning af hovedopgavens rammer: In Scope vs. Out of Scope.}
@@ -435,7 +435,7 @@ NFR-04 & Secrets & 0 adgangskoder i Git eller klartekst-env; read-only Docker Se
 \midrule
 NFR-05 & Auditability & Enhver journal- og bilagsændring lagrer 8-/40-tegns SHA-1 hash, forfatter, tidsstempel og branch-tag. & \texttt{JournalGitService} \& \texttt{FinanceGitService} \\
 \midrule
-NFR-06 & Performance & TLS bag Traefik samt Redis L2-cache (\texttt{PlatformCacheService}) og HTTP-caching (\texttt{max-age=300}). & BFF-tests, \texttt{I18nServiceTest} \& Docker helbredstjek \\
+NFR-06 & Performance & Reverse proxy-routing bag Traefik, Redis L2-cache (\texttt{PlatformCacheService}) og HTTP-caching (\texttt{max-age=300}). & BFF-tests, \texttt{I18nServiceTest} \& Docker helbredstjek \\
 \bottomrule
 \end{tabularx}
 \caption{Målbare non-funktionelle krav (NFR) og verifikationsmetoder.}
@@ -462,13 +462,11 @@ Ved erstatningen af Lovable-prototypen blev teknologistakken udvalgt til at sikr
 \midrule
 Service & GitHub Projects v2 \& GitHub Issues & Single Source of Truth for backlog, Sub-Issues, delte \texttt{.feature}-kontrakter, commit-tag-synk (\texttt{sdlc-commit-sync.yml}) og 100\,\% CI-gates via \texttt{sdlc/core/}. & v2 / v1 \\
 \midrule
-Service & GitHub Actions \& GHCR & CI/CD-automatisering (\texttt{sdlc-verify-and-sync.yml}), coverage gates samt hosting af Docker-images. & -- \\
+Service & GitHub Actions \& GHCR & CI-automatisering (\texttt{sdlc-verify-and-sync.yml}), 100\,\% coverage gates samt opbygning/versionering af Docker-images. & -- \\
 \midrule
-Service & Hetzner Cloud \& nip.io & Isoleret studie-VPS (\texttt{<VPS-IP>.nip.io}, uden kundedata) og dynamisk DNS til subdomæner (\texttt{platform.*}, \texttt{api.*}, \texttt{login.*}, \texttt{reports.*}) med Let's Encrypt TLS. & -- \\
+Infra & Docker Engine \& Compose & Lokal container-runtime, read-only secrets i \texttt{/run/secrets/} og 4 isolerede bridge-netværk. & 29.8.1 \\
 \midrule
-Infra & Docker Engine \& Compose & Container-runtime, secrets i \texttt{/run/secrets/} og 4 isolerede bridge-netværk. & 29.8.1 \\
-\midrule
-Infra & Traefik \& OAuth2-Proxy & Edge Reverse Proxy, TLS-terminering og ForwardAuth-beskyttelse af testrapporter. & 3.1 / 7.6 \\
+Infra & Traefik \& OAuth2-Proxy & Lokal Edge Reverse Proxy, host-routing (klargjort til TLS) og ForwardAuth-beskyttelse af testrapporter. & 3.1 / 7.6 \\
 \midrule
 Infra & Keycloak \& PostgreSQL (\texttt{auth-db}) & OIDC Identity Provider (realm \texttt{EduJournal}) med signerede JWT-roller (\texttt{client}, \texttt{therapist}, \texttt{admin}). & 24.0 / 16 \\
 \midrule
@@ -488,10 +486,10 @@ Frontend & Next.js, Vite, React & Dual-App (\texttt{apps/landing} + \texttt{apps
 \end{table}
 
 \subsubsection{GitHub Projects, GitHub Issues og Defense-in-Depth infrastruktur}
-Udrulnings- og udviklingskæden forbinder planlægning, kode, kvalitetssikring og drift direkte i ét flow:
+Udviklings- og kvalitetssikringskæden forbinder planlægning, kode, verifikation og lokal containerafvikling i ét flow:
 \begin{itemize}[noitemsep]
     \item Fra Taiga til GitHub Projects \& GitHub Issues som SDLC-motor: I Sprint~1--2 blev Taiga afprøvet som eksternt opgaveboard med en FastAPI-webhook til GitHub, men vedligeholdelsen af et separat board skabte tilstandsdrift mellem krav og kode. Derfor valgte jeg i stedet at bruge GitHub Projects (v2) sammen med GitHub Issues for at skabe et direkte samarbejde mellem kodebasen og hele Software Development Life Cycle (SDLC) gennem projektets Generiske GitHub SDLC-Framework (\texttt{sdlc/core/sdlc-domain.ts} og \texttt{sdlc-github.ts}, konfigureret deklarativt i \texttt{sdlc.config.json}). Når et issue eller sub-issue oprettes, etablerer \texttt{sdlc-issue-sync.yml} automatisk en feature-branch fra \texttt{dev} og en tilhørende \texttt{.feature}-kontrakt i \texttt{specs/features/}; daglige commits på tværs af \texttt{api}, \texttt{backend} og \texttt{frontend} opdaterer automatisk board-kolonnerne via commit-tags i \texttt{sdlc-commit-sync.yml} (\texttt{\#backlog}, \texttt{\#spec-ready}/\texttt{\#spec}, \texttt{\#red-outer-bdd}/\texttt{\#bdd}/\texttt{\#red}, \texttt{\#inner-tdd}/\texttt{\#tdd}, \texttt{\#green-gate}/\texttt{\#green} og \texttt{\#regression}); og kun grøn CI / merge til \texttt{main} via \texttt{sdlc-verify-and-sync.yml} må flytte et kort til \textit{Done}.
-    \item Defense-in-Depth og Docker Secrets: Containermiljøet er isoleret i fire netværk (\texttt{public-net}, \texttt{backend-net}, \texttt{keycloak-net} og \texttt{kafka-net}). Kun Traefik eksponeres mod internettet på port 80 og 443, så hverken \texttt{auth-db}, \texttt{business-db}, MongoDB eller Redis kan tilgås udefra. Adgangskoder og API-nøgler lagres aldrig i Git eller miljøvariabler, men monteres som read-only filer under \texttt{/run/secrets/} via \texttt{entrypoint-secrets.sh}.
+    \item Defense-in-Depth og Docker Secrets: Det lokale Docker Compose-miljø er isoleret i fire bridge-netværk (\texttt{public-net}, \texttt{backend-net}, \texttt{keycloak-net} og \texttt{kafka-net}). Kun Traefik fungerer som indgangspunkt i \texttt{public-net}, så hverken \texttt{auth-db}, \texttt{business-db}, MongoDB eller Redis kan tilgås direkte udefra ved fremtidig serverudrulning. Adgangskoder og API-nøgler lagres aldrig i Git eller miljøvariabler, men monteres som read-only filer under \texttt{/run/secrets/} via \texttt{entrypoint-secrets.sh}.
 \end{itemize}
 
 \subsection{Råderum, læringsmål og valg af AI-udviklingsværktøjer}
@@ -583,10 +581,10 @@ Frontend Zero-Trust & Samlet SPA-bundle indlæser alle views samlet. & Dual-App:
 \label{tab:layer_vs_slice}
 \end{table}
 
-\subsection{System- og deployment-arkitektur}
-Figur~\ref{fig:deployment_diagram} illustrerer systemets container- og netværkstopologi på tværs af Traefik, Keycloak, BFF, Spring Boot og databaserne, og Listing~\ref{lst:docker_compose} viser netværksisolering og Docker Secrets for backend-containeren i \texttt{docker-compose.yml}.
+\subsection{Container- og netværksarkitektur}
+Figur~\ref{fig:deployment_diagram} illustrerer systemets container- og netværkstopologi i det lokale Docker Compose-miljø på tværs af Traefik, Keycloak, BFF, Spring Boot og databaserne, og Listing~\ref{lst:docker_compose} viser netværksisolering og Docker Secrets for backend-containeren i \texttt{docker-compose.yml}.
 
-\bodyfigure{deployment-diagram.pdf}{Deployment Diagram over Traefik Edge Layer, Keycloak IAM, Dual-App BFF, Spring Boot Vertical Slices og persistenslag.}{UML Deployment-diagram over den containeriserede cloud- og netværksarkitektur.}{fig:deployment_diagram}
+\bodyfigure{deployment-diagram.pdf}{Deployment Diagram over Traefik Edge Layer, Keycloak IAM, Dual-App BFF, Spring Boot Vertical Slices og persistenslag.}{UML Deployment-diagram over den lokale containeriserede Docker Compose- og netværksarkitektur.}{fig:deployment_diagram}
 
 \begin{lstlisting}[language={}, caption={Uddrag af netværksisolering og Docker Secrets i \texttt{docker-compose.yml}.}, label={lst:docker_compose}]
   backend:
@@ -597,14 +595,14 @@ Figur~\ref{fig:deployment_diagram} illustrerer systemets container- og netværks
     depends_on: [business-db, mongodb, redis, kafka]
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`api.${DOMAIN:-127.0.0.1.nip.io}`)"
+      - "traefik.http.routers.backend.rule=Host(`api.localhost`)"
     secrets:
       - spring_datasource_url
       - spring_datasource_username
       - spring_datasource_password
 \end{lstlisting}
 
-Host-portbinding (\texttt{ports: ["8081:8081"]}) bruges kun lokalt; i produktion eksponeres backenden udelukkende internt på \texttt{backend-net} via \texttt{expose: ["8081"]} bag Traefik og Next.js BFF. Den modulære monolit forener enkel drift med klare netværksgrænser, hvilket detaljeres i Kapitel~7.
+Da kodebasen afvikles lokalt i Docker Compose uden ekstern server-deployment, bruges host-portbinding (\texttt{ports: ["8081:8081"]}) kun til lokal fejlfinding, mens \texttt{expose: ["8081"]} på \texttt{backend-net} klargør backenden til isoleret drift bag Traefik og Next.js BFF. Den modulære monolit forener enkel lokal afvikling med klare netværksgrænser, hvilket detaljeres i Kapitel~7.
 
 % ----------------------------------------------------------------------------
 % KAPITEL 7: DESIGN – KODEDESIGN OG DATABASEDESIGN
@@ -1268,7 +1266,7 @@ Workflowet omsættes til fem ugesprints i Kapitel~13.
 \section{Dokumentation af Processen}
 Kapitlet dokumenterer tidsforløbet over fem ugesprints med prioriteringer og Story Points.
 
-Efter praktikopholdet forløb udviklingen af EduJournal fra den 26. oktober 2026 (uge 44) over fem fokuserede 1-uges sprints frem til den afsluttende rapportskrivning mod afleveringen den 5. januar 2027. Ved at inddrage mit abstrakte Java CRUD-studieprojekt allerede i Sprint~1 blev der frigjort tid til både kliniske/finansielle moduler og konsolideringen i Sprint~5. Tabel~\ref{tab:sprint_log} dokumenterer leverancer, MoSCoW-prioritering, Git commits og Story Points rekonstrueret fra Git-historikken (suppleret af commit-tidslinjen i Bilag~17.4, Figur~\ref{fig:bilag_katalog_02_commits}).
+Efter praktikopholdet forløb udviklingen af EduJournal fra den 26. oktober 2026 (uge 44) over fem fokuserede 1-uges sprints frem til den afsluttende rapportskrivning mod afleveringen den 5. januar 2027. Ved at inddrage mit abstrakte Java CRUD-studieprojekt allerede i Sprint~1 blev der frigjort tid til både kliniske/finansielle moduler og konsolideringen i Sprint~5. Tabel~\ref{tab:sprint_log} dokumenterer leverancer, MoSCoW-prioritering, Git commits og Story Points rekonstrueret fra Git-historikken.
 
 \begin{table}[H]
 \centering
@@ -1305,7 +1303,7 @@ Ved en kritisk evaluering af procesforløbet \cite{bloom1956} træder fem centra
     \item Brobygning mellem studie og praksis samt GitHub-native SDLC: Den største succesfaktor var muligheden for at videreudvikle mit abstrakte Java CRUD-studieprojekt til den rene 2-fils Core og Vertical Slices, samtidig med at skiftet fra Taiga til GitHub Projects v2 og GitHub Issues koblede backlog, branches, \texttt{.feature}-kontrakter og 100\,\% CI-gates direkte sammen uden tilstandsdrift.
     \item Fra komplekse Git Submodules til uafhængige GHCR-images: I Sprint~1 skabte Git Submodules gentagne synkroniseringsfejl og \textit{detached HEAD}-tilstande i CI/CD. Submodules blev derfor afskaffet til fordel for selvstændige repositories, som publicerer versionerede images til GHCR.
     \item Opdeling af tunge CI-kørsler og brug af spikes: Tunge Docker- og E2E Playwright-builds på enhver feature-branch skabte ventetid tidligt i projektet. Workflowet blev delt op, så hurtige TDD-tests kører lokalt, mens fuld verification og nye teknologier afgrænses til Pull Requests og korte tekniske spikes.
-    \item Økonomisk trade-off for cloud- og CI-drift: En containeriseret arkitektur med JVM, Keycloak, Kafka, Kill Bill og Fineract leverer høj sikkerhed, men stiller krav om mærkbare RAM-ressourcer på Hetzner VPS og CI-minutter, hvilket bør balanceres i en tidlig startup.
+    \item Fravalg af ekstern deployment og ressourcetrade-off: En containeriseret arkitektur med JVM, Keycloak, Kafka, Kill Bill og Fineract leverer høj sikkerhed, men stiller mærkbare RAM-krav til værtsmaskinen og CI-minutter. Jeg valgte derfor bevidst ikke at deploye kodebasen til en ekstern server i hovedopgaveforløbet, men i stedet afvikle og verificere hele stakken lokalt i Docker Compose samt i GitHub Actions.
     \item Parallelt udviklings- og rapportforløb: Faste udviklings- og rapportdage op mod vejledermøder med Kim Melkane mindskede kontekstskift og skærpede scope.
 \end{itemize}
 

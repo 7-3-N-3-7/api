@@ -6,11 +6,7 @@ Dette dokument indeholder alle diagrammer til hovedopgaven udarbejdet i **Mermai
 
 ## Indholdsfortegnelse
 
-1. [Sprint-rekonstruktion og Commit-Tidslinje baseret på Git Commits](#1-sprint-rekonstruktion-og-commit-tidslinje-baseret-på-git-commits)
-   - [1.1 Visuel Commit-Tidslinje (Flowchart) & Commit-Log Tabel til Procesdelen](#11-visuel-commit-tidslinje-flowchart--commit-log-tabel-til-procesdelen)
-2. [Gitgraph – Branch-strategi og JGit Patient-versionsstyring](#2-gitgraph--branch-strategi-og-jgit-patient-versionsstyring)
-   - [2.1 Gitgraph over projektets udviklings-branches (GitHub)](#21-gitgraph-over-projektets-udviklings-branches-github)
-   - [2.2 Gitgraph over Eclipse JGit Patient-Journal Branches (`JournalGitService`)](#22-gitgraph-over-eclipse-jgit-patient-journal-branches-journalgitservice)
+1. [Sprint-rekonstruktion og Commit-Log Tabel baseret på Git Commits](#1-sprint-rekonstruktion-og-commit-log-tabel-baseret-på-git-commits)
 3. [Flowchart / Pipeline – CI/CD, GitHub SDLC & Outside-In BDD/TDD](#3-flowchart--pipeline--cicd-github-sdlc--outside-in-bddtdd)
 4. [ER-Diagram (`erDiagram`) – PostgreSQL, MongoDB & JGit](#4-er-diagram-erdiagram--postgresql-mongodb--jgit)
 5. [State Machine Diagrammer (`stateDiagram-v2`)](#5-state-machine-diagrammer-statediagram-v2)
@@ -28,22 +24,9 @@ Dette dokument indeholder alle diagrammer til hovedopgaven udarbejdet i **Mermai
 
 ---
 
-# 1. Sprint-rekonstruktion og Commit-Tidslinje baseret på Git Commits
+# 1. Sprint-rekonstruktion og Commit-Log Tabel baseret på Git Commits
 
 Da udviklingsforløbet primært er drevet og dokumenteret gennem hyppige Git-commits og Pull Requests på tværs af `api` (root), `backend` og `frontend`, er projektets faktiske sprint- og tidsforløb her rekonstrueret direkte fra `git log` (fra første commit i hovedopgaveforløbet d. **26. oktober 2026** frem til aflevering d. **5. januar 2027**).
-
-### 1.1 Visuel Commit-Tidslinje (Flowchart) & Commit-Log Tabel til Procesdelen
-
-```mermaid
-flowchart LR
-    S1["Sprint 1 (26/10 - 03/11)\n• c9c320d: Spring Boot & JPA init\n• f33d296: Frontend init\n• 75eb886: GHCR & E2E pipeline\n• 89bcf24: Playwright RBAC E2E"]
-    S2["Sprint 2 (03/11 - 10/11)\n• c505a5b: Taiga TG-14 ChatOps\n• 32928f5: Zitadel til Keycloak OIDC\n• 069386f: feature/journal-crm\n• 33df4da: Taiga BDD webhook"]
-    S3["Sprint 3 (10/11 - 17/11)\n• 91c9794: JGit, Quartz, StateMachine\n• fa8b407: Next.js 16 + next-intl\n• bf32d79: JournalGitService\n• f502ae4: I18n MongoDB modul"]
-    S4["Sprint 4 (17/11 - 24/11)\n• 3103cd9: UUID, Provider & Service\n• bdc2b79: PCL-5 Psychotraumatology\n• efc4357: TherapistClinicalNote\n• aa45c1c: TG-29 Localization PR"]
-    S5["Sprint 5 (24/11 - 02/12)\n• 6b6d01b: MultiWindow & JGit UI\n• 3124690: Timefold AI Solver\n• 403ffb1: Generisk Base-Arkitektur\n• d6e731d: Finans, IBAN & 100% JaCoCo"]
-
-    S1 --> S2 --> S3 --> S4 --> S5
-```
 
 | Sprint & Periode | Centrale Git Commits (`backend` / `frontend` / `api`) | Leveret Funktionalitet & Arkitektur |
 | :--- | :--- | :--- |
@@ -52,77 +35,6 @@ flowchart LR
 | **Sprint 3**<br>*(10. nov – 17. nov 2026)* | `91c9794`, `a17c344` (`TG-26`), `6446311` (`TG-27`), `fa8b407`, `94e7ed1`, `bf32d79`, `f502ae4`, `21432bf` | Skift fra Vite SPA til **Next.js 16 BFF med NextAuth**, implementering af [`JournalGitService`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/journal/JournalFeature.java) (Eclipse JGit), `I18nService` (MongoDB) og Docker Compose secrets-håndtering. |
 | **Sprint 4**<br>*(17. nov – 24. nov 2026)* | `3103cd9`, `1d0e7e9`, `bdc2b79`, `efc4357`, `5f22640`, `d118282`, `aa45c1c` (`TG-29`), `28bf632` | Gennemførelse af UUID-identitet på tværs af entiteter, oprettelse af [`PsychotraumatologyFeature`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/psychotraumatology/PsychotraumatologyFeature.java) (PCL-5), fortrolige terapeutnoter (`TherapistClinicalNote`) og fuld flersproget lokaliserings-pipeline. |
 | **Sprint 5**<br>*(24. nov – 02. dec 2026)* | `44238d6`, `6b6d01b`, `2da49bb`, `3124690`, `5c87524`, `403ffb1`, `7d6e4ea`, `d6e731d`, `9668e6a` | **Videreudvikling & Arkitektonisk Konsolidering:** `TherapistMultiWindowWorkspace` med JGit diff-tidslinje, **Timefold Solver** booking-optimering, **Konsolideret 2-Fils Core (`BaseDomainCore` + `BaseWebCore`) & Vertical Slice Arkitektur (`features/*`)**, finansmodul (KillBill/Fineract + IBAN) og **100% JaCoCo coverage gate**. |
-
----
-
-# 2. Gitgraph – Branch-strategi og JGit Patient-versionsstyring
-
-### 2.1 Gitgraph over projektets udviklings-branches (GitHub)
-Nedenstående Mermaid `gitGraph` viser den faktiske branch- og merge-historik (`main`, `dev` og `feature/*`-branches) fra projektets Git-repositories:
-
-```mermaid
-gitGraph
-    commit id: "c9c320d: Init Spring Boot & BDD"
-    commit id: "75eb886: GHCR & E2E Workflow"
-    branch dev
-    checkout dev
-    commit id: "c505a5b: Taiga TG-14 Sync"
-    commit id: "d70ec4f: Setup Traefik Proxy"
-
-    branch feature/keycloak
-    checkout feature/keycloak
-    commit id: "32928f5: Zitadel til Keycloak OIDC"
-    commit id: "40af524: Keycloak Postgres DB"
-    checkout dev
-    merge feature/keycloak id: "12dbd9a: PR #44 Keycloak"
-
-    branch feature/journal-crm
-    checkout feature/journal-crm
-    commit id: "6dbcb81: CRM & Journal Models"
-    commit id: "bf32d79: JournalGitService (JGit)"
-    checkout dev
-    merge feature/journal-crm id: "9ed925d: PR #26 Journal"
-
-    branch feature/TG-29-i18n
-    checkout feature/TG-29-i18n
-    commit id: "fa8b407: Next.js 16 & next-intl"
-    commit id: "f502ae4: MongoDB I18nDictionary"
-    commit id: "bdc2b79: PCL-5 Psychotraumatology"
-    checkout dev
-    merge feature/TG-29-i18n id: "28bf632: PR #27/29 Localization"
-
-    commit id: "3124690: Timefold AI Solver"
-    commit id: "403ffb1: Generic Base Architecture" tag: "v2.0-core"
-    commit id: "7d6e4ea: Swimlane Diagrams"
-
-    checkout main
-    merge dev id: "6342150: Release Main"
-    commit id: "d6e731d: Finance, IBAN & 100% JaCoCo" tag: "v2.1-rc"
-```
-
-### 2.2 Gitgraph over Eclipse JGit Patient-Journal Branches (`JournalGitService`)
-Ud over kildekodens Git-historik bruger systemet **Eclipse JGit** internt i [`JournalGitService.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/service/JournalGitService.java) til at versionsstyre hver enkelt klients journalfil (`./journal-repo/<patientId>.md`) med logiske branches (`[Branch: main]`, `[Branch: trauma-therapy]`, `[Branch: private-diary]`), som styres via klientens `ClientTherapistHandshake.allowedBranches`:
-
-```mermaid
-gitGraph TB:
-    commit id: "a1b2c3d4: [Branch: main] Aftale oprettet (Klinik Booking)"
-    commit id: "e5f6a7b8: [Branch: main] Indledende dagbog (Mood: 5/10)"
-
-    branch trauma-therapy
-    checkout trauma-therapy
-    commit id: "9c0d1e2f: [Branch: trauma-therapy] EMDR Session #1 (Shared)"
-    commit id: "3f4a5b6c: [Branch: trauma-therapy] Terapeut Notat (INTERNAL_MEDICAL_NOTES)"
-
-    branch private-diary
-    checkout private-diary
-    commit id: "7d8e9f0a: [Branch: private-diary] Privat refleksion (Kun Klient)"
-
-    checkout trauma-therapy
-    commit id: "1a2b3c4d: [Branch: trauma-therapy] PCL-5 Opfølgning (Mood: 8/10)"
-
-    checkout main
-    merge trauma-therapy id: "5e6f7a8b: [Branch: main] Status-evaluering delt med terapeut"
-```
 
 ---
 
@@ -150,14 +62,14 @@ flowchart TD
         Push --> FrontendTest["⚛️ Frontend & SDLC Test & E2E\n• ESLint + Vitest 100% Istanbul\n• Cucumber.js + Playwright E2E"]
     end
 
-    subgraph CDDeploy["3. Container Publish, Deployment & CI Green Gate"]
+    subgraph CDDeploy["3. Container Build, GHCR Publish & CI Green Gate"]
         JaCoCo -- "= 100% Bestået" --> PRMerge["🔀 Pull Request & sdlc:verify Green Gate\n(Merge til dev / main -> Done)"]
         FrontendTest --> PRMerge
         CommitSync --> PRMerge
 
         PRMerge --> SdlcVerify["🟢 SDLC Verify & Living Spec Sync\n(.github/workflows/sdlc-verify-and-sync.yml)"]
         PRMerge --> GHCR["🐳 Docker Multi-Stage Build & Push\n• ghcr.io/7-3-n-3-7/backend:latest\n• ghcr.io/7-3-n-3-7/frontend:latest"]
-        GHCR --> ProdRollout["🚀 Cloud VM (Docker Compose + Traefik)\nDocker Secrets & Container Rollout"]
+        GHCR --> LocalRun["🐳 Lokal Docker Compose + Traefik\nDocker Secrets & Lokal Verifikation"]
     end
 ```
 

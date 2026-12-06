@@ -77,7 +77,7 @@
     "aspectRatio": 0.549,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 82801
+    "bytes": 82797
   },
   {
     "slug": "class-diagram-swimlane-clinic-platform",
@@ -93,7 +93,7 @@
     "aspectRatio": 1.188,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 75675
+    "bytes": 75687
   },
   {
     "slug": "class-diagram-swimlane-core",
@@ -109,7 +109,7 @@
     "aspectRatio": 0.747,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 114822
+    "bytes": 114819
   },
   {
     "slug": "class-diagram-swimlane-finance",
@@ -125,7 +125,7 @@
     "aspectRatio": 1.352,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 100054
+    "bytes": 100052
   },
   {
     "slug": "class-diagram-swimlane-i18n",
@@ -141,7 +141,7 @@
     "aspectRatio": 0.695,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 81886
+    "bytes": 81906
   },
   {
     "slug": "class-diagram-swimlane-journal",
@@ -157,7 +157,7 @@
     "aspectRatio": 1.211,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 75883
+    "bytes": 75879
   },
   {
     "slug": "class-diagram-swimlane-psychotraumatology",
@@ -173,7 +173,7 @@
     "aspectRatio": 1.12,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 71038
+    "bytes": 71028
   },
   {
     "slug": "class-diagram-swimlane-user",
@@ -189,7 +189,7 @@
     "aspectRatio": 0.93,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 79917
+    "bytes": 79940
   },
   {
     "slug": "deployment-diagram",
@@ -198,14 +198,14 @@
     "group": "infrastructure/diagrams",
     "title": "deployment-diagram",
     "kind": "mermaid",
-    "rawWidth": 1679,
-    "rawHeight": 2514,
-    "pdfWidthPt": 810,
+    "rawWidth": 1539,
+    "rawHeight": 2418,
+    "pdfWidthPt": 772.5,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.673,
+    "aspectRatio": 0.642,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 58586
+    "bytes": 57795
   },
   {
     "slug": "domain-model",
@@ -221,7 +221,7 @@
     "aspectRatio": 0.782,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 72664
+    "bytes": 72639
   },
   {
     "slug": "eer-diagram",
@@ -237,7 +237,7 @@
     "aspectRatio": 0.887,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 132549
+    "bytes": 132564
   },
   {
     "slug": "backend_class_diagram",
@@ -269,7 +269,7 @@
     "aspectRatio": 0.767,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 115508
+    "bytes": 115546
   },
   {
     "slug": "double-loop-tdd",
@@ -320,54 +320,6 @@
     "bytes": 43048
   },
   {
-    "slug": "katalog-02-commit-tidslinje",
-    "file": "katalog-02-commit-tidslinje.pdf",
-    "source": "HOVEDOPGAVE_DIAGRAMMER.md",
-    "group": "HOVEDOPGAVE_DIAGRAMMER.md",
-    "title": "1.1 Visuel Commit-Tidslinje (Flowchart) & Commit-Log Tabel til Procesdelen",
-    "kind": "mermaid",
-    "rawWidth": 1507,
-    "rawHeight": 142,
-    "pdfWidthPt": 1157.25,
-    "pdfHeightPt": 133.5,
-    "aspectRatio": 8.669,
-    "orientation": "landscape",
-    "rasterImageCount": 0,
-    "bytes": 38481
-  },
-  {
-    "slug": "katalog-03-gitgraph-github-branches",
-    "file": "katalog-03-gitgraph-github-branches.pdf",
-    "source": "HOVEDOPGAVE_DIAGRAMMER.md",
-    "group": "HOVEDOPGAVE_DIAGRAMMER.md",
-    "title": "2.1 Gitgraph over projektets udviklings-branches (GitHub)",
-    "kind": "mermaid",
-    "rawWidth": 1139,
-    "rawHeight": 543,
-    "pdfWidthPt": 890.25,
-    "pdfHeightPt": 443.25,
-    "aspectRatio": 2.008,
-    "orientation": "landscape",
-    "rasterImageCount": 0,
-    "bytes": 72044
-  },
-  {
-    "slug": "katalog-04-gitgraph-jgit-patient-journal",
-    "file": "katalog-04-gitgraph-jgit-patient-journal.pdf",
-    "source": "HOVEDOPGAVE_DIAGRAMMER.md",
-    "group": "HOVEDOPGAVE_DIAGRAMMER.md",
-    "title": "2.2 Gitgraph over Eclipse JGit Patient-Journal Branches (`JournalGitService`)",
-    "kind": "mermaid",
-    "rawWidth": 523,
-    "rawHeight": 567,
-    "pdfWidthPt": 419.25,
-    "pdfHeightPt": 452.25,
-    "aspectRatio": 0.927,
-    "orientation": "portrait",
-    "rasterImageCount": 0,
-    "bytes": 43895
-  },
-  {
     "slug": "katalog-05-cicd-pipeline-bdd-tdd",
     "file": "katalog-05-cicd-pipeline-bdd-tdd.pdf",
     "source": "HOVEDOPGAVE_DIAGRAMMER.md",
@@ -381,7 +333,7 @@
     "aspectRatio": 0.523,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 690931
+    "bytes": 654620
   },
   {
     "slug": "katalog-06-er-diagram-polyglot",
@@ -397,7 +349,7 @@
     "aspectRatio": 0.67,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 133252
+    "bytes": 133264
   },
   {
     "slug": "katalog-07-state-samtykke-handshake",
@@ -413,7 +365,7 @@
     "aspectRatio": 0.526,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 45738
+    "bytes": 45743
   },
   {
     "slug": "katalog-08-state-aftale-finans",
@@ -445,7 +397,7 @@
     "aspectRatio": 0.563,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 70847
+    "bytes": 70837
   },
   {
     "slug": "katalog-10-activity-core",
@@ -461,7 +413,7 @@
     "aspectRatio": 0.362,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 72018
+    "bytes": 71940
   },
   {
     "slug": "katalog-11-sequence-core",
@@ -493,7 +445,7 @@
     "aspectRatio": 0.531,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 67959
+    "bytes": 67861
   },
   {
     "slug": "katalog-13-sequence-appointment",
@@ -525,7 +477,7 @@
     "aspectRatio": 0.847,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 63325
+    "bytes": 63311
   },
   {
     "slug": "katalog-15-sequence-clinic-platform",
@@ -557,7 +509,7 @@
     "aspectRatio": 2.63,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 72781
+    "bytes": 72859
   },
   {
     "slug": "katalog-17-sequence-i18n",
@@ -589,7 +541,7 @@
     "aspectRatio": 0.995,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 59161
+    "bytes": 59109
   },
   {
     "slug": "katalog-19-sequence-journal",
@@ -621,7 +573,7 @@
     "aspectRatio": 0.547,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 64550
+    "bytes": 64589
   },
   {
     "slug": "katalog-21-sequence-psychotraumatology",
@@ -653,7 +605,7 @@
     "aspectRatio": 0.428,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 68235
+    "bytes": 68141
   },
   {
     "slug": "katalog-23-sequence-user",
