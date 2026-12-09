@@ -95,6 +95,7 @@ export interface OpenApiContractCheckInput {
   backendSpecRaw: string | null;
   committedSpecRaw: string | null;
   frontendTypesRaw: string | null;
+  requireBackendSpec?: boolean;
 }
 
 export interface OpenApiContractCheckResult {
@@ -808,6 +809,9 @@ export function evaluateOpenApiContract(
   const expectedSha256 = committedSha256 ?? backendSha256;
   const reasons: string[] = [];
 
+  if (input.requireBackendSpec && !backendSha256) {
+    reasons.push("Backend OpenAPI spec missing.");
+  }
   if (!committedSha256) {
     reasons.push("Committed OpenAPI spec missing.");
   }
@@ -866,6 +870,10 @@ export function resolveContractDeliveryPlan(
     targetBranch: branch,
     commitMessage: "",
   };
+}
+
+export function isTerminalSubIssueStatus(status: ProjectStatus): boolean {
+  return status === "Done" || status === "Released";
 }
 
 export function evaluateSdlcState(
@@ -940,12 +948,18 @@ export function evaluateSdlcState(
 
   const contractEnabled = Boolean(config.contracts?.openapi?.enabled);
   const contractsPassed =
-    !contractEnabled || !input.contracts ? true : input.contracts.passed;
-  if (contractEnabled && input.contracts && !contractsPassed) {
-    reasons.push(...input.contracts.reasons);
+    !contractEnabled || input.contracts?.passed === true;
+  if (contractEnabled && !contractsPassed) {
+    reasons.push(
+      ...(input.contracts?.reasons?.length
+        ? input.contracts.reasons
+        : ["OpenAPI contract check not run."])
+    );
   }
 
-  const openSubIssues = input.subIssues.filter((sub) => sub.status !== "Done");
+  const openSubIssues = input.subIssues.filter(
+    (sub) => !isTerminalSubIssueStatus(sub.status)
+  );
   const subIssuesOk =
     !config.gates.requireAllSubIssuesDone || openSubIssues.length === 0;
   if (!subIssuesOk) {
@@ -1011,7 +1025,7 @@ export function evaluateSdlcState(
     `| Backend JaCoCo (6 tællere) | ${needBackend ? (beCovOk ? "PASS" : "FAIL") : "N/A"} | ${beCov ? `L:${pct(beCov.line)} B:${pct(beCov.branch)} I:${pct(beCov.instruction)} C:${pct(beCov.complexity)} M:${pct(beCov.method)} Cl:${pct(beCov.clazz)}` : "Ikke kørt"} |`,
     `| Frontend BDD | ${needFrontend ? (feBddOk ? "PASS" : "FAIL") : "N/A"} | ${input.frontend?.cucumber ? `${input.frontend.cucumber.passedScenarios}/${input.frontend.cucumber.totalScenarios} scenarier` : "Ikke kørt"} |`,
     `| Frontend Istanbul (4 tællere) | ${needFrontend ? (feCovOk ? "PASS" : "FAIL") : "N/A"} | ${feCov ? `L:${pct(feCov.line)} S:${pct(feCov.statement)} F:${pct(feCov.function)} B:${pct(feCov.branch)}` : "Ikke kørt"} |`,
-    `| OpenAPI Kontrakt (SSOT) | ${contractEnabled && input.contracts ? (contractsPassed ? "PASS" : "FAIL") : "N/A"} | ${input.contracts?.expectedSha256 ? `sha256:${input.contracts.expectedSha256.slice(0, 12)}` : "Ikke kørt"} |`,
+    `| OpenAPI Kontrakt (SSOT) | ${contractEnabled ? (contractsPassed ? "PASS" : "FAIL") : "N/A"} | ${input.contracts?.expectedSha256 ? `sha256:${input.contracts.expectedSha256.slice(0, 12)}` : "Ikke kørt"} |`,
     `| Hierarkiske Sub-Issues | ${subIssuesOk ? "PASS" : "BLOCKED"} | ${input.subIssues.length - openSubIssues.length}/${input.subIssues.length} Done |`,
   ].join("\n");
 

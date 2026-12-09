@@ -24,6 +24,7 @@ import {
   formatSeedSubIssueBody,
   injectIssueTags,
   injectSeedIssueTags,
+  isTerminalSubIssueStatus,
   parseBranchIssueId,
   parseCommitTagActions,
   parseCucumberJsonReport,
@@ -2291,6 +2292,76 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
     expect(validWithContract.canMerge).toBe(true);
     expect(validWithContract.summaryMarkdown).toContain("| OpenAPI Kontrakt (SSOT) | PASS |");
 
+    // #10: enabled OpenAPI contract check omitted -> must fail canMerge and report not run
+    const missingContractEval = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: false,
+        isMerged: false,
+        subIssues: [{ issueId: 43, title: "Released child", status: "Released" }],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+      },
+      contractConfig
+    );
+    expect(missingContractEval.contractsPassed).toBe(false);
+    expect(missingContractEval.canMerge).toBe(false);
+    expect(missingContractEval.reasons).toContain("OpenAPI contract check not run.");
+    expect(missingContractEval.summaryMarkdown).toContain("| OpenAPI Kontrakt (SSOT) | FAIL | Ikke kørt |");
+
+    // #16: Released children count as terminal/complete in hierarchical sub-issue checks
+    expect(isTerminalSubIssueStatus("Done")).toBe(true);
+    expect(isTerminalSubIssueStatus("Released")).toBe(true);
+    expect(isTerminalSubIssueStatus("Inner TDD")).toBe(false);
+    const releasedChildEval = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: false,
+        isMerged: false,
+        subIssues: [{ issueId: 43, title: "Released child", status: "Released" }],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+        contracts: passContract,
+      },
+      contractConfig
+    );
+    expect(releasedChildEval.canMerge).toBe(true);
+    expect(releasedChildEval.status).toBe("Valid Gate");
+    expect(releasedChildEval.summaryMarkdown).toContain("| Hierarkiske Sub-Issues | PASS | 1/1 Done |");
+
+    // #2: requireBackendSpec fails when backend OpenAPI spec was not exported
+    const missingBeSpec = evaluateOpenApiContract(
+      {
+        backendSpecRaw: null,
+        committedSpecRaw: sampleSpec,
+        frontendTypesRaw: passingTs,
+        requireBackendSpec: true,
+      },
+      contractConfig
+    );
+    expect(missingBeSpec.passed).toBe(false);
+    expect(missingBeSpec.reasons).toContain("Backend OpenAPI spec missing.");
+
     const regressionOnDrift = evaluateSdlcState(
       {
         issueId: 42,
@@ -2538,13 +2609,30 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       fs.writeFileSync(committedSpecAbs, sampleSpec, "utf8");
       fs.writeFileSync(frontendTypesAbs, passingTs, "utf8");
 
+      // #2: verify-contracts / release-plan with --require-backend-spec rejects missing backend spec
+      expect(await runCli(["verify-contracts", "--root", rootDir, "--require-backend-spec"], { log: () => {} })).toBe(1);
+      expect(await runCli(["release-plan", "--root", rootDir, "--require-backend-spec", "--dry-run"], { log: () => {} })).toBe(1);
+      const backendSpecAbs = path.join(rootDir, "backend/target/openapi/openapi.json");
+      fs.mkdirSync(path.dirname(backendSpecAbs), { recursive: true });
+      fs.writeFileSync(backendSpecAbs, sampleSpec, "utf8");
+      expect(await runCli(["verify-contracts", "--root", rootDir, "--require-backend-spec"], { log: () => {} })).toBe(0);
+
       const planOutPath = path.join(rootDir, "out/plan.json");
       const stagingPlan = planContainerRelease(
-        { rootDir, channel: "staging", outFile: planOutPath },
+        {
+          rootDir,
+          channel: "staging",
+          backendGitSha: "be111111",
+          frontendGitSha: "fe222222",
+          requireBackendSpec: true,
+          outFile: planOutPath,
+        },
         { dryRun: true, log: () => {} }
       );
       expect(stagingPlan.passed).toBe(true);
       expect(stagingPlan.version).toBe("dev");
+      expect(stagingPlan.backendLabels["org.opencontainers.image.revision"]).toBe("be111111");
+      expect(stagingPlan.frontendLabels["org.opencontainers.image.revision"]).toBe("fe222222");
       expect(fs.existsSync(planOutPath)).toBe(true);
 
       expect(
@@ -2565,6 +2653,11 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
             "main",
             "--sha",
             "deadbeef",
+            "--backend-sha",
+            "be999999",
+            "--frontend-sha",
+            "fe888888",
+            "--require-backend-spec",
             "--out",
             path.join(rootDir, "out/cli-plan.json"),
             "--dry-run",
@@ -2572,12 +2665,19 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
           { log: () => {} }
         )
       ).toBe(0);
+      const cliPlan = JSON.parse(fs.readFileSync(path.join(rootDir, "out/cli-plan.json"), "utf8"));
+      expect(cliPlan.backendLabels["org.opencontainers.image.revision"]).toBe("be999999");
+      expect(cliPlan.frontendLabels["org.opencontainers.image.revision"]).toBe("fe888888");
 
-      // Cover live verifyWorkspaceAndSync with contracts.openapi.enabled=true (OpenAPI SHA field in Project v2 sync)
+      // Cover live verifyWorkspaceAndSync with contracts.openapi.enabled=true + Released sub-issue count
       const verifyLogs: string[] = [];
       const verifyMutations: Array<Record<string, unknown>> = [];
       await verifyWorkspaceAndSync(
-        { rootDir, branch: "feature/12-contract-live" },
+        {
+          rootDir,
+          branch: "feature/12-contract-live",
+          subIssues: [{ issueId: 13, title: "Already released child", status: "Released" }],
+        },
         {
           token: "tok-live",
           dryRun: false,
@@ -2602,6 +2702,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
                               name: "Status",
                               options: releaseConfig.projectBoard.statuses.map((s, i) => ({ id: `O_${i}`, name: s })),
                             },
+                            { id: "F_SI", name: "Sub-Issues" },
                             { id: "F_OA", name: "OpenAPI SHA" },
                           ],
                         },
@@ -2622,6 +2723,9 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
         }
       );
       expect(verifyLogs.some((m) => m.includes("Project v2 sync skipped"))).toBe(false);
+      expect(verifyMutations).toContainEqual(
+        expect.objectContaining({ itemId: "IT_12", fieldId: "F_SI", text: "1/1 Done" })
+      );
       expect(verifyMutations).toContainEqual(
         expect.objectContaining({ itemId: "IT_12", fieldId: "F_OA", text: specSha.slice(0, 12) })
       );
@@ -2789,6 +2893,71 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
           { log: () => {} }
         )
       ).toBe(0);
+
+      // #11: Reject failed contract verification before release mutations (even if manifest SHA matches committed spec)
+      fs.writeFileSync(frontendTypesAbs, "export type paths = {};\n", "utf8");
+      const driftedRelease = await recordContainerRelease(
+        { rootDir, manifest: validManifest },
+        { dryRun: true, log: () => {} }
+      );
+      expect(driftedRelease.ok).toBe(false);
+      expect(driftedRelease.reasons).toContain("Missing OpenAPI SHA-256 banner in generated frontend API types.");
+
+      // #5: Rollback across an OpenAPI change validates against the historical release's archived spec (not current main)
+      const archivedSpecPath = path.join(rootDir, "out/archived-openapi.json");
+      fs.writeFileSync(archivedSpecPath, sampleSpec, "utf8");
+      fs.writeFileSync(committedSpecAbs, '{\n  "openapi": "3.0.1",\n  "info": {"version": "2.0"}\n}\n', "utf8");
+      expect(
+        planContainerRollback({
+          rootDir,
+          targetManifestPath: manifestFile,
+          currentVersion: "v1.2.5",
+          archivedOpenApiSpecPath: path.join(rootDir, "out/missing-spec.json"),
+        }).ok
+      ).toBe(false);
+      expect(
+        await runCli(
+          [
+            "rollback-plan",
+            "--root",
+            rootDir,
+            "--target-manifest",
+            manifestFile,
+            "--current-version",
+            "v1.2.5",
+            "--spec-file",
+            archivedSpecPath,
+            "--out",
+            rbOut,
+            "--dry-run",
+          ],
+          { log: () => {} }
+        )
+      ).toBe(0);
+      expect(
+        (
+          await recordContainerRelease(
+            { rootDir, manifest: rollbackManifest, openApiSpecPath: path.join(rootDir, "out/missing-spec.json") },
+            { dryRun: true, log: () => {} }
+          )
+        ).ok
+      ).toBe(false);
+      expect(
+        (
+          await recordContainerRelease(
+            { rootDir, manifest: rollbackManifest, openApiSpecPath: archivedSpecPath },
+            { dryRun: true, log: () => {} }
+          )
+        ).ok
+      ).toBe(true);
+      expect(
+        (
+          await recordContainerRelease(
+            { rootDir, manifest: rollbackManifest },
+            { dryRun: true, log: () => {} }
+          )
+        ).ok
+      ).toBe(true);
 
       // Default baseConfig without containers fallback in rollback
       fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(baseConfig), "utf8");

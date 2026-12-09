@@ -23,6 +23,7 @@ jobs:
       - name: Checkout Control-Plane Repository (7-3-N-3-7/api)
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.branch || github.event.client_payload.branch || github.ref_name }}
           token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
 
       - name: Resolve Target Branch

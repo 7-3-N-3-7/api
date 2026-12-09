@@ -42,6 +42,10 @@ permissions:
   attestations: write
   security-events: write
 
+concurrency:
+  group: sdlc-ghcr-release
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
 
@@ -76,6 +80,32 @@ jobs:
           path: frontend-src
           token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
 
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend-src/pom.xml
+
+      - name: Configure Maven JDK 17 Toolchain
+        run: |
+          mkdir -p ~/.m2
+          cat <<EOF > ~/.m2/toolchains.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <toolchains>
+            <toolchain>
+              <type>jdk</type>
+              <provides><version>17</version></provides>
+              <configuration><jdkHome>${JAVA_HOME}</jdkHome></configuration>
+            </toolchain>
+          </toolchains>
+          EOF
+
+      - name: Export Deterministic OpenAPI Spec from Checked-Out Backend Revision
+        working-directory: backend-src
+        run: mvn -B test "-Dtest=OpenApiExportTest" "-Djacoco.skip=true"
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -86,11 +116,17 @@ jobs:
         env:
           EXPLICIT_ISSUES: ${{ inputs.issues || github.event.client_payload.issues || '' }}
         run: |
-          cp -r backend-src/target ./backend/target 2>/dev/null || true
-          mkdir -p frontend/src/generated
+          if [ ! -f backend-src/target/openapi/openapi.json ]; then
+            echo "ERROR: Exported backend OpenAPI spec missing at backend-src/target/openapi/openapi.json"
+            exit 1
+          fi
+          mkdir -p backend/target/openapi frontend/src/generated
+          cp backend-src/target/openapi/openapi.json backend/target/openapi/openapi.json
           cp frontend-src/src/generated/api-types.ts frontend/src/generated/api-types.ts
-          npm run sdlc:verify-contracts
+          npm run sdlc:verify-contracts -- --require-backend-spec
 
+          BE_SHA=$(git -C backend-src rev-parse HEAD)
+          FE_SHA=$(git -C frontend-src rev-parse HEAD)
           ISSUES="$EXPLICIT_ISSUES"
           if [ -z "$ISSUES" ]; then
             ISSUES=$(git log origin/main..HEAD --pretty=format:%s 2>/dev/null | grep -oE '#[0-9]+' | tr -d '#' | sort -un | paste -sd, - || true)
@@ -100,6 +136,9 @@ jobs:
             --channel staging \
             --branch dev \
             --sha "$GITHUB_SHA" \
+            --backend-sha "$BE_SHA" \
+            --frontend-sha "$FE_SHA" \
+            --require-backend-spec \
             --issues "$ISSUES" \
             --out /tmp/staging-plan.json
 
@@ -217,8 +256,12 @@ jobs:
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          BE_SHA=$(git -C backend-src rev-parse HEAD)
-          FE_SHA=$(git -C frontend-src rev-parse HEAD)
+          export BE_SHA=$(git -C backend-src rev-parse HEAD)
+          export FE_SHA=$(git -C frontend-src rev-parse HEAD)
+          export BE_DIGEST="${{ steps.build-be.outputs.digest }}"
+          export FE_DIGEST="${{ steps.build-fe.outputs.digest }}"
+          export OPENAPI_SHA="${{ steps.plan.outputs.openapi_sha }}"
+          export ISSUES="${{ steps.plan.outputs.issues }}"
           node -e '
             const fs = require("fs");
             const issues = (process.env.ISSUES || "").split(",").map(s => Number(s.trim())).filter(n => Number.isFinite(n) && n > 0);
@@ -244,10 +287,12 @@ jobs:
               }
             };
             fs.writeFileSync("staging-manifest.json", JSON.stringify(manifest, null, 2));
-          ' BE_DIGEST="${{ steps.build-be.outputs.digest }}" FE_DIGEST="${{ steps.build-fe.outputs.digest }}" \
-            BE_SHA="$BE_SHA" FE_SHA="$FE_SHA" OPENAPI_SHA="${{ steps.plan.outputs.openapi_sha }}" ISSUES="${{ steps.plan.outputs.issues }}"
+          '
 
-          npm run sdlc:record-release -- --manifest-file staging-manifest.json --spec-file specs/openapi/openapi.json
+          npm run sdlc:record-release -- \
+            --manifest-file staging-manifest.json \
+            --spec-file specs/openapi/openapi.json \
+            --release-url "https://github.com/${{ github.repository }}/releases/tag/staging-latest"
 
           gh release delete staging-latest --yes --repo "${{ github.repository }}" 2>/dev/null || true
           gh release create staging-latest staging-manifest.json specs/openapi/openapi.json \
@@ -302,6 +347,16 @@ jobs:
             --bump "$BUMP" \
             --branch main \
             --out /tmp/prod-plan.json
+
+          node -e '
+            const fs = require("fs");
+            const plan = JSON.parse(fs.readFileSync("/tmp/prod-plan.json", "utf8"));
+            const staging = JSON.parse(fs.readFileSync("/tmp/staging-manifest.json", "utf8"));
+            if (!plan.openApiSha256 || staging.openApiSha256 !== plan.openApiSha256) {
+              console.error(`Staging OpenAPI SHA (${staging.openApiSha256}) does not match main contract (${plan.openApiSha256}). Refusing to promote stale staging bundle.`);
+              process.exit(1);
+            }
+          '
 
           NEXT_VERSION=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/prod-plan.json","utf8")).version)')
           OPENAPI_SHA=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/prod-plan.json","utf8")).openApiSha256)')
@@ -405,15 +460,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Checkout Frontend Types for Parity Validation
-        uses: actions/checkout@v4
-        with:
-          repository: 7-3-N-3-7/frontend
-          ref: main
-          path: frontend-src
-          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
-
-      - name: Download Target Release Manifest & Plan Rollback
+      - name: Download Target Release Manifest & Archived OpenAPI Contract, Then Plan Rollback
         id: rb
         env:
           GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
@@ -423,14 +470,18 @@ jobs:
             echo "ERROR: target_release (e.g. v0.1.0) is required for rollback."
             exit 1
           fi
-          mkdir -p frontend/src/generated
-          cp frontend-src/src/generated/api-types.ts frontend/src/generated/api-types.ts
-          gh release download "$TARGET_RELEASE" -p release-manifest.json -D /tmp --repo "${{ github.repository }}"
+          gh release download "$TARGET_RELEASE" -p release-manifest.json -p openapi.json -D /tmp --repo "${{ github.repository }}"
+          if [ ! -f /tmp/openapi.json ]; then
+            echo "ERROR: Archived openapi.json asset missing from release $TARGET_RELEASE."
+            exit 1
+          fi
           CURRENT_TAG=$(git tag -l 'v*' --sort=-v:refname | head -n1 || echo "v0.0.0")
           npm run sdlc:rollback-plan -- \
             --target-manifest /tmp/release-manifest.json \
+            --spec-file /tmp/openapi.json \
             --current-version "$CURRENT_TAG" \
             --out rollback-manifest.json
+          echo "target_release=$TARGET_RELEASE" >> "$GITHUB_OUTPUT"
           echo "be_repo=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("rollback-manifest.json","utf8")).backend.repository)')" >> "$GITHUB_OUTPUT"
           echo "be_digest=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("rollback-manifest.json","utf8")).backend.digest)')" >> "$GITHUB_OUTPUT"
           echo "fe_repo=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("rollback-manifest.json","utf8")).frontend.repository)')" >> "$GITHUB_OUTPUT"
@@ -456,7 +507,11 @@ jobs:
           GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: npm run sdlc:record-release -- --manifest-file rollback-manifest.json --spec-file specs/openapi/openapi.json
+        run: |
+          npm run sdlc:record-release -- \
+            --manifest-file rollback-manifest.json \
+            --spec-file /tmp/openapi.json \
+            --release-url "https://github.com/${{ github.repository }}/releases/tag/${{ steps.rb.outputs.target_release }}"
 
       - name: Optional Post-Rollback Health Smoke Check
         if: ${{ vars.PROD_HEALTH_URL != '' }}

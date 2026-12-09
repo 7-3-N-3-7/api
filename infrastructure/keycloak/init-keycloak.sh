@@ -67,4 +67,24 @@ if [ -n "$FRONTEND_CLIENT_UUID" ]; then
   fi
 fi
 
+# Provision client secrets securely from Docker secrets (or env vars) when provided
+FRONTEND_SECRET="${KEYCLOAK_CLIENT_SECRET:-}"
+if [ -z "$FRONTEND_SECRET" ] && [ -r /run/secrets/keycloak_client_secret ]; then
+  FRONTEND_SECRET="$(tr -d '\r\n' < /run/secrets/keycloak_client_secret)"
+fi
+if [ -n "$FRONTEND_CLIENT_UUID" ] && [ -n "$FRONTEND_SECRET" ]; then
+  echo "[keycloak-init] Syncing platform-frontend client secret from runtime secret..."
+  "$KCADM" update "clients/${FRONTEND_CLIENT_UUID}" -r "$REALM" -s "secret=${FRONTEND_SECRET}" >/dev/null
+fi
+
+ADMIN_CLIENT_UUID="$("$KCADM" get clients -r "$REALM" -q clientId=platform-admin --fields id --format csv --noquotes | tr -d '\r\n')"
+ADMIN_CLIENT_SECRET="${KEYCLOAK_ADMIN_CLIENT_SECRET:-}"
+if [ -z "$ADMIN_CLIENT_SECRET" ] && [ -r /run/secrets/keycloak_admin_client_secret ]; then
+  ADMIN_CLIENT_SECRET="$(tr -d '\r\n' < /run/secrets/keycloak_admin_client_secret)"
+fi
+if [ -n "$ADMIN_CLIENT_UUID" ] && [ -n "$ADMIN_CLIENT_SECRET" ]; then
+  echo "[keycloak-init] Syncing platform-admin client secret from runtime secret..."
+  "$KCADM" update "clients/${ADMIN_CLIENT_UUID}" -r "$REALM" -s "secret=${ADMIN_CLIENT_SECRET}" >/dev/null
+fi
+
 echo "[keycloak-init] Keycloak IAM initialization complete."

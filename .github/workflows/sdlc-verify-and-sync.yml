@@ -255,13 +255,10 @@ jobs:
         if: >-
           ${{
             success()
-            && (
-              github.ref_name == 'dev'
-              || github.ref_name == 'main'
-              || github.event.client_payload.branch == 'dev'
-              || github.event.client_payload.branch == 'main'
-              || inputs.target_branch == 'dev'
-              || inputs.target_branch == 'main'
+            && github.event_name != 'pull_request'
+            && contains(
+              fromJSON('["dev","main"]'),
+              inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name
             )
           }}
         env:

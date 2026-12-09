@@ -19,6 +19,7 @@ volumes:
   traefik_letsencrypt:
   auth_db_data:
   business_db_data:
+  journal_repo_data:
   mongo_data:
   redis_data:
 
@@ -135,7 +136,7 @@ services:
       - KC_HOSTNAME_STRICT_BACKCHANNEL=false
       - KC_HEALTH_ENABLED=true
     volumes:
-      - "./infrastructure/keycloak/EduJournal-realm.json:/opt/keycloak/data/import/EduJournal-realm.json:ro"
+      - "./infrastructure/keycloak/EduJournal-realm.prod.json:/opt/keycloak/data/import/EduJournal-realm.json:ro"
     networks:
       - public-net
       - backend-net
@@ -176,6 +177,9 @@ services:
       - KEYCLOAK_SSL_REQUIRED=external
     volumes:
       - "./infrastructure/keycloak/init-keycloak.sh:/scripts/init-keycloak.sh:ro"
+    secrets:
+      - keycloak_client_secret
+      - keycloak_admin_client_secret
     entrypoint: ["/bin/bash", "-c", "tr -d '\\r' < /scripts/init-keycloak.sh | /bin/bash"]
     networks:
       - keycloak-net
@@ -224,13 +228,16 @@ services:
     logging: *default-logging
     environment:
       - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC
-      - SPRING_AUTOCONFIGURE_EXCLUDE=${SPRING_AUTOCONFIGURE_EXCLUDE:-org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration}
+      - SPRING_AUTOCONFIGURE_EXCLUDE=${SPRING_AUTOCONFIGURE_EXCLUDE-org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration}
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=${KEYCLOAK_ISSUER:-https://${DOMAIN:-164.90.233.226.nip.io}/auth/realms/EduJournal}
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/auth/realms/EduJournal/protocol/openid-connect/certs
+      - JOURNAL_GIT_REPO_PATH=/app/journal-repo
       - MONGO_USER=${MONGO_INITDB_ROOT_USERNAME:-mongo_user}
       - MONGO_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:-mongo_password}
       - FINANCE_REMOTE_ENABLED=${FINANCE_REMOTE_ENABLED:-false}
       - APP_OPENAPI_PUBLIC_ENABLED=${APP_OPENAPI_PUBLIC_ENABLED:-false}
+    volumes:
+      - journal_repo_data:/app/journal-repo
     networks:
       - public-net
       - backend-net
@@ -251,6 +258,12 @@ services:
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.priority=90"
+      - "traefik.http.routers.backend.middlewares=strip-bff-identity"
+      - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-User-Uuid="
+      - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Username="
+      - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Full-Name="
+      - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Email="
+      - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Roles="
       - "traefik.http.services.backend.loadbalancer.server.port=8081"
     secrets:
       - spring_datasource_url

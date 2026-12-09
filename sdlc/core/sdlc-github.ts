@@ -14,6 +14,7 @@ import {
   type ProjectStatus,
   type ReleaseChannel,
   type ReleaseManifest,
+  type ReleaseManifestValidationResult,
   type SdlcConfig,
   type SdlcEvaluationResult,
   type SdlcNodeStatus,
@@ -27,6 +28,7 @@ import {
   buildSeedFieldValues,
   buildStatusOptionInputs,
   computeNextSemverTag,
+  computeNormalizedSha256,
   evaluateOpenApiContract,
   evaluateSdlcState,
   extractFeatureMetadata,
@@ -34,6 +36,7 @@ import {
   formatSeedParentIssueBody,
   formatSeedSubIssueBody,
   injectSeedIssueTags,
+  isTerminalSubIssueStatus,
   parseBranchIssueId,
   parseCommitTagActions,
   parseCucumberJsonReport,
@@ -68,6 +71,7 @@ export interface SdlcAdapterDeps {
 
 export interface VerifyContractsOptions {
   rootDir: string;
+  requireBackendSpec?: boolean;
 }
 
 export interface SyncContractsOptions {
@@ -91,6 +95,9 @@ export interface PlanReleaseOptions {
   issueIds?: number[];
   sourceBranch?: string;
   gitSha?: string;
+  backendGitSha?: string;
+  frontendGitSha?: string;
+  requireBackendSpec?: boolean;
   outFile?: string;
 }
 
@@ -128,6 +135,7 @@ export interface PlanRollbackOptions {
   targetManifestPath: string;
   currentVersion: string;
   releasedAt?: string;
+  archivedOpenApiSpecPath?: string;
   outFile?: string;
 }
 
@@ -904,6 +912,7 @@ export function verifyOpenApiContracts(
       backendSpecRaw: readOptionalFile(paths.backendSpecPath),
       committedSpecRaw: readOptionalFile(paths.committedSpecPath),
       frontendTypesRaw: readOptionalFile(paths.frontendTypesPath),
+      requireBackendSpec: Boolean(options.requireBackendSpec),
     },
     config
   );
@@ -970,7 +979,10 @@ export function planContainerRelease(
 ): PlanReleaseOutput {
   const config = loadSdlcConfig(options.rootDir);
   const ctx = resolveContext(options.rootDir, deps);
-  const contract = verifyOpenApiContracts({ rootDir: options.rootDir }, deps);
+  const contract = verifyOpenApiContracts(
+    { rootDir: options.rootDir, requireBackendSpec: options.requireBackendSpec },
+    deps
+  );
   const reasons = contract.enabled && !contract.passed ? [...contract.reasons] : [];
   const openApiSha256 = contract.expectedSha256;
   const bump = options.bump || "patch";
@@ -984,12 +996,14 @@ export function planContainerRelease(
     options.sourceBranch ||
     (options.channel === "staging" ? config.branches.integration : config.branches.release);
   const gitSha = options.gitSha || "local";
+  const backendGitSha = options.backendGitSha || gitSha;
+  const frontendGitSha = options.frontendGitSha || gitSha;
   const issueIds = options.issueIds || [];
   const shaForLabels = openApiSha256 || "unknown";
 
   const backendLabels = buildOciImageLabels({
     repoUrl: `https://github.com/${config.repositories?.backend || "7-3-N-3-7/backend"}`,
-    gitSha,
+    gitSha: backendGitSha,
     version,
     openApiSha256: shaForLabels,
     issueIds,
@@ -997,7 +1011,7 @@ export function planContainerRelease(
   });
   const frontendLabels = buildOciImageLabels({
     repoUrl: `https://github.com/${config.repositories?.frontend || "7-3-N-3-7/frontend"}`,
-    gitSha,
+    gitSha: frontendGitSha,
     version,
     openApiSha256: shaForLabels,
     issueIds,
@@ -1047,8 +1061,35 @@ export async function recordContainerRelease(
 ): Promise<RecordReleaseOutput> {
   const config = loadSdlcConfig(options.rootDir);
   const ctx = resolveContext(options.rootDir, deps);
-  const contract = verifyOpenApiContracts({ rootDir: options.rootDir }, deps);
-  const validation = validateReleaseManifest(options.manifest, contract.expectedSha256, config);
+  let validation: ReleaseManifestValidationResult;
+  if (options.manifest.channel === "rollback") {
+    let archivedSha: string | null = null;
+    const archiveReasons: string[] = [];
+    if (
+      config.containers?.requireOpenApiParity &&
+      config.contracts?.openapi?.enabled &&
+      options.openApiSpecPath
+    ) {
+      const archivedRaw = readOptionalFile(options.openApiSpecPath);
+      if (archivedRaw === null) {
+        archiveReasons.push(`Archived OpenAPI spec not found: ${options.openApiSpecPath}`);
+      } else {
+        archivedSha = computeNormalizedSha256(archivedRaw);
+      }
+    }
+    validation = validateReleaseManifest(options.manifest, archivedSha, config);
+    if (archiveReasons.length > 0) {
+      validation.valid = false;
+      validation.reasons.push(...archiveReasons);
+    }
+  } else {
+    const contract = verifyOpenApiContracts({ rootDir: options.rootDir }, deps);
+    validation = validateReleaseManifest(options.manifest, contract.expectedSha256, config);
+    if (contract.enabled && !contract.passed) {
+      validation.valid = false;
+      validation.reasons.push(...contract.reasons);
+    }
+  }
   const targetStatus: ProjectStatus =
     options.manifest.channel === "staging" ? "Done" : "Released";
   const fallbackUrl = `https://github.com/${ctx.owner}/${ctx.repo}/releases/tag/${options.manifest.version}`;
@@ -1173,7 +1214,25 @@ export function planContainerRollback(
   }
 
   const previous = JSON.parse(raw) as ReleaseManifest;
-  const validation = validateReleaseManifest(previous, null, config);
+  let archivedSha: string | null = null;
+  if (
+    config.containers?.requireOpenApiParity &&
+    config.contracts?.openapi?.enabled &&
+    options.archivedOpenApiSpecPath
+  ) {
+    const archivedRaw = readOptionalFile(options.archivedOpenApiSpecPath);
+    if (archivedRaw === null) {
+      return {
+        ok: false,
+        reasons: [`Archived OpenAPI spec not found: ${options.archivedOpenApiSpecPath}`],
+        manifest: null,
+        promotionCommands: [],
+        operations: [],
+      };
+    }
+    archivedSha = computeNormalizedSha256(archivedRaw);
+  }
+  const validation = validateReleaseManifest(previous, archivedSha, config);
   if (!validation.valid) {
     return {
       ok: false,
@@ -1314,7 +1373,7 @@ export async function verifyWorkspaceAndSync(
     try {
       const subIssues = options.subIssues || [];
       const subCount = subIssues.length;
-      const doneCount = subIssues.filter((s) => s.status === "Done").length;
+      const doneCount = subIssues.filter((s) => isTerminalSubIssueStatus(s.status)).length;
       await syncIssueOnProjectV2(config, ctx, issueId, evaluation.status, {
         Target: options.target || (config.specs.fullstackTag as SpecTarget),
         "Backend BDD": evaluation.backendPassed ? "PASS" : "FAIL",
@@ -1999,7 +2058,10 @@ export async function runCli(
   }
 
   if (command === "verify-contracts") {
-    const res = verifyOpenApiContracts({ rootDir }, effectiveDeps);
+    const res = verifyOpenApiContracts(
+      { rootDir, requireBackendSpec: rest.includes("--require-backend-spec") },
+      effectiveDeps
+    );
     return res.enabled && !res.passed ? 1 : 0;
   }
 
@@ -2027,6 +2089,9 @@ export async function runCli(
       : [];
     const sourceBranch = getArg(rest, "--branch", "");
     const gitSha = getArg(rest, "--sha", "");
+    const backendGitSha = getArg(rest, "--backend-sha", "");
+    const frontendGitSha = getArg(rest, "--frontend-sha", "");
+    const requireBackendSpec = rest.includes("--require-backend-spec");
     const outFile = getArg(rest, "--out", "");
     const plan = planContainerRelease(
       {
@@ -2037,6 +2102,9 @@ export async function runCli(
         issueIds,
         ...(sourceBranch ? { sourceBranch } : {}),
         ...(gitSha ? { gitSha } : {}),
+        ...(backendGitSha ? { backendGitSha } : {}),
+        ...(frontendGitSha ? { frontendGitSha } : {}),
+        ...(requireBackendSpec ? { requireBackendSpec } : {}),
         ...(outFile ? { outFile } : {}),
       },
       effectiveDeps
@@ -2068,12 +2136,14 @@ export async function runCli(
   if (command === "rollback-plan") {
     const targetManifestPath = getArg(rest, "--target-manifest", "");
     const currentVersion = getArg(rest, "--current-version", "v0.0.0");
+    const archivedOpenApiSpecPath = getArg(rest, "--spec-file", "");
     const outFile = getArg(rest, "--out", "");
     const out = planContainerRollback(
       {
         rootDir,
         targetManifestPath,
         currentVersion,
+        ...(archivedOpenApiSpecPath ? { archivedOpenApiSpecPath } : {}),
         ...(outFile ? { outFile } : {}),
       },
       effectiveDeps
