@@ -140,7 +140,7 @@ npm run sdlc:sync-issue -- --issue <nr> --title "<titel>"
 # 3. Opret hierarkisk Sub-Issue & træ-isomorf child-branch fra parent-branch
 npm run sdlc:spawn -- --parent <parentNr> --child <childNr> --title "<delopgave>"
 
-# 4. Verificér begge BDD-rapporter + 100% JaCoCo (6 tællere) & Istanbul (4 tællere) + Sub-Issues (Green Gate)
+# 4. Verificér begge BDD-rapporter + 100% JaCoCo (6 tællere) & Istanbul (4 tællere) + Sub-Issues (Valid Gate)
 npm run sdlc:verify -- --branch feature/<id>-<slug> --dry-run
 
 # 5. Vis lokal SDLC-status
@@ -156,13 +156,13 @@ npm run sdlc:commit-sync -- --message "feat: implement flow #42 #tdd" --branch d
 | :--- | :--- | :--- |
 | `#backlog` | `Backlog` | Tilføjer til board & kommenterer |
 | `#spec-ready` / `#spec` | `Spec Ready` | Opdaterer status & kommenterer |
-| `#red-outer-bdd` / `#bdd` / `#red` | `Red (Outer BDD)` | Opdaterer status & kommenterer |
+| `#invalid-outer-bdd` / `#bdd` / `#invalid` | `Invalid (Outer BDD)` | Opdaterer status & kommenterer |
 | `#inner-tdd` / `#tdd` | `Inner TDD` | Opdaterer status & kommenterer |
-| `#green-gate` / `#green` | `Green Gate` | Opdaterer status & kommenterer |
-| *(`#done` ignoreres)* | `Done` | Sættes udelukkende af `sdlc-verify-and-sync.yml` efter grøn CI / merge til `main` |
+| `#valid-gate` / `#valid` | `Valid Gate` | Opdaterer status & kommenterer |
+| *(`#done` ignoreres)* | `Done` | Sættes udelukkende af `sdlc-verify-and-sync.yml` efter valid CI / merge til `main` |
 | `#regression` | `Regression` | Sætter `Regression`, kommenterer & genåbner hvis lukket |
 
-Eksempler: `feat: auth #42 #tdd`, `fix: endpoint api#42 #green` (fra `backend`/`frontend`), `fix: rollback #42 #regression`.
+Eksempler: `feat: auth #42 #tdd`, `fix: endpoint api#42 #valid` (fra `backend`/`frontend`), `fix: rollback #42 #regression`.
 
 ---
 

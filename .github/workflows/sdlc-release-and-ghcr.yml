@@ -1,0 +1,465 @@
+name: SDLC GHCR Release, Promotion & Rollback
+
+on:
+  repository_dispatch:
+    types: [sdlc-release]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Release pipeline mode"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - promote
+          - rollback
+      bump:
+        description: "Semver increment when promoting to production"
+        required: false
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      target_release:
+        description: "Existing release tag (e.g. v0.1.0) to restore when mode=rollback"
+        required: false
+        default: ""
+        type: string
+      issues:
+        description: "Optional comma-separated SDLC Issue IDs (e.g. 12,42)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  packages: write
+  id-token: write
+  attestations: write
+  security-events: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  staging-build-and-publish:
+    name: 1. Staging GHCR Build, Attest & Scan (:dev)
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'staging') ||
+      (github.event_name == 'repository_dispatch' && github.event.client_payload.mode == 'staging')
+    environment: staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Control-Plane (7-3-N-3-7/api on dev)
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Resolve & Checkout Backend & Frontend on dev
+        uses: actions/checkout@v4
+        with:
+          repository: 7-3-N-3-7/backend
+          ref: dev
+          path: backend-src
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Checkout Frontend (dev)
+        uses: actions/checkout@v4
+        with:
+          repository: 7-3-N-3-7/frontend
+          ref: dev
+          path: frontend-src
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify OpenAPI SSOT Contract & Build Staging Release Plan
+        id: plan
+        env:
+          EXPLICIT_ISSUES: ${{ inputs.issues || github.event.client_payload.issues || '' }}
+        run: |
+          cp -r backend-src/target ./backend/target 2>/dev/null || true
+          mkdir -p frontend/src/generated
+          cp frontend-src/src/generated/api-types.ts frontend/src/generated/api-types.ts
+          npm run sdlc:verify-contracts
+
+          ISSUES="$EXPLICIT_ISSUES"
+          if [ -z "$ISSUES" ]; then
+            ISSUES=$(git log origin/main..HEAD --pretty=format:%s 2>/dev/null | grep -oE '#[0-9]+' | tr -d '#' | sort -un | paste -sd, - || true)
+          fi
+
+          npm run sdlc:release-plan -- \
+            --channel staging \
+            --branch dev \
+            --sha "$GITHUB_SHA" \
+            --issues "$ISSUES" \
+            --out /tmp/staging-plan.json
+
+          OPENAPI_SHA=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/staging-plan.json","utf8")).openApiSha256)')
+          BE_LABELS=$(node -e 'const p=JSON.parse(require("fs").readFileSync("/tmp/staging-plan.json","utf8")); console.log(Object.entries(p.backendLabels).map(([k,v])=>`${k}=${v}`).join("\n"))')
+          FE_LABELS=$(node -e 'const p=JSON.parse(require("fs").readFileSync("/tmp/staging-plan.json","utf8")); console.log(Object.entries(p.frontendLabels).map(([k,v])=>`${k}=${v}`).join("\n"))')
+          echo "openapi_sha=$OPENAPI_SHA" >> "$GITHUB_OUTPUT"
+          echo "issues=$ISSUES" >> "$GITHUB_OUTPUT"
+          {
+            echo "be_labels<<EOF"
+            echo "$BE_LABELS"
+            echo "EOF"
+            echo "fe_labels<<EOF"
+            echo "$FE_LABELS"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx & Login to GHCR
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log into GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Build & Push Backend Staging Image (:dev)
+        id: build-be
+        uses: docker/build-push-action@v5
+        with:
+          context: backend-src
+          push: true
+          sbom: true
+          provenance: true
+          tags: |
+            ghcr.io/7-3-n-3-7/backend:dev
+            ghcr.io/7-3-n-3-7/backend:sha-${{ github.sha }}
+          labels: ${{ steps.plan.outputs.be_labels }}
+          cache-from: type=gha,scope=backend-dev
+          cache-to: type=gha,mode=max,scope=backend-dev
+          build-contexts: |
+            specs=specs
+            controlplane=.
+
+      - name: Build & Push Frontend Staging Image (:dev)
+        id: build-fe
+        uses: docker/build-push-action@v5
+        with:
+          context: frontend-src
+          push: true
+          sbom: true
+          provenance: true
+          tags: |
+            ghcr.io/7-3-n-3-7/frontend:dev
+            ghcr.io/7-3-n-3-7/frontend:sha-${{ github.sha }}
+          labels: ${{ steps.plan.outputs.fe_labels }}
+          cache-from: type=gha,scope=frontend-dev
+          cache-to: type=gha,mode=max,scope=frontend-dev
+          build-contexts: |
+            specs=specs
+            controlplane=.
+
+      - name: Attest Backend Build Provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/7-3-n-3-7/backend
+          subject-digest: ${{ steps.build-be.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest Frontend Build Provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/7-3-n-3-7/frontend
+          subject-digest: ${{ steps.build-fe.outputs.digest }}
+          push-to-registry: true
+
+      - name: Trivy Vulnerability Scan (Backend — Advisory SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          image-ref: ghcr.io/7-3-n-3-7/backend@${{ steps.build-be.outputs.digest }}
+          format: sarif
+          output: trivy-backend.sarif
+          exit-code: "0"
+
+      - name: Upload Backend Trivy SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true
+        with:
+          sarif_file: trivy-backend.sarif
+          category: trivy-backend
+
+      - name: Trivy Vulnerability Scan (Frontend — Advisory SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          image-ref: ghcr.io/7-3-n-3-7/frontend@${{ steps.build-fe.outputs.digest }}
+          format: sarif
+          output: trivy-frontend.sarif
+          exit-code: "0"
+
+      - name: Upload Frontend Trivy SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true
+        with:
+          sarif_file: trivy-frontend.sarif
+          category: trivy-frontend
+
+      - name: Write Staging Manifest, Update Issues/Projects & Publish staging-latest
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          BE_SHA=$(git -C backend-src rev-parse HEAD)
+          FE_SHA=$(git -C frontend-src rev-parse HEAD)
+          node -e '
+            const fs = require("fs");
+            const issues = (process.env.ISSUES || "").split(",").map(s => Number(s.trim())).filter(n => Number.isFinite(n) && n > 0);
+            const manifest = {
+              schemaVersion: 1,
+              version: "dev",
+              channel: "staging",
+              releasedAt: new Date().toISOString(),
+              sourceBranch: "dev",
+              openApiSha256: process.env.OPENAPI_SHA,
+              issueIds: issues,
+              backend: {
+                repository: "ghcr.io/7-3-n-3-7/backend",
+                digest: process.env.BE_DIGEST,
+                tags: ["dev", "sha-" + process.env.GITHUB_SHA],
+                gitSha: process.env.BE_SHA
+              },
+              frontend: {
+                repository: "ghcr.io/7-3-n-3-7/frontend",
+                digest: process.env.FE_DIGEST,
+                tags: ["dev", "sha-" + process.env.GITHUB_SHA],
+                gitSha: process.env.FE_SHA
+              }
+            };
+            fs.writeFileSync("staging-manifest.json", JSON.stringify(manifest, null, 2));
+          ' BE_DIGEST="${{ steps.build-be.outputs.digest }}" FE_DIGEST="${{ steps.build-fe.outputs.digest }}" \
+            BE_SHA="$BE_SHA" FE_SHA="$FE_SHA" OPENAPI_SHA="${{ steps.plan.outputs.openapi_sha }}" ISSUES="${{ steps.plan.outputs.issues }}"
+
+          npm run sdlc:record-release -- --manifest-file staging-manifest.json --spec-file specs/openapi/openapi.json
+
+          gh release delete staging-latest --yes --repo "${{ github.repository }}" 2>/dev/null || true
+          gh release create staging-latest staging-manifest.json specs/openapi/openapi.json \
+            --repo "${{ github.repository }}" \
+            --prerelease \
+            --target dev \
+            --title "Staging Latest (Verified Digest Bundle)" \
+            --notes "Auto-updated verified GHCR :dev digests matching OpenAPI SHA-256 ${{ steps.plan.outputs.openapi_sha }}."
+
+  promote-to-production:
+    name: 2. Promote Verified Digests to Production (:main & vX.Y.Z)
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'promote') ||
+      (github.event_name == 'repository_dispatch' && github.event.client_payload.mode == 'promote')
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Control-Plane (7-3-N-3-7/api on main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Checkout Frontend Generated Types for Contract Parity Check
+        uses: actions/checkout@v4
+        with:
+          repository: 7-3-N-3-7/frontend
+          ref: main
+          path: frontend-src
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Download Verified Staging Manifest & Compute Next Semver Release
+        id: prep
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          BUMP: ${{ inputs.bump || github.event.client_payload.bump || 'patch' }}
+          EXPLICIT_ISSUES: ${{ inputs.issues || github.event.client_payload.issues || '' }}
+        run: |
+          mkdir -p frontend/src/generated
+          cp frontend-src/src/generated/api-types.ts frontend/src/generated/api-types.ts
+          gh release download staging-latest -p staging-manifest.json -D /tmp --repo "${{ github.repository }}"
+
+          LATEST_TAG=$(git tag -l 'v*' --sort=-v:refname | head -n1 || true)
+          npm run sdlc:release-plan -- \
+            --channel production \
+            --latest-tag "$LATEST_TAG" \
+            --bump "$BUMP" \
+            --branch main \
+            --out /tmp/prod-plan.json
+
+          NEXT_VERSION=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/prod-plan.json","utf8")).version)')
+          OPENAPI_SHA=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/prod-plan.json","utf8")).openApiSha256)')
+          BE_DIGEST=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/staging-manifest.json","utf8")).backend.digest)')
+          FE_DIGEST=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/staging-manifest.json","utf8")).frontend.digest)')
+          echo "version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+          echo "openapi_sha=$OPENAPI_SHA" >> "$GITHUB_OUTPUT"
+          echo "be_digest=$BE_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "fe_digest=$FE_DIGEST" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx & Log into GHCR
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log into GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Promote Verified Backend & Frontend Digests to :main and :${{ steps.prep.outputs.version }}
+        run: |
+          docker buildx imagetools create \
+            -t ghcr.io/7-3-n-3-7/backend:main \
+            -t ghcr.io/7-3-n-3-7/backend:${{ steps.prep.outputs.version }} \
+            ghcr.io/7-3-n-3-7/backend@${{ steps.prep.outputs.be_digest }}
+
+          docker buildx imagetools create \
+            -t ghcr.io/7-3-n-3-7/frontend:main \
+            -t ghcr.io/7-3-n-3-7/frontend:${{ steps.prep.outputs.version }} \
+            ghcr.io/7-3-n-3-7/frontend@${{ steps.prep.outputs.fe_digest }}
+
+      - name: Attest Promoted Backend Digest
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/7-3-n-3-7/backend
+          subject-digest: ${{ steps.prep.outputs.be_digest }}
+          push-to-registry: true
+
+      - name: Attest Promoted Frontend Digest
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/7-3-n-3-7/frontend
+          subject-digest: ${{ steps.prep.outputs.fe_digest }}
+          push-to-registry: true
+
+      - name: Create GitHub Release & Sync Issues/Projects v2 to Released
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          EXPLICIT_ISSUES: ${{ inputs.issues || github.event.client_payload.issues || '' }}
+          VERSION: ${{ steps.prep.outputs.version }}
+          OPENAPI_SHA: ${{ steps.prep.outputs.openapi_sha }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const st = JSON.parse(fs.readFileSync("/tmp/staging-manifest.json", "utf8"));
+            const extra = (process.env.EXPLICIT_ISSUES || "").split(",").map(s => Number(s.trim())).filter(n => Number.isFinite(n) && n > 0);
+            const issues = Array.from(new Set([...(st.issueIds || []), ...extra]));
+            const prod = {
+              schemaVersion: 1,
+              version: process.env.VERSION,
+              channel: "production",
+              releasedAt: new Date().toISOString(),
+              sourceBranch: "main",
+              openApiSha256: process.env.OPENAPI_SHA,
+              issueIds: issues,
+              backend: { ...st.backend, tags: ["main", process.env.VERSION] },
+              frontend: { ...st.frontend, tags: ["main", process.env.VERSION] }
+            };
+            fs.writeFileSync("release-manifest.json", JSON.stringify(prod, null, 2));
+          '
+          npm run sdlc:record-release -- \
+            --manifest-file release-manifest.json \
+            --spec-file specs/openapi/openapi.json \
+            --create-release
+
+      - name: Optional Post-Release Production Health Smoke Check
+        if: ${{ vars.PROD_HEALTH_URL != '' }}
+        env:
+          PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+        run: curl -fsSL --retry 3 --retry-delay 5 "$PROD_HEALTH_URL" >/dev/null
+
+  rollback-production:
+    name: 3. Rollback Production (:main) to Previous Verified Digest
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'rollback') ||
+      (github.event_name == 'repository_dispatch' && github.event.client_payload.mode == 'rollback')
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Control-Plane (7-3-N-3-7/api on main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Checkout Frontend Types for Parity Validation
+        uses: actions/checkout@v4
+        with:
+          repository: 7-3-N-3-7/frontend
+          ref: main
+          path: frontend-src
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Download Target Release Manifest & Plan Rollback
+        id: rb
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          TARGET_RELEASE: ${{ inputs.target_release || github.event.client_payload.target_release }}
+        run: |
+          if [ -z "$TARGET_RELEASE" ]; then
+            echo "ERROR: target_release (e.g. v0.1.0) is required for rollback."
+            exit 1
+          fi
+          mkdir -p frontend/src/generated
+          cp frontend-src/src/generated/api-types.ts frontend/src/generated/api-types.ts
+          gh release download "$TARGET_RELEASE" -p release-manifest.json -D /tmp --repo "${{ github.repository }}"
+          CURRENT_TAG=$(git tag -l 'v*' --sort=-v:refname | head -n1 || echo "v0.0.0")
+          npm run sdlc:rollback-plan -- \
+            --target-manifest /tmp/release-manifest.json \
+            --current-version "$CURRENT_TAG" \
+            --out rollback-manifest.json
+          echo "be_repo=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("rollback-manifest.json","utf8")).backend.repository)')" >> "$GITHUB_OUTPUT"
+          echo "be_digest=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("rollback-manifest.json","utf8")).backend.digest)')" >> "$GITHUB_OUTPUT"
+          echo "fe_repo=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("rollback-manifest.json","utf8")).frontend.repository)')" >> "$GITHUB_OUTPUT"
+          echo "fe_digest=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("rollback-manifest.json","utf8")).frontend.digest)')" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx & Log into GHCR
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log into GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Repoint :main to Target Verified Digests
+        run: |
+          docker buildx imagetools create -t "${{ steps.rb.outputs.be_repo }}:main" "${{ steps.rb.outputs.be_repo }}@${{ steps.rb.outputs.be_digest }}"
+          docker buildx imagetools create -t "${{ steps.rb.outputs.fe_repo }}:main" "${{ steps.rb.outputs.fe_repo }}@${{ steps.rb.outputs.fe_digest }}"
+
+      - name: Sync Rollback Metadata to Issues & Projects v2
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: npm run sdlc:record-release -- --manifest-file rollback-manifest.json --spec-file specs/openapi/openapi.json
+
+      - name: Optional Post-Rollback Health Smoke Check
+        if: ${{ vars.PROD_HEALTH_URL != '' }}
+        env:
+          PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+        run: curl -fsSL --retry 3 --retry-delay 5 "$PROD_HEALTH_URL" >/dev/null

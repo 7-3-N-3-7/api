@@ -55,17 +55,14 @@ CVR-validering, ydelser & handshakes"]
             direction LR
             FJournal["JournalFeature.tsx
 JournalApiService
-filterInternalNotes() & JGit diff"]
+Journal-tidslinje & JGit diff"]
             FPsycho["PsychotraumatologyFeature.tsx
 PsychotraumatologyApiService
 PCL-5 spørgsmål & severity scoring"]
         end
 
-        subgraph FinanceAdmin ["Økonomi, Ledelse & System"]
+        subgraph IdentityAdmin ["Identitet, Ledelse & System"]
             direction LR
-            FFinance["FinanceFeature.tsx
-FinanceApiService
-Faktura, klippekort, afdrag & bilag"]
             FMgmt["ManagementFeature.tsx
 ManagementApiService
 Ledelses-KPI'er (RoleGuard: MANAGEMENT)"]
@@ -81,7 +78,7 @@ Brugerprofil, sprogskifter
     I18nRouting -.->|"Sprogkontekst"| CoreTier
 
     class UiCore,DomainCore core
-    class FApp,FBook,FClinic,FJournal,FPsycho,FFinance,FMgmt,FUserI18n slice
+    class FApp,FBook,FClinic,FJournal,FPsycho,FMgmt,FUserI18n slice
     class LandingView,AuthGw,Middleware,I18nRouting auth
     style LandingTier fill:#FFFBEB,stroke:#F59E0B
     style BffTier fill:#FFFBEB,stroke:#D97706

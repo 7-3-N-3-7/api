@@ -24,7 +24,7 @@ classDiagram
         }
 
         class UserController {
-            <<package-private RestController /api/users>>
+            <<package-private RestController /api/users, /api/v1/users>>
             +getAll() ResponseEntity~List~UserDto~~
             +create(UserDto dto) ResponseEntity~UserDto~
         }
@@ -47,7 +47,7 @@ classDiagram
 
         class UserService {
             <<package-private Service>>
-            -PasswordEncoder passwordEncoder
+            -UserRepository userRepository
             #toDto(UserEntity entity) UserDto
             #toEntity(UserDto dto) UserEntity
             #validateBeforeCreate(UserDto dto) void
@@ -56,7 +56,6 @@ classDiagram
 
         class UserRepository {
             <<package-private>>
-            +findByUsername(String username) Optional~UserEntity~
             +existsByUsername(String username) boolean
         }
 
@@ -78,13 +77,13 @@ classDiagram
     }
 
     UserFeature ..> UserController : indkapsler
+    UserFeature ..> ProfileController : indkapsler
     BaseController <|-- UserController : nedarver fra
     BaseService <|-- UserService : nedarver fra
     BaseRepository <|-- UserRepository : udvider
     Identifiable <|.. UserEntity : implementerer
 
     UserController --> UserService : delegerer CRUD til
-    ProfileController ..> UserService : læser OIDC JWT claims
     UserService --> UserRepository : persisterer via
-    UserService ..> UserDto : mapper (skjuler password)
+    UserService ..> UserDto : mapper (WRITE_ONLY password)
     UserRepository --> UserEntity : håndterer entitet

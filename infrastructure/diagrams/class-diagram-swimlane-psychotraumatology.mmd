@@ -2,7 +2,7 @@
 classDiagram
     direction TB
 
-    namespace Core_Og_Ekstern_Port {
+    namespace Core_Supertyper {
         class BaseController~PsychotraumatologyTest, PsychotraumatologyTestDto~ {
             <<abstract>>
         }
@@ -11,10 +11,6 @@ classDiagram
         }
         class BaseRepository~PsychotraumatologyTest~ {
             <<interface>>
-        }
-        class HandshakePort {
-            <<interface ClinicPlatformFeature>>
-            +hasAcceptedHandshake(UUID clientUuid, UUID therapistUuid) boolean
         }
     }
 
@@ -34,7 +30,7 @@ classDiagram
 
         class PsychotraumatologyService {
             <<package-private Service>>
-            -HandshakePort handshakePort
+            -PsychotraumatologyTestRepository testRepository
             #toDto(PsychotraumatologyTest entity) PsychotraumatologyTestDto
             +toEntity(PsychotraumatologyTestDto dto) PsychotraumatologyTest
             +submitTest(PsychotraumatologyTestDto dto) PsychotraumatologyTest
@@ -43,11 +39,12 @@ classDiagram
 
         class PsychotraumatologyPort {
             <<interface>>
+            +findByClientUuid(UUID clientUuid) List~PsychotraumatologyTest~
         }
 
         class PsychotraumatologyTestRepository {
             <<package-private>>
-            +findByClientUuidOrderByTimestampDesc(UUID clientUuid) List~PsychotraumatologyTest~
+            +findByClientUuid(UUID clientUuid) List~PsychotraumatologyTest~
         }
 
         class PsychotraumatologyTest {
@@ -81,7 +78,6 @@ classDiagram
     PsychotraumatologyPort <|.. PsychotraumatologyTestRepository : implementerer
 
     PsychotraumatologyController --> PsychotraumatologyService : delegerer til
-    PsychotraumatologyService --> PsychotraumatologyTestRepository : persisterer PCL-5
-    PsychotraumatologyService ..> HandshakePort : verificerer terapeut-samtykke
+    PsychotraumatologyService --> PsychotraumatologyTestRepository : persisterer & verificerer JWT sub
     PsychotraumatologyService ..> PsychotraumatologyTestDto : returnerer DTO
     PsychotraumatologyTestRepository --> PsychotraumatologyTest : håndterer entitet

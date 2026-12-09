@@ -14,7 +14,10 @@
     "sdlc:seed": "node scripts/run-sdlc.mjs seed",
     "sdlc:commit-sync": "node scripts/run-sdlc.mjs commit-sync",
     "sdlc:sync-contracts": "node scripts/run-sdlc.mjs sync-contracts",
-    "sdlc:verify-contracts": "node scripts/run-sdlc.mjs verify-contracts"
+    "sdlc:verify-contracts": "node scripts/run-sdlc.mjs verify-contracts",
+    "sdlc:release-plan": "node scripts/run-sdlc.mjs release-plan",
+    "sdlc:record-release": "node scripts/run-sdlc.mjs record-release",
+    "sdlc:rollback-plan": "node scripts/run-sdlc.mjs rollback-plan"
   },
   "devDependencies": {
     "mermaid": "^12.3.0"

@@ -3,96 +3,90 @@ classDiagram
     direction TB
 
     class Bruger {
-        String brugernavn
-        String email
-        String rolle
+        brugernavn
+        email
+        rolle
     }
 
     class Klient {
-        String fuldeNavn
-        LocalDate foedselsdato
-        String adresse
-        String postnummer
-        String telefonnummer
+        fuldeNavn
+        foedselsdato
+        adresse
+        postnummer
+        telefonnummer
     }
 
     class Terapeut {
-        String biografi
-        String arbejdstiderJson
-        String videoMoedeUrl
+        biografi
+        arbejdstider
+        videoMoedeLink
     }
 
     class Organisation {
-        String cvrNummer
-        String organisationsNavn
-        String iban
-        String valuta
+        cvrNummer
+        organisationsNavn
+        iban
+        valuta
     }
 
     class Handshake {
-        String status
-        LocalDateTime oprettetTidspunkt
-        LocalDateTime tilbagekaldtTidspunkt
-        LocalDate gyldigFra
-        LocalDate gyldigTil
+        status
+        oprettetTidspunkt
+        tilbagekaldtTidspunkt
+        gyldigFra
+        gyldigTil
+        tilladteEmnegrene
     }
 
     class Ydelse {
-        String navn
-        String beskrivelse
-        Integer varighedMinutter
-        Double pris
-        String lokation
-        Boolean erAktiv
+        navn
+        beskrivelse
+        varighedMinutter
+        pris
+        lokation
+        erAktiv
     }
 
     class Aftale {
-        String titel
-        LocalDateTime startTidspunkt
-        LocalDateTime slutTidspunkt
-        String status
+        titel
+        startTidspunkt
+        slutTidspunkt
+        status
     }
 
     class Journalindlaeg {
-        String titel
-        String indhold
-        Integer humoerVurdering
-        Boolean deltMedTerapeuter
-        LocalDateTime oprettetTidspunkt
+        titel
+        indhold
+        humoerVurdering
+        deltMedTerapeuter
+        oprettetTidspunkt
     }
 
     class FortroligTerapeutnote {
-        String fortroligtIndhold
-        String forfatterTerapeut
-        LocalDateTime oprettetTidspunkt
+        fortroligtIndhold
+        forfatterTerapeut
+        oprettetTidspunkt
     }
 
     class PsykotraumatologiskTest {
-        String testType
-        Integer score
-        String svaerhedsgrad
-        String besvarelserJson
-        LocalDateTime tidspunkt
+        testType
+        score
+        svaerhedsgrad
+        besvarelser
+        tidspunkt
     }
 
-    class FakturaOgBetaling {
-        String fakturaNummer
-        BigDecimal bruttoBeloebDkk
-        String betalingsMetode
-        String status
-    }
-
-    class JGitVersionshistorik {
-        String commitHash
-        String forfatter
-        String commitBesked
-        String fuldtSnapshotMarkdown
-        LocalDateTime tidspunkt
+    class Revisionshistorik {
+        revisionsId
+        forfatter
+        aendringsbesked
+        emnegren
+        tidspunkt
     }
 
     class Sprogordbog {
-        String sprogkode
-        Map oversaettelser
+        sprogkode
+        oversaettelser
     }
 
     Bruger <|-- Klient : er en
@@ -110,18 +104,15 @@ classDiagram
     Ydelse "1" -- "0..*" Aftale : danner grundlag for
 
     Klient "1" -- "0..*" Journalindlaeg : skriver / ejer
-    Terapeut "1" -- "0..*" FortroligTerapeutnote : skriver (INTERNAL_MEDICAL_NOTES)
+    Terapeut "1" -- "0..*" FortroligTerapeutnote : skriver fortroligt
     Klient "1" -- "0..*" FortroligTerapeutnote : omhandler
     Journalindlaeg "0..1" -- "0..*" FortroligTerapeutnote : tilknyttet
 
     Klient "1" -- "0..*" PsykotraumatologiskTest : besvarer (PCL-5)
     Terapeut "0..1" -- "0..*" PsykotraumatologiskTest : vurderer / tildeler
 
-    Klient "1" -- "0..*" FakturaOgBetaling : afregner for
-    Aftale "0..1" -- "0..1" FakturaOgBetaling : udloeser faktura
-
-    Journalindlaeg "1" -- "1..*" JGitVersionshistorik : versionsstyres i
-    FortroligTerapeutnote "1" -- "1..*" JGitVersionshistorik : versionsstyres i
-    FakturaOgBetaling "1" -- "1..*" JGitVersionshistorik : bogfoeres som bilag i
+    Journalindlaeg "1" -- "1..*" Revisionshistorik : versionsstyres i
+    FortroligTerapeutnote "1" -- "1..*" Revisionshistorik : versionsstyres i
+    Aftale "1" -- "1..*" Revisionshistorik : logges privat i
 
     Bruger "0..*" -- "0..*" Sprogordbog : anvender lokalisering

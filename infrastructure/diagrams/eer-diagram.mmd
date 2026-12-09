@@ -3,7 +3,7 @@ erDiagram
     app_users {
         UUID id PK "Identifiable UUID"
         VARCHAR username UK "NOT NULL"
-        VARCHAR password "NOT NULL (BCrypt)"
+        VARCHAR password "NOT NULL (WRITE_ONLY; OIDC i Keycloak)"
         VARCHAR role "CLIENT | THERAPIST | ADMIN"
     }
 
@@ -40,7 +40,7 @@ erDiagram
         UUID id PK "Identifiable UUID"
         UUID client_uuid FK "NOT NULL"
         UUID therapist_uuid FK "NOT NULL"
-        VARCHAR status "PENDING | ACCEPTED | REVOKED"
+        VARCHAR status "PENDING | ACTIVE | REVOKED"
         TIMESTAMP granted_at "NULLABLE"
         TIMESTAMP revoked_at "NULLABLE"
         DATE valid_from "NULLABLE"
@@ -114,16 +114,6 @@ erDiagram
         TIMESTAMP timestamp "NOT NULL"
     }
 
-    killbill_fineract_ledgers {
-        UUID id PK "Faktura / Bilag UUID"
-        UUID client_uuid FK "NOT NULL"
-        UUID appointment_id FK "NULLABLE"
-        VARCHAR invoice_number UK "KillBill / Fineract"
-        DECIMAL amount_gross_dkk "10,2"
-        VARCHAR status "PAID | REFUNDED | INSTALLMENT"
-        VARCHAR git_commit_hash "SHA-1 finansbilag"
-    }
-
     i18n_dictionaries {
         UUID id PK "MongoDB Document UUID"
         VARCHAR locale UK "da | en | de | es | fr"
@@ -136,7 +126,7 @@ erDiagram
         VARCHAR commit_hash PK "SHA-1 (40 tegn)"
         VARCHAR author_name "NOT NULL"
         VARCHAR message "NOT NULL"
-        TEXT blob_markdown "Snapshot + Finansbilag"
+        TEXT blob_markdown "Markdown Snapshot"
         VARCHAR parent_hash FK "Forrige commit"
     }
 
@@ -163,9 +153,6 @@ erDiagram
     client_profiles ||--o{ psychotraumatology_tests : "besvarer PCL-5"
     provider_profiles ||--o{ psychotraumatology_tests : "vurderer test"
 
-    client_profiles ||--o{ killbill_fineract_ledgers : "afregnes via KillBill & Fineract"
-    appointments ||--o{ killbill_fineract_ledgers : "udloeser faktura"
-
     journal_entries ||--o{ git_audit_commits : "versionsstyres i JGit"
     therapist_clinical_notes ||--o{ git_audit_commits : "revisionsspores i JGit"
-    killbill_fineract_ledgers ||--o{ git_audit_commits : "arkiverer SHA-1 finansbilag"
+    appointments ||--o{ git_audit_commits : "logges privat i JGit"

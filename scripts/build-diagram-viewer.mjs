@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Builds the standalone interactive Pan & Zoom vector diagram viewer
- * (docs/diagrams/diagram-oversigt.html) containing all 41 thesis diagrams:
+ * (docs/diagrams/diagram-oversigt.html) containing all 40 thesis diagrams:
  *   - 4 Mermaid diagrams in docs/diagrams/
- *   - 15 Mermaid diagrams + 1 PlantUML diagram in infrastructure/diagrams/
+ *   - 14 Mermaid diagrams + 1 PlantUML diagram in infrastructure/diagrams/
  *   - 21 Mermaid catalog diagrams in HOVEDOPGAVE_DIAGRAMMER.md
  */
 
@@ -12,6 +12,7 @@ import path from "node:path";
 import {
   DIAGRAM_FONT_FAMILY,
   DOCS_DIAGRAMS_DIR,
+  EXCLUDED_INFRA_SLUGS,
   INFRA_DIAGRAMS_DIR,
   MERMAID_MIN_JS,
   ROOT_DIR,
@@ -46,7 +47,7 @@ const DOCS_META = {
 const INFRA_META = {
   "activity-diagram": {
     title: "Aktivitetsdiagram (Dynamisk API-flow)",
-    note: "Aktivitetsdiagram med lagdelte trin, der viser det dynamiske runtime-flow for et API-kald hele vejen fra Dual-App/BFF gennem BaseController, BaseService og BaseRepository ned til PostgreSQL, MongoDB, KillBill/Fineract, JGit, Redis og Kafka.",
+    note: "Aktivitetsdiagram med lagdelte trin, der viser det dynamiske runtime-flow for et API-kald hele vejen fra Dual-App/BFF gennem BaseController, BaseService og BaseRepository ned til PostgreSQL, MongoDB, Timefold Solver, JGit, Redis og Kafka.",
   },
   "bdd-tdd-workflow": {
     title: "Generisk GitHub SDLC & BDD/TDD Workflow (9 trin)",
@@ -54,7 +55,7 @@ const INFRA_META = {
   },
   "class-diagram-backend": {
     title: "Samlet Backend Arkitekturoverblik",
-    note: "Samlet backend-arkitekturoverblik (Java 17 / Spring Boot 3.3), der viser samspillet mellem 2-fils Core-laget, tværgående sikkerheds-/cache-/event-services og alle 8 indkapslede Vertical Slices inkl. FinanceFeature og ManagementFeature.",
+    note: "Samlet backend-arkitekturoverblik (Java 17 / Spring Boot 3.3), der viser samspillet mellem 2-fils Core-laget, tværgående sikkerheds-/cache-/event-services og alle 7 aktive indkapslede Vertical Slices i opgavens scope inkl. ManagementFeature.",
   },
   "class-diagram-frontend": {
     title: "Frontend Dual-App & Slice Arkitektur",
@@ -71,10 +72,6 @@ const INFRA_META = {
   "class-diagram-swimlane-core": {
     title: "Swimlane 0: Generic 2-Fils Core Framework",
     note: "Detaljeret UML-klassediagram for Swimlane 0: Det generiske 2-fils Core-framework (BaseDomainCore og BaseWebCore) samt tværgående sikkerheds-, cache- og event-komponenter.",
-  },
-  "class-diagram-swimlane-finance": {
-    title: "Swimlane 7: Økonomi, KillBill, Fineract & JGit",
-    note: "Detaljeret UML-klassediagram for Swimlane 7: Økonomi, fakturering, klippekort, abonnementer, afdragsordninger og finansbogføring (/api/v1/finance) via KillBill, Apache Fineract og JGit i FinanceFeature.",
   },
   "class-diagram-swimlane-i18n": {
     title: "Swimlane 6: I18n & MongoDB Sprogordbog",
@@ -94,15 +91,15 @@ const INFRA_META = {
   },
   "deployment-diagram": {
     title: "Deployment-diagram (Lokal Docker Compose)",
-    note: "Deployment-diagram over det samlede lokale, containeriserede Docker Compose-miljø med Traefik, OAuth2-Proxy, Keycloak IAM, Dual-App Frontend/BFF, Spring Boot API, KillBill, Apache Fineract, PostgreSQL, MongoDB, Redis, Kafka og JGit.",
+    note: "Deployment-diagram over det samlede lokale, containeriserede Docker Compose-miljø med Traefik, Keycloak IAM, Dual-App Frontend/BFF, Spring Boot API (7 aktive Vertical Slices), PostgreSQL, MongoDB, Redis, Kafka og JGit.",
   },
   "domain-model": {
     title: "Konceptuel Domænemodel",
-    note: "Konceptuel domænemodel over forretningsbegreberne (Bruger, Klient, Terapeut, Organisation, Handshake, Ydelse, Aftale, Journalindlæg, Fortrolig Terapeutnote, PCL-5 Test, Faktura/Betaling, JGit-Versionshistorik og Sprogordbog).",
+    note: "Konceptuel domænemodel over forretningsbegreberne (Bruger, Klient, Terapeut, Organisation, Handshake, Ydelse, Aftale, Journalindlæg, Fortrolig Terapeutnote, PCL-5 Test, Revisionshistorik og Sprogordbog).",
   },
   "eer-diagram": {
     title: "EER-Databasemodel (Polyglot Persistens)",
-    note: "Enhanced Entity-Relationship (EER) databasemodel uden overflødige superklasse-pile, der viser polyglot-persistensen på tværs af PostgreSQL (kerne- og finansdatabaser), MongoDB (i18n) og JGit-revisionssporet.",
+    note: "Enhanced Entity-Relationship (EER) databasemodel uden overflødige superklasse-pile, der viser polyglot-persistensen på tværs af PostgreSQL (klinik- og brugertabeller), MongoDB (i18n) og JGit-revisionssporet.",
   },
 };
 
@@ -113,8 +110,8 @@ const KATALOG_NOTES = {
     "Komplet Polyglot ER-diagram for PostgreSQL (business-db), MongoDB (i18n_dictionaries) og Eclipse JGit (journal-repo).",
   "katalog-07-state-samtykke-handshake":
     "Tilstandsmaskine (stateDiagram-v2) for ClientTherapistHandshake og de fire sekventielle JGit-privatlivsfiltre.",
-  "katalog-08-state-aftale-finans":
-    "Tilstandsmaskine for aftale-livscyklus (Appointment) koblet med Kill Bill-fakturering og Apache Fineract-bogføring.",
+  "katalog-08-state-aftale-livscyklus":
+    "Tilstandsmaskine for aftale-livscyklus (Appointment) med Timefold Solver-validering, Eclipse JGit revisionsspor og Kafka-events.",
   "katalog-09-class-fullstack-symmetry":
     "Klassediagram over 1:1 kode-symmetri mellem backend-kerne (BaseDomainCore/BaseWebCore) og frontend-kerne (baseDomainCore/baseUiCore).",
   "katalog-10-activity-core":
@@ -190,13 +187,14 @@ function collectViewerJobs() {
   }
 
   const infraGroupLabel =
-    "infrastructure/diagrams/ — Systemarkitektur, UML, Swimlanes, EER & PlantUML (16)";
+    "infrastructure/diagrams/ — Systemarkitektur, UML, Swimlanes, EER & PlantUML (15)";
   const infraFiles = fs
     .readdirSync(INFRA_DIAGRAMS_DIR)
     .filter((f) => f.endsWith(".mmd"))
     .sort();
   for (const file of infraFiles) {
     const slug = path.basename(file, ".mmd");
+    if (EXCLUDED_INFRA_SLUGS.has(slug)) continue;
     const meta = INFRA_META[slug];
     if (!meta) {
       throw new Error(`Missing INFRA_META entry for infrastructure/diagrams/${file}`);

@@ -250,3 +250,29 @@ jobs:
             echo "One or more upstream jobs failed (subissues=$SUBISSUES_RESULT, backend=$BE_RESULT, frontend=$FE_RESULT)."
             exit 1
           fi
+
+      - name: Trigger Central GHCR Staging / Production Pipeline
+        if: >-
+          ${{
+            success()
+            && (
+              github.ref_name == 'dev'
+              || github.ref_name == 'main'
+              || github.event.client_payload.branch == 'dev'
+              || github.event.client_payload.branch == 'main'
+              || inputs.target_branch == 'dev'
+              || inputs.target_branch == 'main'
+            )
+          }}
+        env:
+          SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name }}
+        run: |
+          RELEASE_MODE="staging"
+          if [ "$BRANCH_NAME" = "main" ]; then
+            RELEASE_MODE="promote"
+          fi
+          GH_TOKEN="$SDLC_PROJECT_TOKEN" gh api repos/${{ github.repository }}/dispatches \
+            -f event_type=sdlc-release \
+            -f "client_payload[mode]=$RELEASE_MODE" \
+            -f "client_payload[branch]=$BRANCH_NAME" || true

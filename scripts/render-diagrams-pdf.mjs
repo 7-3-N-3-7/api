@@ -30,11 +30,15 @@ export const DIAGRAM_FONT_FAMILY = 'Arial, "Liberation Sans", "Helvetica Neue", 
 export const DEFAULT_THEME_INIT =
   `%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#2563EB', 'lineColor': '#334155', 'secondaryColor': '#F8FAFC', 'tertiaryColor': '#FEFCE8', 'fontFamily': '${INIT_FONT_FAMILY}', 'fontSize': '14px'}}}%%`;
 
+export const EXCLUDED_INFRA_SLUGS = new Set([
+  "class-diagram-swimlane-finance",
+]);
+
 export const KATALOG_SLUGS = [
   "katalog-05-cicd-pipeline-bdd-tdd",
   "katalog-06-er-diagram-polyglot",
   "katalog-07-state-samtykke-handshake",
-  "katalog-08-state-aftale-finans",
+  "katalog-08-state-aftale-livscyklus",
   "katalog-09-class-fullstack-symmetry",
   "katalog-10-activity-core",
   "katalog-11-sequence-core",
@@ -132,6 +136,7 @@ function collectJobs() {
   for (const file of infraFiles) {
     if (file.endsWith(".mmd")) {
       const slug = path.basename(file, ".mmd");
+      if (EXCLUDED_INFRA_SLUGS.has(slug)) continue;
       const fullPath = path.join(INFRA_DIAGRAMS_DIR, file);
       jobs.push({
         slug,
