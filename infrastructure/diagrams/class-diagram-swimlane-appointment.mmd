@@ -85,7 +85,8 @@ classDiagram
     namespace Timefold_AI_Solver {
         class TimefoldBookingService {
             <<Service>>
-            +solveAvailableSlots(...) List~CandidateSlot~
+            +suggestOptimalSlots(...) Map~String, Object~
+            +assertBookingAllowed(...) void
         }
         class BookingConstraintProvider {
             <<ConstraintProvider>>
@@ -116,7 +117,7 @@ classDiagram
 
     AppointmentController --> AppointmentService : delegerer til
     AppointmentService --> AppointmentRepository : persisterer via
-    AppointmentService --> TimefoldBookingService : beregner ledige tider
+    AppointmentService --> TimefoldBookingService : validerer booking & foreslår tider
     TimefoldBookingService --> BookingConstraintProvider : optimerer med
     TimefoldBookingService ..> TherapistScheduleSolution : løser plan
     TherapistScheduleSolution o--> CandidateSlot : foreslår slots

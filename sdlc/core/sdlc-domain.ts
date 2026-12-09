@@ -1,10 +1,13 @@
+import crypto from "node:crypto";
+
 export type ProjectStatus =
   | "Backlog"
   | "Spec Ready"
-  | "Red (Outer BDD)"
+  | "Invalid (Outer BDD)"
   | "Inner TDD"
-  | "Green Gate"
+  | "Valid Gate"
   | "Done"
+  | "Released"
   | "Regression";
 
 export type SpecTarget = "@fullstack" | "@backend-only" | "@ui-only";
@@ -73,6 +76,100 @@ export interface SeedFeatureSpec {
   scenarios: SeedScenarioSpec[];
 }
 
+export interface OpenApiContractConfig {
+  enabled: boolean;
+  backendSpecPath: string;
+  committedSpecPath: string;
+  frontendTypesPath: string;
+  headerPrefix: string;
+  skipSdlcTag: string;
+  directCommitBranchPrefixes: string[];
+  prBranches: string[];
+}
+
+export interface ContractsConfig {
+  openapi?: OpenApiContractConfig;
+}
+
+export interface OpenApiContractCheckInput {
+  backendSpecRaw: string | null;
+  committedSpecRaw: string | null;
+  frontendTypesRaw: string | null;
+  requireBackendSpec?: boolean;
+}
+
+export interface OpenApiContractCheckResult {
+  enabled: boolean;
+  passed: boolean;
+  expectedSha256: string | null;
+  backendSha256: string | null;
+  committedSha256: string | null;
+  frontendHeaderSha256: string | null;
+  reasons: string[];
+}
+
+export interface ContractDeliveryPlan {
+  branch: string;
+  strategy: "direct-commit" | "pull-request" | "none";
+  targetBranch: string;
+  commitMessage: string;
+}
+
+export type SemverBump = "patch" | "minor" | "major";
+
+export type ReleaseChannel = "staging" | "production" | "rollback";
+
+export interface ContainerReleaseConfig {
+  registry: string;
+  owner: string;
+  images: {
+    backend: string;
+    frontend: string;
+  };
+  stagingTag: string;
+  productionTag: string;
+  stagingEnvironment: string;
+  productionEnvironment: string;
+  manifestPath: string;
+  requireOpenApiParity: boolean;
+  attestProvenance: boolean;
+  trivyBlocking: boolean;
+}
+
+export interface ContainerImageRef {
+  repository: string;
+  digest: string;
+  tags: string[];
+  gitSha: string;
+}
+
+export interface ReleaseManifest {
+  schemaVersion: 1;
+  version: string;
+  channel: ReleaseChannel;
+  releasedAt: string;
+  sourceBranch: string;
+  openApiSha256: string;
+  issueIds: number[];
+  backend: ContainerImageRef;
+  frontend: ContainerImageRef;
+  rolledBackFrom?: string;
+}
+
+export interface OciImageLabelsInput {
+  repoUrl: string;
+  gitSha: string;
+  version: string;
+  openApiSha256: string;
+  issueIds: number[];
+  channel: ReleaseChannel;
+}
+
+export interface ReleaseManifestValidationResult {
+  valid: boolean;
+  reasons: string[];
+}
+
 export interface SdlcConfig {
   projectTitle: string;
   repositories?: RepositoryTargetsConfig;
@@ -98,6 +195,8 @@ export interface SdlcConfig {
       frontend: FrontendTargetConfig;
     };
   };
+  contracts?: ContractsConfig;
+  containers?: ContainerReleaseConfig;
   projectBoard: {
     statuses: ProjectStatus[];
     commitStatusTags?: Record<string, ProjectStatus>;
@@ -129,13 +228,13 @@ export const DEFAULT_COMMIT_STATUS_TAGS: Record<string, ProjectStatus> = {
   backlog: "Backlog",
   "spec-ready": "Spec Ready",
   spec: "Spec Ready",
-  "red-outer-bdd": "Red (Outer BDD)",
-  bdd: "Red (Outer BDD)",
-  red: "Red (Outer BDD)",
+  "invalid-outer-bdd": "Invalid (Outer BDD)",
+  bdd: "Invalid (Outer BDD)",
+  invalid: "Invalid (Outer BDD)",
   "inner-tdd": "Inner TDD",
   tdd: "Inner TDD",
-  "green-gate": "Green Gate",
-  green: "Green Gate",
+  "valid-gate": "Valid Gate",
+  valid: "Valid Gate",
   regression: "Regression",
 };
 
@@ -227,6 +326,7 @@ export interface SdlcEvaluationInput {
   subIssues: SdlcNodeStatus[];
   backend?: TargetVerificationInput;
   frontend?: TargetVerificationInput;
+  contracts?: OpenApiContractCheckResult | null;
 }
 
 export interface SdlcEvaluationResult {
@@ -237,6 +337,7 @@ export interface SdlcEvaluationResult {
   backendPassed: boolean;
   frontendPassed: boolean;
   coveragePassed: boolean;
+  contractsPassed: boolean;
   summaryMarkdown: string;
 }
 
@@ -663,6 +764,118 @@ function pct(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
 
+export function computeNormalizedSha256(content: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(content.replace(/\r\n/g, "\n"), "utf8")
+    .digest("hex");
+}
+
+export function extractOpenApiHeaderHash(
+  tsContent: string,
+  headerPrefix = "// @openapi-sha256:"
+): string | null {
+  const escaped = headerPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`^${escaped}\\s*([a-f0-9]+)`, "m");
+  const match = tsContent.replace(/\r\n/g, "\n").match(regex);
+  return match ? match[1] : null;
+}
+
+export function evaluateOpenApiContract(
+  input: OpenApiContractCheckInput,
+  config: SdlcConfig
+): OpenApiContractCheckResult {
+  const openapi = config.contracts?.openapi;
+  if (!openapi?.enabled) {
+    return {
+      enabled: false,
+      passed: true,
+      expectedSha256: null,
+      backendSha256: null,
+      committedSha256: null,
+      frontendHeaderSha256: null,
+      reasons: [],
+    };
+  }
+
+  const backendSha256 =
+    input.backendSpecRaw !== null ? computeNormalizedSha256(input.backendSpecRaw) : null;
+  const committedSha256 =
+    input.committedSpecRaw !== null ? computeNormalizedSha256(input.committedSpecRaw) : null;
+  const frontendHeaderSha256 =
+    input.frontendTypesRaw !== null
+      ? extractOpenApiHeaderHash(input.frontendTypesRaw, openapi.headerPrefix)
+      : null;
+  const expectedSha256 = committedSha256 ?? backendSha256;
+  const reasons: string[] = [];
+
+  if (input.requireBackendSpec && !backendSha256) {
+    reasons.push("Backend OpenAPI spec missing.");
+  }
+  if (!committedSha256) {
+    reasons.push("Committed OpenAPI spec missing.");
+  }
+  if (backendSha256 && committedSha256 && backendSha256 !== committedSha256) {
+    reasons.push("Backend OpenAPI spec differs from committed specs/openapi/openapi.json.");
+  }
+  if (input.frontendTypesRaw === null) {
+    reasons.push("Generated frontend API types file missing.");
+  } else if (!frontendHeaderSha256) {
+    reasons.push("Missing OpenAPI SHA-256 banner in generated frontend API types.");
+  } else if (expectedSha256 && frontendHeaderSha256 !== expectedSha256) {
+    reasons.push(
+      "Generated frontend API types SHA-256 does not match OpenAPI specification."
+    );
+  }
+
+  return {
+    enabled: true,
+    passed: reasons.length === 0,
+    expectedSha256,
+    backendSha256,
+    committedSha256,
+    frontendHeaderSha256,
+    reasons,
+  };
+}
+
+export function resolveContractDeliveryPlan(
+  branch: string,
+  config: SdlcConfig
+): ContractDeliveryPlan {
+  const openapi = config.contracts?.openapi;
+  const skipTag = openapi?.skipSdlcTag || "[skip sdlc]";
+  const directPrefixes = openapi?.directCommitBranchPrefixes || ["feature/"];
+  const prBranches = openapi?.prBranches || ["dev", "main"];
+
+  if (directPrefixes.some((prefix) => branch.startsWith(prefix))) {
+    return {
+      branch,
+      strategy: "direct-commit",
+      targetBranch: branch,
+      commitMessage: `chore(openapi): sync TypeScript contract from ${branch} ${skipTag}`,
+    };
+  }
+  if (prBranches.includes(branch)) {
+    return {
+      branch,
+      strategy: "pull-request",
+      targetBranch: `chore/openapi-sync-${slugifyTitle(branch)}`,
+      commitMessage: `chore(openapi): sync TypeScript contract from trunk (${branch}) ${skipTag}`,
+    };
+  }
+  return {
+    branch,
+    strategy: "none",
+    targetBranch: branch,
+    commitMessage: "",
+  };
+}
+
+export function isTerminalSubIssueStatus(status: ProjectStatus): boolean {
+  return status === "Done" || status === "Released";
+}
+
 export function evaluateSdlcState(
   input: SdlcEvaluationInput,
   config: SdlcConfig
@@ -733,7 +946,20 @@ export function evaluateSdlcState(
     );
   }
 
-  const openSubIssues = input.subIssues.filter((sub) => sub.status !== "Done");
+  const contractEnabled = Boolean(config.contracts?.openapi?.enabled);
+  const contractsPassed =
+    !contractEnabled || input.contracts?.passed === true;
+  if (contractEnabled && !contractsPassed) {
+    reasons.push(
+      ...(input.contracts?.reasons?.length
+        ? input.contracts.reasons
+        : ["OpenAPI contract check not run."])
+    );
+  }
+
+  const openSubIssues = input.subIssues.filter(
+    (sub) => !isTerminalSubIssueStatus(sub.status)
+  );
   const subIssuesOk =
     !config.gates.requireAllSubIssuesDone || openSubIssues.length === 0;
   if (!subIssuesOk) {
@@ -751,7 +977,13 @@ export function evaluateSdlcState(
   const brokenIssueIds = [...brokenSet].sort((a, b) => a - b);
 
   const canMerge =
-    input.specValid && beBddOk && feBddOk && beCovOk && feCovOk && subIssuesOk;
+    input.specValid &&
+    beBddOk &&
+    feBddOk &&
+    beCovOk &&
+    feCovOk &&
+    contractsPassed &&
+    subIssuesOk;
 
   const hasAnyPassingBdd =
     (needBackend && Boolean(input.backend?.cucumber && input.backend.cucumber.passedScenarios > 0)) ||
@@ -760,13 +992,16 @@ export function evaluateSdlcState(
   let status: ProjectStatus;
   if (
     input.isPreviouslyDone &&
-    ((!beBddOk && needBackend) || (!feBddOk && needFrontend) || brokenIssueIds.includes(input.issueId))
+    ((!beBddOk && needBackend) ||
+      (!feBddOk && needFrontend) ||
+      !contractsPassed ||
+      brokenIssueIds.includes(input.issueId))
   ) {
     status = "Regression";
   } else if (input.isMerged && canMerge) {
     status = "Done";
   } else if (canMerge) {
-    status = "Green Gate";
+    status = "Valid Gate";
   } else if (
     hasAnyPassingBdd ||
     input.hasImplementationCommits ||
@@ -774,7 +1009,7 @@ export function evaluateSdlcState(
   ) {
     status = "Inner TDD";
   } else if (input.hasLinkedBranch && input.specValid) {
-    status = "Red (Outer BDD)";
+    status = "Invalid (Outer BDD)";
   } else if (input.specValid) {
     status = "Spec Ready";
   } else {
@@ -790,6 +1025,7 @@ export function evaluateSdlcState(
     `| Backend JaCoCo (6 tællere) | ${needBackend ? (beCovOk ? "PASS" : "FAIL") : "N/A"} | ${beCov ? `L:${pct(beCov.line)} B:${pct(beCov.branch)} I:${pct(beCov.instruction)} C:${pct(beCov.complexity)} M:${pct(beCov.method)} Cl:${pct(beCov.clazz)}` : "Ikke kørt"} |`,
     `| Frontend BDD | ${needFrontend ? (feBddOk ? "PASS" : "FAIL") : "N/A"} | ${input.frontend?.cucumber ? `${input.frontend.cucumber.passedScenarios}/${input.frontend.cucumber.totalScenarios} scenarier` : "Ikke kørt"} |`,
     `| Frontend Istanbul (4 tællere) | ${needFrontend ? (feCovOk ? "PASS" : "FAIL") : "N/A"} | ${feCov ? `L:${pct(feCov.line)} S:${pct(feCov.statement)} F:${pct(feCov.function)} B:${pct(feCov.branch)}` : "Ikke kørt"} |`,
+    `| OpenAPI Kontrakt (SSOT) | ${contractEnabled ? (contractsPassed ? "PASS" : "FAIL") : "N/A"} | ${input.contracts?.expectedSha256 ? `sha256:${input.contracts.expectedSha256.slice(0, 12)}` : "Ikke kørt"} |`,
     `| Hierarkiske Sub-Issues | ${subIssuesOk ? "PASS" : "BLOCKED"} | ${input.subIssues.length - openSubIssues.length}/${input.subIssues.length} Done |`,
   ].join("\n");
 
@@ -801,6 +1037,7 @@ export function evaluateSdlcState(
     backendPassed: beBddOk && beCovOk,
     frontendPassed: feBddOk && feCovOk,
     coveragePassed: beCovOk && feCovOk,
+    contractsPassed,
     summaryMarkdown,
   };
 }
@@ -825,10 +1062,11 @@ export function resolveTargetRepositories(
 const STATUS_OPTION_META: Record<ProjectStatus, { color: string; description: string }> = {
   Backlog: { color: "GRAY", description: "Issue created without complete Gherkin specification" },
   "Spec Ready": { color: "BLUE", description: "Valid Gherkin specification ready for branch sync" },
-  "Red (Outer BDD)": { color: "RED", description: "Outer BDD contract failing on linked branch" },
+  "Invalid (Outer BDD)": { color: "RED", description: "Outer BDD contract failing on linked branch" },
   "Inner TDD": { color: "YELLOW", description: "Implementation in progress or blocked by Sub-Issues" },
-  "Green Gate": { color: "PURPLE", description: "All BDD and 100% coverage gates passed" },
+  "Valid Gate": { color: "PURPLE", description: "All BDD and 100% coverage gates passed" },
   Done: { color: "GREEN", description: "Merged and verified on release/integration branch" },
+  Released: { color: "PINK", description: "Promoted by verified GHCR digest to production (:main / vX.Y.Z)" },
   Regression: { color: "ORANGE", description: "Previously Done scenario failed in CI" },
 };
 
@@ -1215,7 +1453,12 @@ export function parseCommitTagActions(
 
   for (const [rawKey, status] of Object.entries(rawTags)) {
     const key = rawKey.trim().toLowerCase().replace(/^#/, "");
-    if (key && status !== "Done" && config.projectBoard.statuses.includes(status)) {
+    if (
+      key &&
+      status !== "Done" &&
+      status !== "Released" &&
+      config.projectBoard.statuses.includes(status)
+    ) {
       tagMap.set(key, { status, tag: `#${key}` });
     }
   }
@@ -1354,5 +1597,169 @@ export function parseGithubCommitEvent(
     branch: fallbackBranch,
     sourceRepo: fallbackRepo,
     commits: [],
+  };
+}
+
+const SHA256_DIGEST_REGEX = /^sha256:[a-f0-9]{64}$/;
+
+/**
+ * Computes the next semantic version tag (`vX.Y.Z`) from an existing tag and bump level.
+ */
+export function computeNextSemverTag(
+  latestTag: string | null,
+  bump: SemverBump = "patch"
+): string {
+  const match = (latestTag || "").trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/);
+  if (!match) {
+    return "v0.1.0";
+  }
+  const major = Number.parseInt(match[1], 10);
+  const minor = Number.parseInt(match[2], 10);
+  const patch = Number.parseInt(match[3], 10);
+  if (bump === "major") {
+    return `v${major + 1}.0.0`;
+  }
+  if (bump === "minor") {
+    return `v${major}.${minor + 1}.0`;
+  }
+  return `v${major}.${minor}.${patch + 1}`;
+}
+
+/**
+ * Builds deterministic OCI traceability labels linking container images to OpenAPI SSOT and SDLC Issues.
+ */
+export function buildOciImageLabels(
+  input: OciImageLabelsInput
+): Record<string, string> {
+  return {
+    "org.opencontainers.image.source": input.repoUrl,
+    "org.opencontainers.image.revision": input.gitSha,
+    "org.opencontainers.image.version": input.version,
+    "org.edujournal.openapi.sha256": input.openApiSha256,
+    "org.edujournal.sdlc.issues": input.issueIds.map((id) => `#${id}`).join(","),
+    "org.edujournal.release.channel": input.channel,
+  };
+}
+
+/**
+ * Validates digest immutability, registry prefix, and OpenAPI SSOT parity of a container release manifest.
+ */
+export function validateReleaseManifest(
+  manifest: ReleaseManifest,
+  expectedOpenApiSha256: string | null,
+  config: SdlcConfig
+): ReleaseManifestValidationResult {
+  const reasons: string[] = [];
+  if (!manifest.version.trim()) {
+    reasons.push("Release manifest version is empty.");
+  }
+  if (!SHA256_DIGEST_REGEX.test(manifest.backend.digest)) {
+    reasons.push("Backend container digest must be a valid sha256 digest.");
+  }
+  if (!SHA256_DIGEST_REGEX.test(manifest.frontend.digest)) {
+    reasons.push("Frontend container digest must be a valid sha256 digest.");
+  }
+
+  const registry = config.containers?.registry || "ghcr.io";
+  if (!manifest.backend.repository.startsWith(`${registry}/`)) {
+    reasons.push(`Backend repository must reside in '${registry}'.`);
+  }
+  if (!manifest.frontend.repository.startsWith(`${registry}/`)) {
+    reasons.push(`Frontend repository must reside in '${registry}'.`);
+  }
+
+  if (
+    config.containers?.requireOpenApiParity &&
+    expectedOpenApiSha256 &&
+    manifest.openApiSha256 !== expectedOpenApiSha256
+  ) {
+    reasons.push(
+      `Release manifest OpenAPI SHA-256 (${manifest.openApiSha256}) does not match current spec (${expectedOpenApiSha256}).`
+    );
+  }
+
+  return { valid: reasons.length === 0, reasons };
+}
+
+/**
+ * Formats markdown release notes for GitHub Releases with locked GHCR digests and Watchtower parity metadata.
+ */
+export function buildReleaseNotesMarkdown(
+  manifest: ReleaseManifest,
+  config: SdlcConfig
+): string {
+  const issuesText =
+    manifest.issueIds.length > 0
+      ? manifest.issueIds.map((id) => `#${id}`).join(", ")
+      : "Ingen eksplicitte Issue-IDs";
+  return [
+    `## EduJournal Release \`${manifest.version}\` (${manifest.channel})`,
+    ...(manifest.rolledBackFrom
+      ? [
+          "",
+          `> [!IMPORTANT]`,
+          `> Rollback fra **${manifest.rolledBackFrom}** tilbage til verificerede digests.`,
+        ]
+      : []),
+    "",
+    `- **Kildebranch:** \`${manifest.sourceBranch}\``,
+    `- **Frigivet:** ${manifest.releasedAt}`,
+    `- **OpenAPI SSOT SHA-256:** \`${manifest.openApiSha256}\``,
+    `- **SDLC Issues:** ${issuesText}`,
+    `- **Watchtower-politik:** \`${manifest.channel === "staging" ? config.containers?.stagingTag || "dev" : config.containers?.productionTag || "main"}\``,
+    "",
+    "| Service | Verified Image Digest | Git SHA | Tags |",
+    "| :--- | :--- | :--- | :--- |",
+    `| Backend | \`${manifest.backend.repository}@${manifest.backend.digest}\` | \`${manifest.backend.gitSha}\` | ${manifest.backend.tags.map((t) => `\`${t}\``).join(", ")} |`,
+    `| Frontend | \`${manifest.frontend.repository}@${manifest.frontend.digest}\` | \`${manifest.frontend.gitSha}\` | ${manifest.frontend.tags.map((t) => `\`${t}\``).join(", ")} |`,
+  ].join("\n");
+}
+
+/**
+ * Builds the SDLC Issue audit comment linking container digests and GitHub Release state to an Issue.
+ */
+export function buildIssueReleaseComment(
+  manifest: ReleaseManifest,
+  releaseUrl: string
+): string {
+  const header =
+    manifest.channel === "staging"
+      ? `### GHCR Staging Build (\`${manifest.version}\`)`
+      : manifest.channel === "rollback"
+        ? `### GHCR Production Rollback (\`${manifest.version}\`)`
+        : `### GHCR Production Release (\`${manifest.version}\`)`;
+
+  return [
+    header,
+    "",
+    `- **Status:** ${manifest.channel === "staging" ? "Done (Staging `:dev` klar)" : "Released (Promoted by Digest til `:main`)"}`,
+    `- **Release URL:** ${releaseUrl || "N/A"}`,
+    `- **OpenAPI SHA-256:** \`${manifest.openApiSha256.slice(0, 12)}\``,
+    `- **Backend Digest:** \`${manifest.backend.repository}@${manifest.backend.digest}\``,
+    `- **Frontend Digest:** \`${manifest.frontend.repository}@${manifest.frontend.digest}\``,
+  ].join("\n");
+}
+
+/**
+ * Builds an immutable rollback manifest reusing exact verified GHCR digests from a prior release.
+ */
+export function buildRollbackManifest(
+  previousManifest: ReleaseManifest,
+  currentVersion: string,
+  rolledBackAt: string
+): ReleaseManifest {
+  return {
+    ...previousManifest,
+    channel: "rollback",
+    releasedAt: rolledBackAt,
+    rolledBackFrom: currentVersion,
+    backend: {
+      ...previousManifest.backend,
+      tags: ["main", previousManifest.version],
+    },
+    frontend: {
+      ...previousManifest.frontend,
+      tags: ["main", previousManifest.version],
+    },
   };
 }

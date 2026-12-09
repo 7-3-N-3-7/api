@@ -6,23 +6,37 @@ import {
   type BranchPlan,
   type CommitInput,
   type CommitTagAction,
+  type ContractDeliveryPlan,
   type CucumberReportSummary,
   type IstanbulCoverageMetrics,
   type JacocoCoverageMetrics,
+  type OpenApiContractCheckResult,
   type ProjectStatus,
+  type ReleaseChannel,
+  type ReleaseManifest,
+  type ReleaseManifestValidationResult,
   type SdlcConfig,
   type SdlcEvaluationResult,
   type SdlcNodeStatus,
   type SeedFeatureSpec,
+  type SemverBump,
   type SpecTarget,
+  buildIssueReleaseComment,
+  buildOciImageLabels,
+  buildReleaseNotesMarkdown,
+  buildRollbackManifest,
   buildSeedFieldValues,
   buildStatusOptionInputs,
+  computeNextSemverTag,
+  computeNormalizedSha256,
+  evaluateOpenApiContract,
   evaluateSdlcState,
   extractFeatureMetadata,
   extractSeedFeatureFromGherkin,
   formatSeedParentIssueBody,
   formatSeedSubIssueBody,
   injectSeedIssueTags,
+  isTerminalSubIssueStatus,
   parseBranchIssueId,
   parseCommitTagActions,
   parseCucumberJsonReport,
@@ -32,8 +46,10 @@ import {
   parseJacocoXmlReport,
   replaceSpawnSubIssueTag,
   resolveBranchPlan,
+  resolveContractDeliveryPlan,
   resolveTargetRepositories,
   syncFeatureToIssueBody,
+  validateReleaseManifest,
 } from "./sdlc-domain.ts";
 
 export interface SdlcDryRunOperation {
@@ -48,8 +64,87 @@ export interface SdlcAdapterDeps {
   repoName?: string;
   dryRunLogPath?: string;
   runGh?: (args: string[]) => string;
+  runCommand?: (command: string, args: string[], cwd: string) => string;
   graphql?: <T>(query: string, variables: Record<string, unknown>, token: string) => Promise<T>;
   log?: (msg: string) => void;
+}
+
+export interface VerifyContractsOptions {
+  rootDir: string;
+  requireBackendSpec?: boolean;
+}
+
+export interface SyncContractsOptions {
+  rootDir: string;
+  skipBackendBuild?: boolean;
+  branch?: string;
+}
+
+export interface SyncContractsOutput {
+  dryRun: boolean;
+  deliveryPlan: ContractDeliveryPlan;
+  result: OpenApiContractCheckResult;
+  operations: SdlcDryRunOperation[];
+}
+
+export interface PlanReleaseOptions {
+  rootDir: string;
+  channel: "staging" | "production";
+  latestTag?: string | null;
+  bump?: SemverBump;
+  issueIds?: number[];
+  sourceBranch?: string;
+  gitSha?: string;
+  backendGitSha?: string;
+  frontendGitSha?: string;
+  requireBackendSpec?: boolean;
+  outFile?: string;
+}
+
+export interface PlanReleaseOutput {
+  passed: boolean;
+  version: string;
+  channel: ReleaseChannel;
+  openApiSha256: string | null;
+  backendImage: string;
+  frontendImage: string;
+  backendLabels: Record<string, string>;
+  frontendLabels: Record<string, string>;
+  reasons: string[];
+  operations: SdlcDryRunOperation[];
+}
+
+export interface RecordReleaseOptions {
+  rootDir: string;
+  manifest: ReleaseManifest;
+  releaseUrl?: string;
+  createGithubRelease?: boolean;
+  openApiSpecPath?: string;
+}
+
+export interface RecordReleaseOutput {
+  ok: boolean;
+  status: ProjectStatus;
+  releaseUrl: string;
+  reasons: string[];
+  operations: SdlcDryRunOperation[];
+}
+
+export interface PlanRollbackOptions {
+  rootDir: string;
+  targetManifestPath: string;
+  currentVersion: string;
+  releasedAt?: string;
+  archivedOpenApiSpecPath?: string;
+  outFile?: string;
+}
+
+export interface PlanRollbackOutput {
+  ok: boolean;
+  reasons: string[];
+  manifest: ReleaseManifest | null;
+  promotionCommands: string[];
+  operations: SdlcDryRunOperation[];
 }
 
 export interface BootstrapOptions {
@@ -146,6 +241,10 @@ function defaultRunGh(args: string[]): string {
   return execFileSync("gh", args, { encoding: "utf8" }).trim();
 }
 
+function defaultRunCommand(command: string, args: string[], cwd: string): string {
+  return execFileSync(command, args, { cwd, encoding: "utf8" }).trim();
+}
+
 async function defaultGraphql<T>(
   query: string,
   variables: Record<string, unknown>,
@@ -181,6 +280,7 @@ function resolveContext(rootDir: string, deps: SdlcAdapterDeps) {
     repo: deps.repoName || envName,
     dryRunLogPath: deps.dryRunLogPath || path.join(rootDir, ".sdlc-dry-run-log.json"),
     runGh: deps.runGh || defaultRunGh,
+    runCommand: deps.runCommand || defaultRunCommand,
     graphql: deps.graphql || defaultGraphql,
     log: deps.log || ((msg: string) => console.log(msg)),
   };
@@ -416,6 +516,10 @@ export async function bootstrapProject(
     { name: "Coverage Gate", dataType: "TEXT" },
     { name: "Sub-Issues", dataType: "TEXT" },
     { name: "Linked Branch", dataType: "TEXT" },
+    { name: "Release", dataType: "TEXT" },
+    { name: "Backend Digest", dataType: "TEXT" },
+    { name: "Frontend Digest", dataType: "TEXT" },
+    { name: "OpenAPI SHA", dataType: "TEXT" },
   ];
 
   const operations: SdlcDryRunOperation[] = [
@@ -680,7 +784,7 @@ export async function syncIssueToFeature(
   ensureDir(path.dirname(featureAbsPath));
   fs.writeFileSync(featureAbsPath, parsed.normalizedFeatureText, "utf8");
 
-  const nextStatus: ProjectStatus = "Red (Outer BDD)";
+  const nextStatus: ProjectStatus = "Invalid (Outer BDD)";
   const childOps = syncChildRepoBranches(parsed.target, branchPlan, config, ctx);
   const operations: SdlcDryRunOperation[] = [
     { action: "write_feature_file", details: { featurePath: featureRelPath, target: parsed.target } },
@@ -786,6 +890,389 @@ export async function spawnSubIssues(
   return { spawned, operations };
 }
 
+function resolveOpenApiPaths(rootDir: string, config: SdlcConfig) {
+  const openapi = config.contracts?.openapi;
+  return {
+    enabled: Boolean(openapi?.enabled),
+    backendSpecPath: path.join(rootDir, openapi?.backendSpecPath || "backend/target/openapi/openapi.json"),
+    committedSpecPath: path.join(rootDir, openapi?.committedSpecPath || "specs/openapi/openapi.json"),
+    frontendTypesPath: path.join(rootDir, openapi?.frontendTypesPath || "frontend/src/generated/api-types.ts"),
+  };
+}
+
+export function verifyOpenApiContracts(
+  options: VerifyContractsOptions,
+  deps: SdlcAdapterDeps = {}
+): OpenApiContractCheckResult {
+  const config = loadSdlcConfig(options.rootDir);
+  const ctx = resolveContext(options.rootDir, deps);
+  const paths = resolveOpenApiPaths(options.rootDir, config);
+  const result = evaluateOpenApiContract(
+    {
+      backendSpecRaw: readOptionalFile(paths.backendSpecPath),
+      committedSpecRaw: readOptionalFile(paths.committedSpecPath),
+      frontendTypesRaw: readOptionalFile(paths.frontendTypesPath),
+      requireBackendSpec: Boolean(options.requireBackendSpec),
+    },
+    config
+  );
+  if (!result.enabled) {
+    ctx.log("OpenAPI contract check disabled in sdlc.config.json.");
+  } else if (result.passed) {
+    ctx.log(`OpenAPI contract verified (sha256: ${result.expectedSha256}).`);
+  } else {
+    ctx.log(`OpenAPI contract drift detected: ${result.reasons.join(" | ")}`);
+  }
+  return result;
+}
+
+export function syncOpenApiContracts(
+  options: SyncContractsOptions,
+  deps: SdlcAdapterDeps = {}
+): SyncContractsOutput {
+  const config = loadSdlcConfig(options.rootDir);
+  const ctx = resolveContext(options.rootDir, deps);
+  const paths = resolveOpenApiPaths(options.rootDir, config);
+
+  if (!options.skipBackendBuild) {
+    ctx.runCommand(
+      "mvn",
+      ["-B", "test", "-Dtest=OpenApiExportTest", "-Djacoco.skip=true"],
+      path.join(options.rootDir, "backend")
+    );
+  }
+
+  const backendRaw = readOptionalFile(paths.backendSpecPath);
+  if (backendRaw === null) {
+    throw new Error(`Backend OpenAPI spec not found at: ${paths.backendSpecPath}`);
+  }
+
+  const normalizedSpec = backendRaw.replace(/\r\n/g, "\n");
+  ensureDir(path.dirname(paths.committedSpecPath));
+  fs.writeFileSync(paths.committedSpecPath, normalizedSpec, "utf8");
+
+  const frontendDir = path.join(options.rootDir, "frontend");
+  const relativeSpecArg = path.relative(frontendDir, paths.committedSpecPath);
+  ctx.runCommand("node", ["scripts/generate-api-types.mjs", relativeSpecArg], frontendDir);
+
+  const result = verifyOpenApiContracts({ rootDir: options.rootDir }, deps);
+  const branch = options.branch || config.branches.integration;
+  const deliveryPlan = resolveContractDeliveryPlan(branch, config);
+  const operations: SdlcDryRunOperation[] = [
+    {
+      action: "sync_openapi_contract",
+      details: {
+        strategy: deliveryPlan.strategy,
+        targetBranch: deliveryPlan.targetBranch,
+        sha256: result.expectedSha256,
+        passed: result.passed,
+      },
+    },
+  ];
+  recordOperations(options.rootDir, ctx.dryRunLogPath, operations, ctx.dryRun);
+  return { dryRun: ctx.dryRun, deliveryPlan, result, operations };
+}
+
+export function planContainerRelease(
+  options: PlanReleaseOptions,
+  deps: SdlcAdapterDeps = {}
+): PlanReleaseOutput {
+  const config = loadSdlcConfig(options.rootDir);
+  const ctx = resolveContext(options.rootDir, deps);
+  const contract = verifyOpenApiContracts(
+    { rootDir: options.rootDir, requireBackendSpec: options.requireBackendSpec },
+    deps
+  );
+  const reasons = contract.enabled && !contract.passed ? [...contract.reasons] : [];
+  const openApiSha256 = contract.expectedSha256;
+  const bump = options.bump || "patch";
+  const version =
+    options.channel === "staging"
+      ? config.containers?.stagingTag || "dev"
+      : computeNextSemverTag(options.latestTag ?? null, bump);
+  const backendImage = config.containers?.images.backend || "ghcr.io/7-3-n-3-7/backend";
+  const frontendImage = config.containers?.images.frontend || "ghcr.io/7-3-n-3-7/frontend";
+  const sourceBranch =
+    options.sourceBranch ||
+    (options.channel === "staging" ? config.branches.integration : config.branches.release);
+  const gitSha = options.gitSha || "local";
+  const backendGitSha = options.backendGitSha || gitSha;
+  const frontendGitSha = options.frontendGitSha || gitSha;
+  const issueIds = options.issueIds || [];
+  const shaForLabels = openApiSha256 || "unknown";
+
+  const backendLabels = buildOciImageLabels({
+    repoUrl: `https://github.com/${config.repositories?.backend || "7-3-N-3-7/backend"}`,
+    gitSha: backendGitSha,
+    version,
+    openApiSha256: shaForLabels,
+    issueIds,
+    channel: options.channel,
+  });
+  const frontendLabels = buildOciImageLabels({
+    repoUrl: `https://github.com/${config.repositories?.frontend || "7-3-N-3-7/frontend"}`,
+    gitSha: frontendGitSha,
+    version,
+    openApiSha256: shaForLabels,
+    issueIds,
+    channel: options.channel,
+  });
+
+  const passed = reasons.length === 0;
+  const operations: SdlcDryRunOperation[] = [
+    {
+      action: "plan_container_release",
+      details: {
+        channel: options.channel,
+        version,
+        sourceBranch,
+        passed,
+        openApiSha256,
+        backendImage,
+        frontendImage,
+      },
+    },
+  ];
+
+  const output: PlanReleaseOutput = {
+    passed,
+    version,
+    channel: options.channel,
+    openApiSha256,
+    backendImage,
+    frontendImage,
+    backendLabels,
+    frontendLabels,
+    reasons,
+    operations,
+  };
+
+  if (options.outFile) {
+    ensureDir(path.dirname(path.resolve(options.outFile)));
+    fs.writeFileSync(options.outFile, JSON.stringify(output, null, 2), "utf8");
+  }
+  recordOperations(options.rootDir, ctx.dryRunLogPath, operations, ctx.dryRun);
+  return output;
+}
+
+export async function recordContainerRelease(
+  options: RecordReleaseOptions,
+  deps: SdlcAdapterDeps = {}
+): Promise<RecordReleaseOutput> {
+  const config = loadSdlcConfig(options.rootDir);
+  const ctx = resolveContext(options.rootDir, deps);
+  let validation: ReleaseManifestValidationResult;
+  if (options.manifest.channel === "rollback") {
+    let archivedSha: string | null = null;
+    const archiveReasons: string[] = [];
+    if (
+      config.containers?.requireOpenApiParity &&
+      config.contracts?.openapi?.enabled &&
+      options.openApiSpecPath
+    ) {
+      const archivedRaw = readOptionalFile(options.openApiSpecPath);
+      if (archivedRaw === null) {
+        archiveReasons.push(`Archived OpenAPI spec not found: ${options.openApiSpecPath}`);
+      } else {
+        archivedSha = computeNormalizedSha256(archivedRaw);
+      }
+    }
+    validation = validateReleaseManifest(options.manifest, archivedSha, config);
+    if (archiveReasons.length > 0) {
+      validation.valid = false;
+      validation.reasons.push(...archiveReasons);
+    }
+  } else {
+    const contract = verifyOpenApiContracts({ rootDir: options.rootDir }, deps);
+    validation = validateReleaseManifest(options.manifest, contract.expectedSha256, config);
+    if (contract.enabled && !contract.passed) {
+      validation.valid = false;
+      validation.reasons.push(...contract.reasons);
+    }
+  }
+  const targetStatus: ProjectStatus =
+    options.manifest.channel === "staging" ? "Done" : "Released";
+  const fallbackUrl = `https://github.com/${ctx.owner}/${ctx.repo}/releases/tag/${options.manifest.version}`;
+  let releaseUrl = options.releaseUrl || fallbackUrl;
+
+  if (!validation.valid) {
+    ctx.log(`Release manifest invalid: ${validation.reasons.join(" | ")}`);
+    return { ok: false, status: targetStatus, releaseUrl, reasons: validation.reasons, operations: [] };
+  }
+
+  const operations: SdlcDryRunOperation[] = [
+    {
+      action: "record_release_manifest",
+      details: {
+        version: options.manifest.version,
+        channel: options.manifest.channel,
+        openApiSha256: options.manifest.openApiSha256,
+      },
+    },
+  ];
+  if (options.createGithubRelease) {
+    operations.push({
+      action: "create_github_release",
+      details: {
+        tag: options.manifest.version,
+        prerelease: options.manifest.channel === "staging",
+      },
+    });
+  }
+  for (const id of options.manifest.issueIds) {
+    operations.push(
+      {
+        action: "update_project_v2_release",
+        details: { issueId: id, status: targetStatus, version: options.manifest.version },
+      },
+      {
+        action: "comment_issue_release",
+        details: { issueId: id, version: options.manifest.version },
+      }
+    );
+  }
+
+  if (ctx.dryRun) {
+    recordOperations(options.rootDir, ctx.dryRunLogPath, operations, true);
+    ctx.log(`[DRY-RUN] Recorded ${options.manifest.channel} release '${options.manifest.version}'.`);
+    return { ok: true, status: targetStatus, releaseUrl, reasons: [], operations };
+  }
+
+  if (options.createGithubRelease) {
+    const tmpDir = fs.mkdtempSync(path.join(options.rootDir, ".sdlc-release-tmp-"));
+    try {
+      const notesFile = path.join(tmpDir, "release-notes.md");
+      const manifestAsset = path.join(tmpDir, "release-manifest.json");
+      fs.writeFileSync(notesFile, buildReleaseNotesMarkdown(options.manifest, config), "utf8");
+      fs.writeFileSync(manifestAsset, JSON.stringify(options.manifest, null, 2), "utf8");
+      const assets = [manifestAsset];
+      if (options.openApiSpecPath && fs.existsSync(options.openApiSpecPath)) {
+        assets.push(options.openApiSpecPath);
+      }
+      const createdOut = ctx.runGh([
+        "release",
+        "create",
+        options.manifest.version,
+        ...assets,
+        "--repo",
+        `${ctx.owner}/${ctx.repo}`,
+        "--title",
+        `EduJournal ${options.manifest.version}`,
+        "--notes-file",
+        notesFile,
+        ...(options.manifest.channel === "staging" ? ["--prerelease"] : []),
+      ]);
+      if (createdOut.startsWith("http")) {
+        releaseUrl = createdOut;
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  }
+
+  const comment = buildIssueReleaseComment(options.manifest, releaseUrl);
+  for (const id of options.manifest.issueIds) {
+    ctx.runGh([
+      "issue",
+      "comment",
+      String(id),
+      "--repo",
+      `${ctx.owner}/${ctx.repo}`,
+      "--body",
+      comment,
+    ]);
+    try {
+      await syncIssueOnProjectV2(config, ctx, id, targetStatus, {
+        Release: options.manifest.version,
+        "Backend Digest": options.manifest.backend.digest.slice(0, 19),
+        "Frontend Digest": options.manifest.frontend.digest.slice(0, 19),
+        "OpenAPI SHA": options.manifest.openApiSha256.slice(0, 12),
+      });
+    } catch (err) {
+      ctx.log(`Project v2 release sync skipped for Issue #${id}: ${String(err)}`);
+    }
+  }
+
+  return { ok: true, status: targetStatus, releaseUrl, reasons: [], operations };
+}
+
+export function planContainerRollback(
+  options: PlanRollbackOptions,
+  deps: SdlcAdapterDeps = {}
+): PlanRollbackOutput {
+  const config = loadSdlcConfig(options.rootDir);
+  const ctx = resolveContext(options.rootDir, deps);
+  const raw = readOptionalFile(options.targetManifestPath);
+  if (raw === null) {
+    return {
+      ok: false,
+      reasons: [`Target release manifest not found: ${options.targetManifestPath}`],
+      manifest: null,
+      promotionCommands: [],
+      operations: [],
+    };
+  }
+
+  const previous = JSON.parse(raw) as ReleaseManifest;
+  let archivedSha: string | null = null;
+  if (
+    config.containers?.requireOpenApiParity &&
+    config.contracts?.openapi?.enabled &&
+    options.archivedOpenApiSpecPath
+  ) {
+    const archivedRaw = readOptionalFile(options.archivedOpenApiSpecPath);
+    if (archivedRaw === null) {
+      return {
+        ok: false,
+        reasons: [`Archived OpenAPI spec not found: ${options.archivedOpenApiSpecPath}`],
+        manifest: null,
+        promotionCommands: [],
+        operations: [],
+      };
+    }
+    archivedSha = computeNormalizedSha256(archivedRaw);
+  }
+  const validation = validateReleaseManifest(previous, archivedSha, config);
+  if (!validation.valid) {
+    return {
+      ok: false,
+      reasons: validation.reasons,
+      manifest: null,
+      promotionCommands: [],
+      operations: [],
+    };
+  }
+
+  const manifest = buildRollbackManifest(
+    previous,
+    options.currentVersion,
+    options.releasedAt || new Date().toISOString()
+  );
+  const prodTag = config.containers?.productionTag || "main";
+  const promotionCommands = [
+    `docker buildx imagetools create -t ${manifest.backend.repository}:${prodTag} ${manifest.backend.repository}@${manifest.backend.digest}`,
+    `docker buildx imagetools create -t ${manifest.frontend.repository}:${prodTag} ${manifest.frontend.repository}@${manifest.frontend.digest}`,
+  ];
+  const operations: SdlcDryRunOperation[] = [
+    {
+      action: "plan_container_rollback",
+      details: {
+        targetVersion: previous.version,
+        rolledBackFrom: options.currentVersion,
+        backendDigest: manifest.backend.digest,
+        frontendDigest: manifest.frontend.digest,
+      },
+    },
+  ];
+
+  if (options.outFile) {
+    ensureDir(path.dirname(path.resolve(options.outFile)));
+    fs.writeFileSync(options.outFile, JSON.stringify(manifest, null, 2), "utf8");
+  }
+  recordOperations(options.rootDir, ctx.dryRunLogPath, operations, ctx.dryRun);
+  return { ok: true, reasons: [], manifest, promotionCommands, operations };
+}
+
 export async function verifyWorkspaceAndSync(
   options: VerifyWorkspaceOptions,
   deps: SdlcAdapterDeps = {}
@@ -822,6 +1309,9 @@ export async function verifyWorkspaceAndSync(
   const feIstanbul: IstanbulCoverageMetrics | null = feIstanbulRaw
     ? parseIstanbulSummaryJson(feIstanbulRaw)
     : null;
+  const contracts: OpenApiContractCheckResult | null = config.contracts?.openapi?.enabled
+    ? verifyOpenApiContracts({ rootDir: options.rootDir }, deps)
+    : null;
 
   const evaluation = evaluateSdlcState(
     {
@@ -835,6 +1325,7 @@ export async function verifyWorkspaceAndSync(
       subIssues: options.subIssues ?? [],
       backend: { cucumber: beCucumber, jacoco: beJacoco },
       frontend: { cucumber: feCucumber, istanbul: feIstanbul },
+      contracts,
     },
     config
   );
@@ -882,7 +1373,7 @@ export async function verifyWorkspaceAndSync(
     try {
       const subIssues = options.subIssues || [];
       const subCount = subIssues.length;
-      const doneCount = subIssues.filter((s) => s.status === "Done").length;
+      const doneCount = subIssues.filter((s) => isTerminalSubIssueStatus(s.status)).length;
       await syncIssueOnProjectV2(config, ctx, issueId, evaluation.status, {
         Target: options.target || (config.specs.fullstackTag as SpecTarget),
         "Backend BDD": evaluation.backendPassed ? "PASS" : "FAIL",
@@ -890,6 +1381,7 @@ export async function verifyWorkspaceAndSync(
         "Coverage Gate": evaluation.coveragePassed ? "PASS (100%)" : "FAIL",
         "Sub-Issues": `${doneCount}/${subCount} Done`,
         "Linked Branch": options.branch,
+        "OpenAPI SHA": contracts?.expectedSha256 ? contracts.expectedSha256.slice(0, 12) : "N/A",
       });
       for (const brokenId of evaluation.brokenIssueIds) {
         if (brokenId !== issueId) {
@@ -1565,8 +2057,102 @@ export async function runCli(
     return 0;
   }
 
+  if (command === "verify-contracts") {
+    const res = verifyOpenApiContracts(
+      { rootDir, requireBackendSpec: rest.includes("--require-backend-spec") },
+      effectiveDeps
+    );
+    return res.enabled && !res.passed ? 1 : 0;
+  }
+
+  if (command === "sync-contracts") {
+    const skipBackendBuild = rest.includes("--skip-backend-build");
+    const branch = getArg(rest, "--branch", "");
+    const out = syncOpenApiContracts(
+      { rootDir, skipBackendBuild, ...(branch ? { branch } : {}) },
+      effectiveDeps
+    );
+    return out.result.enabled && !out.result.passed ? 1 : 0;
+  }
+
+  if (command === "release-plan") {
+    const channelRaw = getArg(rest, "--channel", "staging");
+    const channel = channelRaw === "production" ? "production" : "staging";
+    const latestTag = getArg(rest, "--latest-tag", "");
+    const bump = getArg(rest, "--bump", "patch") as SemverBump;
+    const issuesRaw = getArg(rest, "--issues", "");
+    const issueIds = issuesRaw
+      ? issuesRaw
+          .split(",")
+          .map((s) => Number.parseInt(s.trim(), 10))
+          .filter((n) => Number.isFinite(n) && n > 0)
+      : [];
+    const sourceBranch = getArg(rest, "--branch", "");
+    const gitSha = getArg(rest, "--sha", "");
+    const backendGitSha = getArg(rest, "--backend-sha", "");
+    const frontendGitSha = getArg(rest, "--frontend-sha", "");
+    const requireBackendSpec = rest.includes("--require-backend-spec");
+    const outFile = getArg(rest, "--out", "");
+    const plan = planContainerRelease(
+      {
+        rootDir,
+        channel,
+        ...(latestTag ? { latestTag } : {}),
+        bump,
+        issueIds,
+        ...(sourceBranch ? { sourceBranch } : {}),
+        ...(gitSha ? { gitSha } : {}),
+        ...(backendGitSha ? { backendGitSha } : {}),
+        ...(frontendGitSha ? { frontendGitSha } : {}),
+        ...(requireBackendSpec ? { requireBackendSpec } : {}),
+        ...(outFile ? { outFile } : {}),
+      },
+      effectiveDeps
+    );
+    return plan.passed ? 0 : 1;
+  }
+
+  if (command === "record-release") {
+    const manifestFile = getArg(rest, "--manifest-file", "");
+    if (!manifestFile || !fs.existsSync(manifestFile)) {
+      return 1;
+    }
+    const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as ReleaseManifest;
+    const releaseUrl = getArg(rest, "--release-url", "");
+    const specFile = getArg(rest, "--spec-file", "");
+    const out = await recordContainerRelease(
+      {
+        rootDir,
+        manifest,
+        createGithubRelease: rest.includes("--create-release"),
+        ...(releaseUrl ? { releaseUrl } : {}),
+        ...(specFile ? { openApiSpecPath: specFile } : {}),
+      },
+      effectiveDeps
+    );
+    return out.ok ? 0 : 1;
+  }
+
+  if (command === "rollback-plan") {
+    const targetManifestPath = getArg(rest, "--target-manifest", "");
+    const currentVersion = getArg(rest, "--current-version", "v0.0.0");
+    const archivedOpenApiSpecPath = getArg(rest, "--spec-file", "");
+    const outFile = getArg(rest, "--out", "");
+    const out = planContainerRollback(
+      {
+        rootDir,
+        targetManifestPath,
+        currentVersion,
+        ...(archivedOpenApiSpecPath ? { archivedOpenApiSpecPath } : {}),
+        ...(outFile ? { outFile } : {}),
+      },
+      effectiveDeps
+    );
+    return out.ok ? 0 : 1;
+  }
+
   (effectiveDeps.log || console.error)(
-    `Unknown SDLC command '${command || ""}'. Use: bootstrap | sync-issue | spawn | verify | status | seed | commit-sync`
+    `Unknown SDLC command '${command || ""}'. Use: bootstrap | sync-issue | spawn | verify | status | seed | commit-sync | verify-contracts | sync-contracts | release-plan | record-release | rollback-plan`
   );
   return 2;
 }

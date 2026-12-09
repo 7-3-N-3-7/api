@@ -43,27 +43,56 @@
       }
     }
   },
+  "contracts": {
+    "openapi": {
+      "enabled": true,
+      "backendSpecPath": "backend/target/openapi/openapi.json",
+      "committedSpecPath": "specs/openapi/openapi.json",
+      "frontendTypesPath": "frontend/src/generated/api-types.ts",
+      "headerPrefix": "// @openapi-sha256:",
+      "skipSdlcTag": "[skip sdlc]",
+      "directCommitBranchPrefixes": ["feature/"],
+      "prBranches": ["dev", "main"]
+    }
+  },
+  "containers": {
+    "registry": "ghcr.io",
+    "owner": "7-3-n-3-7",
+    "images": {
+      "backend": "ghcr.io/7-3-n-3-7/backend",
+      "frontend": "ghcr.io/7-3-n-3-7/frontend"
+    },
+    "stagingTag": "dev",
+    "productionTag": "main",
+    "stagingEnvironment": "staging",
+    "productionEnvironment": "production",
+    "manifestPath": "specs/releases/latest-manifest.json",
+    "requireOpenApiParity": true,
+    "attestProvenance": true,
+    "trivyBlocking": false
+  },
   "projectBoard": {
     "statuses": [
       "Backlog",
       "Spec Ready",
-      "Red (Outer BDD)",
+      "Invalid (Outer BDD)",
       "Inner TDD",
-      "Green Gate",
+      "Valid Gate",
       "Done",
+      "Released",
       "Regression"
     ],
     "commitStatusTags": {
       "backlog": "Backlog",
       "spec-ready": "Spec Ready",
       "spec": "Spec Ready",
-      "red-outer-bdd": "Red (Outer BDD)",
-      "bdd": "Red (Outer BDD)",
-      "red": "Red (Outer BDD)",
+      "invalid-outer-bdd": "Invalid (Outer BDD)",
+      "bdd": "Invalid (Outer BDD)",
+      "invalid": "Invalid (Outer BDD)",
       "inner-tdd": "Inner TDD",
       "tdd": "Inner TDD",
-      "green-gate": "Green Gate",
-      "green": "Green Gate",
+      "valid-gate": "Valid Gate",
+      "valid": "Valid Gate",
       "regression": "Regression"
     }
   },
@@ -87,7 +116,7 @@
         {
           "title": "Interactive offline Mermaid architecture diagram viewer and documentation",
           "target": "@ui-only",
-          "description": "Offline Pan & Zoom vector viewer in docs/diagrams/diagram-oversigt.html covering all 44 architecture, UML, C4, catalog, and workflow diagrams (published via GitHub Pages)."
+          "description": "Offline Pan & Zoom vector viewer in docs/diagrams/diagram-oversigt.html covering all 41 architecture, UML, C4, catalog, and workflow diagrams (published via GitHub Pages)."
         }
       ]
     }

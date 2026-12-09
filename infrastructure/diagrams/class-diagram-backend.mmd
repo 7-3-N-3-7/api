@@ -48,34 +48,31 @@ publishEvent(topic, action, payloadId)"]
 + PsychotraumatologyPort"]
         end
 
-        subgraph OpsSlices ["Økonomi, Identitet & Lokalisering Slices"]
+        subgraph OpsSlices ["Identitet, Lokalisering & Ledelse Slices"]
             direction LR
-            SliceFinance["FinanceFeature
-/api/v1/finance
-+ KillBillClient & FineractClient
-+ FinanceGitService (SHA-1 Bilag)"]
             SliceUser["UserFeature
 /api/users & /api/v1/user/profile
-+ PublicHealth & SecureData Controllers
-+ PasswordEncoder"]
++ PublicHealth & SecureData Controllers"]
             SliceI18n["I18nFeature
 /api/v1/i18n
 + MongoDB @Document i18n_dictionaries
 + ClinicDatabaseInitializer"]
+            SliceMgmt["ManagementFeature
+/api/v1/management
++ Ledelses-KPI & Audit-overblik
++ RoleGuard: MANAGEMENT / ADMIN"]
         end
     end
 
-    subgraph DataTier ["4. Persistens & Eksterne Motorer"]
+    subgraph DataTier ["4. Persistenslag (Polyglot Persistence)"]
         direction LR
         PgDb[("PostgreSQL (business-db)
 app_users, clinic, appointments,
-journals, pcl5, killbill & fineract_*")]
+journals & psychotraumatology_tests")]
         MongoDb[("MongoDB
 i18n_dictionaries")]
         JGitRepo[("JGit Fil-Repository
-journal-repo & finance-repo")]
-        FinEngines["KillBill & Apache Fineract
-Faktura, Abonnement & Bogholderi"]
+journal-repo (SHA-1)")]
     end
 
     SliceApp -->|"2. Nedarver BaseController / BaseService"| CoreTier
@@ -83,24 +80,23 @@ Faktura, Abonnement & Bogholderi"]
     SliceJournal -->|"2. Nedarver BaseController / BaseService"| CoreTier
     SlicePsycho -->|"2. Nedarver BaseController / BaseService"| CoreTier
     SliceUser -->|"2. Nedarver BaseController / BaseService"| CoreTier
-    SliceFinance -->|"3. Bruger ErrorCode & HasId"| DomainCore
+    SliceMgmt -->|"2. Nedarver BaseController / BaseService"| CoreTier
     SliceI18n -->|"3. Bruger Identifiable & ErrorCode"| DomainCore
 
-    SliceApp -.->|"Port-kontrakt (ingen direkte Repo-kobling)"| SliceClinic
-    SliceJournal -.->|"Port-kontrakt (samtykketjek)"| SliceClinic
-    SlicePsycho -.->|"Port-kontrakt (samtykketjek)"| SliceClinic
+    SliceApp -.->|"Port-kontrakt (ProviderProfilePort)"| SliceClinic
+    SliceJournal -.->|"Port-kontrakt (HandshakePort)"| SliceClinic
+    SliceClinic -.->|"Port-kontrakt (PsychotraumatologyPort)"| SlicePsycho
 
     ConfigTier -.->|"JWT-beskyttelse, Cache & Events"| SliceTier
     ClinicalSlices -->|"Spring Data JPA & JGit"| PgDb
     SliceJournal -->|"SHA-1 snapshots"| JGitRepo
-    SliceFinance -->|"SHA-1 finansbilag"| JGitRepo
-    SliceFinance -->|"REST / Ledger sync"| FinEngines
+    SliceApp -->|"Privat aftale-commit"| JGitRepo
     SliceI18n -->|"Spring Data MongoDB"| MongoDb
 
     class WebCore,DomainCore core
-    class SliceApp,SliceClinic,SliceJournal,SlicePsycho,SliceFinance,SliceUser,SliceI18n slice
+    class SliceApp,SliceClinic,SliceJournal,SlicePsycho,SliceUser,SliceI18n,SliceMgmt slice
     class CacheSvc,EventSvc,PgDb,MongoDb,JGitRepo data
-    class SecurityCfg,FinEngines auth
+    class SecurityCfg auth
     style ConfigTier fill:#FFFBEB,stroke:#F59E0B
     style CoreTier fill:#EFF6FF,stroke:#2563EB
     style SliceTier fill:#F5F3FF,stroke:#7C3AED

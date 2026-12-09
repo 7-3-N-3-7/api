@@ -25,27 +25,27 @@ skinparam database {
     BorderThickness 1.4
 }
 
-title Deployment Diagram - Containeriseret Cloud & Docker Arkitektur (157.180.43.151.nip.io)
+title Deployment Diagram - Lokal Containeriseret Docker Compose Arkitektur
 
 node "Klient Enhed & E2E Test Runner" as ClientDevice #FEF9E7 {
     component "Webbrowser (Klient / Terapeut / Admin)\n& Playwright E2E Runner" as Browser
 }
 
-node "Docker Host / Cloud Server (Linux VM - 157.180.43.151)" as DockerHost #F4F6F7 {
+node "Lokal Docker Host (Docker Compose)" as DockerHost #F4F6F7 {
 
     package "Edge & Reverse Proxy Layer (public-net)" as EdgeLayer #FFFFFF {
-        component "traefik:v3.1\nReverse Proxy & Let's Encrypt TLS\n[Ports: 80, 443]" as Traefik
+        component "traefik:v3.1\nReverse Proxy (klargjort til TLS)\n[Ports: 80, 443]" as Traefik
         component "oauth2-proxy:v7.6.0\nOIDC Gatekeeper\n[Port: 4180]" as OAuth2Proxy
     }
 
     package "IAM & Sikkerhedslag (keycloak-net)" as IamLayer #FDEDEC {
-        component "keycloak:24.0.4\nlogin.157.180.43.151.nip.io\nRealm: EduJournal [Port: 8080]" as Keycloak
+        component "keycloak:24.0.4\nlogin.localhost\nRealm: EduJournal [Port: 8080]" as Keycloak
         database "auth-db (postgres:16-alpine)\nKeycloak IAM Database\nVolume: auth_pgdata [Port: 5432]" as AuthDb
     }
 
     package "Applikationslag (public-net & backend-net)" as AppLayer #EAFAF1 {
-        component "frontend (Next.js 16 / React 19 BFF)\nplatform.157.180.43.151.nip.io\nNextAuth + /api/backend/[...path] [Port: 3000]" as Frontend
-        component "backend (Spring Boot 3.3 / Java 17)\napi.157.180.43.151.nip.io\nOAuth2 Resource Server [Port: 8081]" as Backend
+        component "frontend (Next.js 16 / React 19 BFF)\nplatform.localhost\nNextAuth + /api/backend/[...path] [Port: 3000]" as Frontend
+        component "backend (Spring Boot 3.3 / Java 17)\napi.localhost\nOAuth2 Resource Server [Port: 8081]" as Backend
         database "JGit Fil-Repository\n./journal-repo (patients/<id>.md)\nImmutable SHA-1 Commit Historik" as JGitRepo #E8F8F5
     }
 
@@ -56,21 +56,17 @@ node "Docker Host / Cloud Server (Linux VM - 157.180.43.151)" as DockerHost #F4F
         component "kafka (confluentinc/cp-kafka:7.6.0)\nTopics: appointment-events, transcript-events\n[Ports: 9092, 29092]" as Kafka
         component "zookeeper (cp-zookeeper:7.6.0)\nCluster Coordination\n[Port: 2181]" as Zookeeper
     }
-
-    package "Drift & Automatisk Opdatering" as OpsLayer #F2F4F4 {
-        component "watchtower (containrrr/watchtower)\nAutomatisk Container Image Rollout\n[/var/run/docker.sock]" as Watchtower
-    }
 }
 
 ' Forbindelser fra Klient
-Browser --> Traefik : "HTTPS (443) / HTTP (80)\nOIDC & REST API"
+Browser --> Traefik : "HTTP / HTTPS\nOIDC & REST API"
 Browser ..> Frontend : "Lokal E2E / Dev (:3000)"
 Browser ..> Keycloak : "OIDC Token / Login (:8080)"
 
 ' Edge routing
-Traefik --> Frontend : "platform.*.nip.io (:3000)"
-Traefik --> Backend : "api.*.nip.io (:8081)"
-Traefik --> Keycloak : "login.*.nip.io (:8080)"
+Traefik --> Frontend : "platform.localhost (:3000)"
+Traefik --> Backend : "api.localhost (:8081)"
+Traefik --> Keycloak : "login.localhost (:8080)"
 Traefik --> OAuth2Proxy : "ForwardAuth (:4180)"
 OAuth2Proxy --> Keycloak : "OIDC Validering"
 OAuth2Proxy --> Redis : "Session Store (:6379)"

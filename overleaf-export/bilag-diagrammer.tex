@@ -9,10 +9,7 @@
 
 \newpage
 \subsection{Bilag 17.3: Vertical Slice-, Symmetri- og SDLC-diagrammer}
-Dette bilag supplerer Bilag~17.2 med det ottende backend-domænes swimlane (\texttt{finance}), det detaljerede Vertical Slice-klassediagram, 1:1 full-stack-symmetrien, det generiske GitHub SDLC-framework, Double-Loop TDD-processen samt det oprindelige samlede PlantUML-klassediagram i tværformat. Hver figur rummer desuden et direkte link til den interaktive GitHub Pages-vektorfremviser (\href{\diagramviewerurl}{\texttt{diagram-oversigt.html}}).
-
-% --- class-diagram-swimlane-finance ---
-\portraitfigure{class-diagram-swimlane-finance.pdf}{Swimlane-klassediagram for FinanceFeature (Kill Bill, Apache Fineract, Vipps OSGi-plugin og FinanceGitService).}{Bilag: Domæne-Swimlane for \texttt{finance} (\texttt{FinanceFeature} med Kill Bill, Apache Fineract, Vipps-plugin og Eclipse JGit bilagsbogføring).}{fig:bilag_swimlane_finance}
+Dette bilag supplerer Bilag~17.2 med det detaljerede Vertical Slice-klassediagram, 1:1 full-stack-symmetrien, det generiske GitHub SDLC-framework, Double-Loop TDD-processen samt det oprindelige samlede PlantUML-klassediagram i tværformat. Hver figur rummer desuden et direkte link til den interaktive GitHub Pages-vektorfremviser (\href{\diagramviewerurl}{\texttt{diagram-oversigt.html}}).
 
 % --- core-and-slice-class-diagram ---
 \portraitfigure{core-and-slice-class-diagram.pdf}{UML-klassediagram over 2-fils kernen (BaseDomainCore og BaseWebCore) samt Vertical Slice-nedarvning i AppointmentFeature.}{Bilag: Konsolideret 2-fils kerne (\texttt{BaseDomainCore} + \texttt{BaseWebCore}) og Vertical Slice-kontrakt i \texttt{AppointmentFeature}.}{fig:bilag_core_and_slice}
@@ -27,23 +24,14 @@ Dette bilag supplerer Bilag~17.2 med det ottende backend-domænes swimlane (\tex
 \portraitfigure{generic-sdlc-architecture.pdf}{Arkitektur for det Generiske GitHub SDLC-Framework med tredobbelt 2-fils symmetri og 100 \% coverage gates.}{Bilag: Det Generiske GitHub SDLC-Framework (\texttt{sdlc/core/}, GitHub Projects~v2, delte \texttt{specs/features/} og 100\,\% coverage gates).}{fig:bilag_generic_sdlc}
 
 % --- backend_class_diagram ---
-\landscapefigure{backend_class_diagram.pdf}{Oprindeligt samlet PlantUML-klassediagram for backend-arkitekturen (historisk reference).}{Bilag: Oprindeligt samlet PlantUML-klassediagram (\texttt{backend\_class\_diagram.puml} -- historisk Package-by-Layer reference).}{fig:bilag_puml_backend}
+\landscapefigure{backend_class_diagram.pdf}{Oprindeligt samlet PlantUML-klassediagram for backend-arkitekturen (historisk reference).}{Bilag: Oprindeligt samlet PlantUML-klassediagram (\texttt{backend\_class\_diagram.puml} -- historisk Package-by-Layer reference; brug det interaktive GitHub Pages-link for fuld zoom).}{fig:bilag_puml_backend}
 
 \newpage
-\subsection{Bilag 17.4: Projektforløb, GitGraph, Polyglot ER og State Machines}
-Nedenstående diagrammer stammer fra projektets samlede diagramkatalog og dokumenterer Git-historik, branch-strategi, fuldt polyglot ER-skema og tilstandsmaskiner.
-
-% --- katalog-02-commit-tidslinje ---
-\landscapefigure{katalog-02-commit-tidslinje.pdf}{Visuel commit-tidslinje på tværs af Sprint 1 til Sprint 5.}{Bilag: Visuel commit-tidslinje på tværs af Sprint~1--5 med centrale arkitektoniske milepæle.}{fig:bilag_katalog_02_commits}
-
-% --- katalog-03-gitgraph-github-branches ---
-\landscapefigure{katalog-03-gitgraph-github-branches.pdf}{GitGraph over udviklings-branches (main, dev og feature-branches).}{Bilag: GitGraph over projektets udviklings-branches (\texttt{main}, \texttt{dev} og \texttt{feature/*}).}{fig:bilag_katalog_03_gitgraph_gh}
-
-% --- katalog-04-gitgraph-jgit-patient-journal ---
-\portraitfigure{katalog-04-gitgraph-jgit-patient-journal.pdf}{GitGraph over logiske Eclipse JGit patientjournal-branches i JournalGitService.}{Bilag: GitGraph over logiske patientjournal-branches i \texttt{JournalFeature.JournalGitService} (\texttt{main}, \texttt{trauma-therapy}, \texttt{private-diary}).}{fig:bilag_katalog_04_gitgraph_jgit}
+\subsection{Bilag 17.4: CI/CD-Pipeline, Polyglot ER og State Machines}
+Nedenstående diagrammer stammer fra projektets samlede diagramkatalog og dokumenterer CI/CD- og SDLC-pipelinen, fuldt polyglot ER-skema og tilstandsmaskiner.
 
 % --- katalog-05-cicd-pipeline-bdd-tdd ---
-\portraitfigure{katalog-05-cicd-pipeline-bdd-tdd.pdf}{CI/CD og SDLC pipeline med GitHub Actions commit-tag-synk, 100 \% JaCoCo gate, Vitest/Istanbul og Docker/GHCR udrulning.}{Bilag: Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over commit-tag-synk og 100\,\% coverage gates til GHCR-udrulning.}{fig:bilag_katalog_05_cicd}
+\portraitfigure{katalog-05-cicd-pipeline-bdd-tdd.pdf}{CI/CD og SDLC pipeline med GitHub Actions commit-tag-synk, 100 \% JaCoCo gate, Vitest/Istanbul og Docker/GHCR-build med lokal verifikation.}{Bilag: Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over commit-tag-synk og 100\,\% coverage gates til GHCR-image-build og lokal verifikation.}{fig:bilag_katalog_05_cicd}
 
 % --- katalog-06-er-diagram-polyglot ---
 \portraitfigure{katalog-06-er-diagram-polyglot.pdf}{Komplet ER-diagram for PostgreSQL, MongoDB og Eclipse JGit.}{Bilag: Komplet Polyglot ER-diagram for PostgreSQL (\texttt{business-db}), MongoDB (\texttt{i18n\_dictionaries}) og Eclipse JGit (\texttt{journal-repo}).}{fig:bilag_katalog_06_er}
@@ -51,8 +39,8 @@ Nedenstående diagrammer stammer fra projektets samlede diagramkatalog og dokume
 % --- katalog-07-state-samtykke-handshake ---
 \portraitfigure{katalog-07-state-samtykke-handshake.pdf}{Tilstandsmaskine for ClientTherapistHandshake og granulær JGit-filtrering.}{Bilag: Tilstandsmaskine (\texttt{stateDiagram-v2}) for \texttt{ClientTherapistHandshake} og de fire sekventielle JGit-privatlivsfiltre.}{fig:bilag_katalog_07_state_handshake}
 
-% --- katalog-08-state-aftale-finans ---
-\portraitfigure{katalog-08-state-aftale-finans.pdf}{Tilstandsmaskine for aftale-livscyklus og finansiel bogføring i Kill Bill / Fineract.}{Bilag: Tilstandsmaskine for aftale-livscyklus (\texttt{Appointment}) koblet med Kill Bill-fakturering og Apache Fineract-bogføring.}{fig:bilag_katalog_08_state_finance}
+% --- katalog-08-state-aftale-livscyklus ---
+\portraitfigure{katalog-08-state-aftale-livscyklus.pdf}{Tilstandsmaskine for aftale-livscyklus med Timefold Solver, Eclipse JGit og Kafka.}{Bilag: Tilstandsmaskine for aftale-livscyklus (\texttt{Appointment}) med Timefold Solver-validering, Eclipse JGit revisionsspor og Kafka-events.}{fig:bilag_katalog_08_state_appointment}
 
 \newpage
 \subsection{Bilag 17.5: Aktivitets-, Sekvens- og Dual-App RBAC-diagrammer pr. Domæne}

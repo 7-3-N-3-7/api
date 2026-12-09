@@ -1,0 +1,204 @@
+name: SDLC OpenAPI Contract Auto-Sync
+
+on:
+  repository_dispatch:
+    types: [openapi-sync]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Source/target branch name (e.g. feature/42-clinic, dev, main)"
+        required: false
+        type: string
+        default: "dev"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-openapi-contract:
+    name: Sync Java OpenAPI SSOT -> api/specs & frontend TypeScript DTOs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Control-Plane Repository (7-3-N-3-7/api)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch || github.event.client_payload.branch || github.ref_name }}
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Resolve Target Branch
+        id: branch-ctx
+        env:
+          REQUESTED_BRANCH: ${{ inputs.branch || github.event.client_payload.branch || github.ref_name }}
+        run: |
+          TARGET="${REQUESTED_BRANCH#refs/heads/}"
+          if [ -z "$TARGET" ]; then
+            TARGET="dev"
+          fi
+          echo "branch=$TARGET" >> "$GITHUB_OUTPUT"
+          if [[ "$TARGET" == feature/* ]]; then
+            echo "strategy=direct-commit" >> "$GITHUB_OUTPUT"
+          elif [ "$TARGET" = "dev" ] || [ "$TARGET" = "main" ]; then
+            echo "strategy=pull-request" >> "$GITHUB_OUTPUT"
+          else
+            echo "strategy=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve Backend Ref
+        id: be-ref
+        env:
+          CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          TARGET_BRANCH: ${{ steps.branch-ctx.outputs.branch }}
+        run: |
+          REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/7-3-N-3-7/backend.git"
+          RESOLVED="dev"
+          for CANDIDATE in "$TARGET_BRANCH" "dev" "main"; do
+            if [ -n "$CANDIDATE" ] && git ls-remote --exit-code --heads "$REMOTE" "$CANDIDATE" >/dev/null 2>&1; then
+              RESOLVED="$CANDIDATE"
+              break
+            fi
+          done
+          echo "ref=$RESOLVED" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Backend Repository (7-3-N-3-7/backend)
+        uses: actions/checkout@v4
+        with:
+          repository: 7-3-N-3-7/backend
+          ref: ${{ steps.be-ref.outputs.ref }}
+          path: backend
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Resolve Frontend Ref
+        id: fe-ref
+        env:
+          CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          TARGET_BRANCH: ${{ steps.branch-ctx.outputs.branch }}
+        run: |
+          REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/7-3-N-3-7/frontend.git"
+          RESOLVED="dev"
+          EXISTS_EXACT="false"
+          if git ls-remote --exit-code --heads "$REMOTE" "$TARGET_BRANCH" >/dev/null 2>&1; then
+            RESOLVED="$TARGET_BRANCH"
+            EXISTS_EXACT="true"
+          else
+            for CANDIDATE in "dev" "main"; do
+              if git ls-remote --exit-code --heads "$REMOTE" "$CANDIDATE" >/dev/null 2>&1; then
+                RESOLVED="$CANDIDATE"
+                break
+              fi
+            done
+          fi
+          echo "ref=$RESOLVED" >> "$GITHUB_OUTPUT"
+          echo "exists_exact=$EXISTS_EXACT" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Frontend Repository (7-3-N-3-7/frontend)
+        uses: actions/checkout@v4
+        with:
+          repository: 7-3-N-3-7/frontend
+          ref: ${{ steps.fe-ref.outputs.ref }}
+          path: frontend
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Configure Maven JDK 17 Toolchain
+        run: |
+          mkdir -p ~/.m2
+          cat <<EOF > ~/.m2/toolchains.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <toolchains>
+            <toolchain>
+              <type>jdk</type>
+              <provides><version>17</version></provides>
+              <configuration><jdkHome>${JAVA_HOME}</jdkHome></configuration>
+            </toolchain>
+          </toolchains>
+          EOF
+
+      - name: Export Deterministic OpenAPI Specification from Backend
+        working-directory: backend
+        run: mvn -B test "-Dtest=OpenApiExportTest" "-Djacoco.skip=true"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Sync Committed OpenAPI Spec & Generate TypeScript DTOs
+        run: |
+          npm run sdlc:sync-contracts -- --skip-backend-build --branch "${{ steps.branch-ctx.outputs.branch }}"
+          npm run sdlc:verify-contracts
+
+      - name: Typecheck Migrated Frontend Slices
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Deliver OpenAPI Spec Update to Control-Plane (api)
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          TARGET_BRANCH: ${{ steps.branch-ctx.outputs.branch }}
+          STRATEGY: ${{ steps.branch-ctx.outputs.strategy }}
+        run: |
+          if git diff --quiet -- specs/openapi/openapi.json; then
+            echo "specs/openapi/openapi.json unchanged."
+            exit 0
+          fi
+          git config user.name "edujournal-sdlc-bot"
+          git config user.email "sdlc-bot@7-3-N-3-7.local"
+          if [ "$STRATEGY" = "direct-commit" ]; then
+            git checkout -B "$TARGET_BRANCH"
+            git add specs/openapi/openapi.json
+            git commit -m "chore(openapi): sync OpenAPI spec from $TARGET_BRANCH [skip sdlc]"
+            git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          elif [ "$STRATEGY" = "pull-request" ]; then
+            SYNC_BRANCH="chore/openapi-sync-$TARGET_BRANCH"
+            git checkout -B "$SYNC_BRANCH"
+            git add specs/openapi/openapi.json
+            git commit -m "chore(openapi): sync OpenAPI spec from $TARGET_BRANCH [skip sdlc]"
+            git push --force-with-lease origin "HEAD:refs/heads/$SYNC_BRANCH"
+            gh pr create --repo "${{ github.repository }}" --base "$TARGET_BRANCH" --head "$SYNC_BRANCH" \
+              --title "chore(openapi): sync specs/openapi/openapi.json from $TARGET_BRANCH" \
+              --body "Auto-generated from Spring Boot OpenAPI SSOT. [skip sdlc]" || true
+          fi
+
+      - name: Deliver Generated DTOs to Frontend (7-3-N-3-7/frontend)
+        working-directory: frontend
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          TARGET_BRANCH: ${{ steps.branch-ctx.outputs.branch }}
+          BASE_REF: ${{ steps.fe-ref.outputs.ref }}
+          STRATEGY: ${{ steps.branch-ctx.outputs.strategy }}
+        run: |
+          if git diff --quiet -- src/generated/api-types.ts; then
+            echo "frontend/src/generated/api-types.ts unchanged."
+            exit 0
+          fi
+          git config user.name "edujournal-sdlc-bot"
+          git config user.email "sdlc-bot@7-3-N-3-7.local"
+          if [ "$STRATEGY" = "direct-commit" ]; then
+            git checkout -B "$TARGET_BRANCH"
+            git add src/generated/api-types.ts
+            git commit -m "chore(openapi): sync frontend TypeScript DTOs from $TARGET_BRANCH [skip sdlc]"
+            git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          elif [ "$STRATEGY" = "pull-request" ]; then
+            SYNC_BRANCH="chore/openapi-sync-$TARGET_BRANCH"
+            git checkout -B "$SYNC_BRANCH"
+            git add src/generated/api-types.ts
+            git commit -m "chore(openapi): sync frontend TypeScript DTOs from $TARGET_BRANCH [skip sdlc]"
+            git push --force-with-lease origin "HEAD:refs/heads/$SYNC_BRANCH"
+            gh pr create --repo "7-3-N-3-7/frontend" --base "$BASE_REF" --head "$SYNC_BRANCH" \
+              --title "chore(openapi): sync generated OpenAPI DTOs from backend ($TARGET_BRANCH)" \
+              --body "Auto-generated from Spring Boot OpenAPI SSOT. [skip sdlc]" || true
+          fi

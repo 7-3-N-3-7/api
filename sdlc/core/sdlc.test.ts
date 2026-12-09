@@ -6,16 +6,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type SdlcConfig,
   DEFAULT_COMMIT_STATUS_TAGS,
+  buildIssueReleaseComment,
+  buildOciImageLabels,
+  buildReleaseNotesMarkdown,
+  buildRollbackManifest,
   buildSeedFieldValues,
   buildStatusOptionInputs,
+  computeNextSemverTag,
+  computeNormalizedSha256,
   deriveSliceFromFeaturePath,
+  evaluateOpenApiContract,
   evaluateSdlcState,
   extractFeatureMetadata,
+  extractOpenApiHeaderHash,
   extractSeedFeatureFromGherkin,
   formatSeedParentIssueBody,
   formatSeedSubIssueBody,
   injectIssueTags,
   injectSeedIssueTags,
+  isTerminalSubIssueStatus,
   parseBranchIssueId,
   parseCommitTagActions,
   parseCucumberJsonReport,
@@ -25,19 +34,26 @@ import {
   parseJacocoXmlReport,
   replaceSpawnSubIssueTag,
   resolveBranchPlan,
+  resolveContractDeliveryPlan,
   resolveTargetRepositories,
   slugifyTitle,
   syncFeatureToIssueBody,
+  validateReleaseManifest,
 } from "./sdlc-domain.ts";
 import {
   bootstrapProject,
   loadSdlcConfig,
   maybeRunMain,
+  planContainerRelease,
+  planContainerRollback,
+  recordContainerRelease,
   runCli,
   seedExistingFeatures,
   spawnSubIssues,
   syncCommitTags,
   syncIssueToFeature,
+  syncOpenApiContracts,
+  verifyOpenApiContracts,
   verifyWorkspaceAndSync,
 } from "./sdlc-github.ts";
 
@@ -94,9 +110,9 @@ const baseConfig: SdlcConfig = {
     statuses: [
       "Backlog",
       "Spec Ready",
-      "Red (Outer BDD)",
+      "Invalid (Outer BDD)",
       "Inner TDD",
-      "Green Gate",
+      "Valid Gate",
       "Done",
       "Regression",
     ],
@@ -414,7 +430,7 @@ describe("sdlc-domain pure contract & state machine", () => {
         },
         baseConfig
       ).status
-    ).toBe("Red (Outer BDD)");
+    ).toBe("Invalid (Outer BDD)");
 
     const blockedBySub = evaluateSdlcState(
       {
@@ -436,7 +452,7 @@ describe("sdlc-domain pure contract & state machine", () => {
       "Waiting on 1 unfinished Sub-Issue(s): #2.",
     ]);
 
-    const greenUiOnly = evaluateSdlcState(
+    const validUiOnly = evaluateSdlcState(
       {
         issueId: 1,
         target: "@ui-only",
@@ -450,8 +466,8 @@ describe("sdlc-domain pure contract & state machine", () => {
       },
       baseConfig
     );
-    expect(greenUiOnly.status).toBe("Green Gate");
-    expect(greenUiOnly.canMerge).toBe(true);
+    expect(validUiOnly.status).toBe("Valid Gate");
+    expect(validUiOnly.canMerge).toBe(true);
 
     const mergedDone = evaluateSdlcState(
       {
@@ -573,7 +589,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
 
     const liveRes = await bootstrapProject({ rootDir }, { token: "tok_123", log: () => {} });
     expect(liveRes.dryRun).toBe(false);
-    expect(fetchMock).toHaveBeenCalledTimes(9);
+    expect(fetchMock).toHaveBeenCalledTimes(13);
 
     vi.stubGlobal(
       "fetch",
@@ -652,7 +668,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
                       title: baseConfig.projectTitle,
                       fields: {
                         nodes: [
-                          { id: "F_ST", name: "Status", options: [{ id: "OPT_RED", name: "Red (Outer BDD)" }] },
+                          { id: "F_ST", name: "Status", options: [{ id: "OPT_INVALID", name: "Invalid (Outer BDD)" }] },
                           { id: "F_SL", name: "Slice" },
                         ],
                       },
@@ -735,7 +751,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
     const rootDir = trackTempDir();
     const cfg = loadSdlcConfig(rootDir);
 
-    // Missing reports -> Red / Inner TDD + failed exit code on verify
+    // Missing reports -> Invalid / Inner TDD + failed exit code on verify
     const logPath = path.join(rootDir, "cli-dry-run.json");
     const failCode = await runCli([
       "verify",
@@ -1784,7 +1800,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
     };
 
     expect(DEFAULT_COMMIT_STATUS_TAGS.done).toBeUndefined();
-    expect(DEFAULT_COMMIT_STATUS_TAGS.green).toBe("Green Gate");
+    expect(DEFAULT_COMMIT_STATUS_TAGS.valid).toBe("Valid Gate");
 
     // Uses defaultRepo fallback ("7-3-N-3-7/api") and omitted options parameter; #done is ignored
     const simple = parseCommitTagActions(
@@ -1805,14 +1821,14 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
         {
           sha: "aaa1111",
           message: [
-            "feat: #42 #43 #bdd and ignore unknown foo#12 #ffffff https://example.com/#green",
+            "feat: #42 #43 #bdd and ignore unknown foo#12 #ffffff https://example.com/#valid",
             "fix(be): backend#17 7-3-N-3-7/frontend#5 #tdd",
-            "chore(fe): api#44 #green-gate",
+            "chore(fe): api#44 #valid-gate",
           ].join("\n"),
         },
         {
           sha: "bbb2222",
-          message: "fix: #42 #43 #regression\n\nfrontend#5 #red-outer-bdd\nadvance #42\n#GREEN\ntry #done",
+          message: "fix: #42 #43 #regression\n\nfrontend#5 #invalid-outer-bdd\nadvance #42\n#VALID\ntry #done",
         },
       ],
       multiConfig
@@ -1821,10 +1837,10 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       {
         repo: "7-3-N-3-7/api",
         issueId: 42,
-        status: "Green Gate",
-        tag: "#green",
+        status: "Valid Gate",
+        tag: "#valid",
         commitSha: "bbb2222",
-        commitMessage: "fix: #42 #43 #regression\n\nfrontend#5 #red-outer-bdd\nadvance #42\n#GREEN\ntry #done",
+        commitMessage: "fix: #42 #43 #regression\n\nfrontend#5 #invalid-outer-bdd\nadvance #42\n#VALID\ntry #done",
       },
       {
         repo: "7-3-N-3-7/api",
@@ -1832,7 +1848,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
         status: "Regression",
         tag: "#regression",
         commitSha: "bbb2222",
-        commitMessage: "fix: #42 #43 #regression\n\nfrontend#5 #red-outer-bdd\nadvance #42\n#GREEN\ntry #done",
+        commitMessage: "fix: #42 #43 #regression\n\nfrontend#5 #invalid-outer-bdd\nadvance #42\n#VALID\ntry #done",
       },
       {
         repo: "7-3-N-3-7/backend",
@@ -1845,16 +1861,16 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       {
         repo: "7-3-N-3-7/frontend",
         issueId: 5,
-        status: "Red (Outer BDD)",
-        tag: "#red-outer-bdd",
+        status: "Invalid (Outer BDD)",
+        tag: "#invalid-outer-bdd",
         commitSha: "bbb2222",
         commitMessage: crossRepoActions[0].commitMessage,
       },
       {
         repo: "7-3-N-3-7/api",
         issueId: 44,
-        status: "Green Gate",
-        tag: "#green-gate",
+        status: "Valid Gate",
+        tag: "#valid-gate",
         commitSha: "aaa1111",
         commitMessage: crossRepoActions[2].commitMessage,
       },
@@ -1862,11 +1878,11 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
 
     // Subject issue + body status tag fallback, plus branch fallback
     const bodyFallback = parseCommitTagActions(
-      [{ sha: "ccc3333", message: "fix: handle timeout #55\n\nVerified on local\n#red" }],
+      [{ sha: "ccc3333", message: "fix: handle timeout #55\n\nVerified on local\n#invalid" }],
       multiConfig
     );
     expect(bodyFallback[0].issueId).toBe(55);
-    expect(bodyFallback[0].status).toBe("Red (Outer BDD)");
+    expect(bodyFallback[0].status).toBe("Invalid (Outer BDD)");
 
     const branchFallback = parseCommitTagActions(
       [{ sha: "ddd4444", message: "wip #inner-tdd" }],
@@ -1902,19 +1918,19 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       projectBoard: {
         statuses: [...baseConfig.projectBoard.statuses],
         commitStatusTags: {
-          "": "Green Gate",
+          "": "Valid Gate",
           done: "Done",
-          "#custom-green": "Green Gate",
+          "#custom-valid": "Valid Gate",
           unknown: "NotARealStatus" as SdlcConfig["projectBoard"]["statuses"][number],
         },
       },
     };
     const customParsed = parseCommitTagActions(
-      [{ message: "feat: #12 #custom-green\r\nignored #unknown\r\n#done" }],
+      [{ message: "feat: #12 #custom-valid\r\nignored #unknown\r\n#done" }],
       customConfig
     );
     expect(customParsed).toHaveLength(1);
-    expect(customParsed[0].status).toBe("Green Gate");
+    expect(customParsed[0].status).toBe("Valid Gate");
 
     // GitHub event payload parser across repository_dispatch, push, workflow_dispatch, and fallback
     expect(
@@ -2040,7 +2056,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
         branch: "dev",
         sourceRepo: "7-3-N-3-7/backend",
         commits: [
-          { sha: "deadbeef1234567", message: "feat: finish backend#17 api#42 #green" },
+          { sha: "deadbeef1234567", message: "feat: finish backend#17 api#42 #valid" },
           { message: "wip: api#43 #tdd" },
         ],
       },
@@ -2051,7 +2067,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
     expect(dryLogs.some((m) => m.includes("[DRY-RUN] SDLC Commit Tag Sync"))).toBe(true);
 
     // 3. Live mode covering:
-    //    - OPEN #42 #green -> update Project v2 + comment, keep open (Done stays CI-only)
+    //    - OPEN #42 #valid -> update Project v2 + comment, keep open (Done stays CI-only)
     //    - CLOSED #44 #regression -> update Project v2 + comment + reopen
     //    - OPEN #45 #tdd -> update Project v2 (projectNode missing branch) + comment, keep open
     //    - Missing issue #404 -> skip comment/reopen cleanly
@@ -2066,11 +2082,11 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
           {
             sha: "cafe1234567890",
             message: [
-              "fix: #42 #green",
+              "fix: #42 #valid",
               "fix: #44 #regression",
               "feat: #45 #tdd",
               "fix: #404 #bdd",
-              "fix: #500 #green",
+              "fix: #500 #valid",
             ].join("\n"),
           },
         ],
@@ -2141,7 +2157,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       JSON.stringify({
         ref: "refs/heads/dev",
         repository: { full_name: "7-3-N-3-7/frontend" },
-        commits: [{ id: "fe01234", message: "feat: ui #42 #green" }],
+        commits: [{ id: "fe01234", message: "feat: ui #42 #valid" }],
       }),
       "utf8"
     );
@@ -2171,5 +2187,783 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       )
     ).toBe(0);
     expect(await runCli(["commit-sync", "--root", rootDir, "--dry-run"], { log: () => {} })).toBe(0);
+  });
+
+  it("evaluates, syncs, and gates OpenAPI SSOT contracts across domain, adapter, and CLI", async () => {
+    const sampleSpec = '{\n  "openapi": "3.0.1"\n}\n';
+    const sampleSpecCrlf = sampleSpec.replace(/\n/g, "\r\n");
+    const hash = computeNormalizedSha256(sampleSpec);
+    expect(computeNormalizedSha256(sampleSpecCrlf)).toBe(hash);
+    expect(extractOpenApiHeaderHash(`// @openapi-sha256: ${hash}\nexport type paths = {};`)).toBe(hash);
+    expect(extractOpenApiHeaderHash("export type paths = {};")).toBeNull();
+
+    const contractConfig: SdlcConfig = {
+      ...baseConfig,
+      contracts: {
+        openapi: {
+          enabled: true,
+          backendSpecPath: "backend/target/openapi/openapi.json",
+          committedSpecPath: "specs/openapi/openapi.json",
+          frontendTypesPath: "frontend/src/generated/api-types.ts",
+          headerPrefix: "// @openapi-sha256:",
+          skipSdlcTag: "[skip sdlc]",
+          directCommitBranchPrefixes: ["feature/"],
+          prBranches: ["dev", "main"],
+        },
+      },
+    };
+
+    const disabledRes = evaluateOpenApiContract(
+      { backendSpecRaw: null, committedSpecRaw: null, frontendTypesRaw: null },
+      baseConfig
+    );
+    expect(disabledRes.enabled).toBe(false);
+    expect(disabledRes.passed).toBe(true);
+
+    const passingTs = `/* eslint-disable */\n// @openapi-sha256: ${hash}\nexport type paths = {};\n`;
+    const passContract = evaluateOpenApiContract(
+      { backendSpecRaw: sampleSpecCrlf, committedSpecRaw: sampleSpec, frontendTypesRaw: passingTs },
+      contractConfig
+    );
+    expect(passContract.passed).toBe(true);
+    expect(passContract.expectedSha256).toBe(hash);
+
+    const noBackendPass = evaluateOpenApiContract(
+      { backendSpecRaw: null, committedSpecRaw: sampleSpec, frontendTypesRaw: passingTs },
+      contractConfig
+    );
+    expect(noBackendPass.passed).toBe(true);
+
+    const missingAll = evaluateOpenApiContract(
+      { backendSpecRaw: null, committedSpecRaw: null, frontendTypesRaw: null },
+      contractConfig
+    );
+    expect(missingAll.passed).toBe(false);
+    expect(missingAll.reasons).toContain("Committed OpenAPI spec missing.");
+    expect(missingAll.reasons).toContain("Generated frontend API types file missing.");
+
+    const missingBanner = evaluateOpenApiContract(
+      { backendSpecRaw: sampleSpec, committedSpecRaw: sampleSpec, frontendTypesRaw: "export type paths = {};" },
+      contractConfig
+    );
+    expect(missingBanner.reasons).toContain("Missing OpenAPI SHA-256 banner in generated frontend API types.");
+
+    const drifted = evaluateOpenApiContract(
+      {
+        backendSpecRaw: '{"openapi":"3.1.0"}',
+        committedSpecRaw: sampleSpec,
+        frontendTypesRaw: "// @openapi-sha256: 0000dead\n",
+      },
+      contractConfig
+    );
+    expect(drifted.passed).toBe(false);
+    expect(drifted.reasons).toContain("Backend OpenAPI spec differs from committed specs/openapi/openapi.json.");
+    expect(drifted.reasons).toContain("Generated frontend API types SHA-256 does not match OpenAPI specification.");
+
+    // Delivery plan strategies (feature direct-commit, dev/main PR, unknown none, fallback defaults)
+    expect(resolveContractDeliveryPlan("feature/42-clinic", contractConfig).strategy).toBe("direct-commit");
+    expect(resolveContractDeliveryPlan("dev", contractConfig).strategy).toBe("pull-request");
+    expect(resolveContractDeliveryPlan("hotfix/urgent", baseConfig).strategy).toBe("none");
+
+    // evaluateSdlcState integrates contracts (Valid Gate on pass, Regression on drift when previously Done)
+    const validWithContract = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: false,
+        isMerged: false,
+        subIssues: [],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+        contracts: passContract,
+      },
+      contractConfig
+    );
+    expect(validWithContract.contractsPassed).toBe(true);
+    expect(validWithContract.canMerge).toBe(true);
+    expect(validWithContract.summaryMarkdown).toContain("| OpenAPI Kontrakt (SSOT) | PASS |");
+
+    // #10: enabled OpenAPI contract check omitted -> must fail canMerge and report not run
+    const missingContractEval = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: false,
+        isMerged: false,
+        subIssues: [{ issueId: 43, title: "Released child", status: "Released" }],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+      },
+      contractConfig
+    );
+    expect(missingContractEval.contractsPassed).toBe(false);
+    expect(missingContractEval.canMerge).toBe(false);
+    expect(missingContractEval.reasons).toContain("OpenAPI contract check not run.");
+    expect(missingContractEval.summaryMarkdown).toContain("| OpenAPI Kontrakt (SSOT) | FAIL | Ikke kørt |");
+
+    // #16: Released children count as terminal/complete in hierarchical sub-issue checks
+    expect(isTerminalSubIssueStatus("Done")).toBe(true);
+    expect(isTerminalSubIssueStatus("Released")).toBe(true);
+    expect(isTerminalSubIssueStatus("Inner TDD")).toBe(false);
+    const releasedChildEval = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: false,
+        isMerged: false,
+        subIssues: [{ issueId: 43, title: "Released child", status: "Released" }],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+        contracts: passContract,
+      },
+      contractConfig
+    );
+    expect(releasedChildEval.canMerge).toBe(true);
+    expect(releasedChildEval.status).toBe("Valid Gate");
+    expect(releasedChildEval.summaryMarkdown).toContain("| Hierarkiske Sub-Issues | PASS | 1/1 Done |");
+
+    // #2: requireBackendSpec fails when backend OpenAPI spec was not exported
+    const missingBeSpec = evaluateOpenApiContract(
+      {
+        backendSpecRaw: null,
+        committedSpecRaw: sampleSpec,
+        frontendTypesRaw: passingTs,
+        requireBackendSpec: true,
+      },
+      contractConfig
+    );
+    expect(missingBeSpec.passed).toBe(false);
+    expect(missingBeSpec.reasons).toContain("Backend OpenAPI spec missing.");
+
+    const regressionOnDrift = evaluateSdlcState(
+      {
+        issueId: 42,
+        target: "@fullstack",
+        specValid: true,
+        hasLinkedBranch: true,
+        hasImplementationCommits: true,
+        isPreviouslyDone: true,
+        isMerged: false,
+        subIssues: [],
+        backend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          jacoco: { line: 1, branch: 1, instruction: 1, complexity: 1, method: 1, clazz: 1 },
+        },
+        frontend: {
+          cucumber: { totalScenarios: 1, passedScenarios: 1, failedScenarios: 0, byIssue: {}, brokenIssueIds: [] },
+          istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+        contracts: drifted,
+      },
+      contractConfig
+    );
+    expect(regressionOnDrift.contractsPassed).toBe(false);
+    expect(regressionOnDrift.canMerge).toBe(false);
+    expect(regressionOnDrift.status).toBe("Regression");
+    expect(regressionOnDrift.summaryMarkdown).toContain("| OpenAPI Kontrakt (SSOT) | FAIL |");
+
+    // Adapter + CLI tests
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "sdlc-contracts-"));
+    try {
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(baseConfig), "utf8");
+      const disabledCliCode = await runCli(["verify-contracts", "--root", rootDir], { log: () => {} });
+      expect(disabledCliCode).toBe(0);
+      expect(() => syncOpenApiContracts({ rootDir, skipBackendBuild: true }, { log: () => {} })).toThrow(
+        /Backend OpenAPI spec not found/
+      );
+
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(contractConfig), "utf8");
+      expect(await runCli(["verify-contracts", "--root", rootDir], { log: () => {} })).toBe(1);
+
+      const backendSpecAbs = path.join(rootDir, "backend/target/openapi/openapi.json");
+      const frontendTypesAbs = path.join(rootDir, "frontend/src/generated/api-types.ts");
+      fs.mkdirSync(path.dirname(backendSpecAbs), { recursive: true });
+      fs.mkdirSync(path.dirname(frontendTypesAbs), { recursive: true });
+      fs.writeFileSync(backendSpecAbs, sampleSpec, "utf8");
+
+      const commandsRun: string[] = [];
+      const syncFailOut = syncOpenApiContracts(
+        { rootDir, branch: "feature/42-sync" },
+        {
+          dryRun: true,
+          log: () => {},
+          runCommand: (cmd, args) => {
+            commandsRun.push(`${cmd} ${args.join(" ")}`);
+            return "ok";
+          },
+        }
+      );
+      expect(commandsRun.some((c) => c.startsWith("mvn "))).toBe(true);
+      expect(commandsRun.some((c) => c.startsWith("node scripts/generate-api-types.mjs"))).toBe(true);
+      expect(syncFailOut.result.passed).toBe(false);
+      expect(syncFailOut.deliveryPlan.strategy).toBe("direct-commit");
+
+      expect(
+        await runCli(
+          ["sync-contracts", "--root", rootDir, "--skip-backend-build", "--branch", "dev"],
+          {
+            dryRun: true,
+            log: () => {},
+            runCommand: () => {
+              fs.writeFileSync(frontendTypesAbs, passingTs, "utf8");
+              return "ok";
+            },
+          }
+        )
+      ).toBe(0);
+      expect(await runCli(["sync-contracts", "--root", rootDir], { dryRun: true, log: () => {} })).toBe(0);
+      expect(await runCli(["verify-contracts", "--root", rootDir], { log: () => {} })).toBe(0);
+      // Exercise default parameter branches (`deps = {}`) on both exported contract functions
+      expect(verifyOpenApiContracts({ rootDir }).passed).toBe(true);
+      expect(syncOpenApiContracts({ rootDir }).result.passed).toBe(true);
+
+      // Verify full-stack workspace check includes OpenAPI contract evaluation when enabled
+      await expect(
+        verifyWorkspaceAndSync({ rootDir, branch: "dev" }, { dryRun: true, log: () => {} })
+      ).resolves.toMatchObject({
+        evaluation: { contractsPassed: true },
+      });
+
+      // Stale CLI failure code when frontend types drift
+      fs.writeFileSync(frontendTypesAbs, "export type paths = {};", "utf8");
+      expect(
+        await runCli(["sync-contracts", "--root", rootDir, "--skip-backend-build"], {
+          dryRun: true,
+          log: () => {},
+          runCommand: () => "stale",
+        })
+      ).toBe(1);
+    } finally {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it("plans, validates, records, and rolls back GHCR container releases across domain, adapter, and CLI", async () => {
+    const sampleSpec = '{\n  "openapi": "3.0.1"\n}\n';
+    const specSha = computeNormalizedSha256(sampleSpec);
+    const passingTs = `/* eslint-disable */\n// @openapi-sha256: ${specSha}\nexport type paths = {};\n`;
+    const validDigestA = `sha256:${"a".repeat(64)}`;
+    const validDigestB = `sha256:${"b".repeat(64)}`;
+
+    const releaseConfig: SdlcConfig = {
+      ...baseConfig,
+      repositories: {
+        controlPlane: "7-3-N-3-7/api",
+        backend: "7-3-N-3-7/backend",
+        frontend: "7-3-N-3-7/frontend",
+      },
+      contracts: {
+        openapi: {
+          enabled: true,
+          backendSpecPath: "backend/target/openapi/openapi.json",
+          committedSpecPath: "specs/openapi/openapi.json",
+          frontendTypesPath: "frontend/src/generated/api-types.ts",
+          headerPrefix: "// @openapi-sha256:",
+          skipSdlcTag: "[skip sdlc]",
+          directCommitBranchPrefixes: ["feature/"],
+          prBranches: ["dev", "main"],
+        },
+      },
+      containers: {
+        registry: "ghcr.io",
+        owner: "7-3-n-3-7",
+        images: {
+          backend: "ghcr.io/7-3-n-3-7/backend",
+          frontend: "ghcr.io/7-3-n-3-7/frontend",
+        },
+        stagingTag: "dev",
+        productionTag: "main",
+        stagingEnvironment: "staging",
+        productionEnvironment: "production",
+        manifestPath: "specs/releases/latest-manifest.json",
+        requireOpenApiParity: true,
+        attestProvenance: true,
+        trivyBlocking: false,
+      },
+      projectBoard: {
+        statuses: [
+          "Backlog",
+          "Spec Ready",
+          "Invalid (Outer BDD)",
+          "Inner TDD",
+          "Valid Gate",
+          "Done",
+          "Released",
+          "Regression",
+        ],
+        commitStatusTags: {
+          ...DEFAULT_COMMIT_STATUS_TAGS,
+          released: "Released",
+        },
+      },
+    };
+
+    // #released cannot be spoofed via commit-message tags
+    expect(parseCommitTagActions([{ sha: "abc", message: "chore: #12 #released" }], releaseConfig)).toEqual([]);
+    expect(buildStatusOptionInputs(["Released"])[0]?.name).toBe("Released");
+
+    // Semver calculation
+    expect(computeNextSemverTag(null)).toBe("v0.1.0");
+    expect(computeNextSemverTag("not-a-tag", "minor")).toBe("v0.1.0");
+    expect(computeNextSemverTag("v1.2.3")).toBe("v1.2.4");
+    expect(computeNextSemverTag("1.2.3", "minor")).toBe("v1.3.0");
+    expect(computeNextSemverTag("v1.2.3", "major")).toBe("v2.0.0");
+
+    // OCI labels
+    const labels = buildOciImageLabels({
+      repoUrl: "https://github.com/7-3-N-3-7/backend",
+      gitSha: "deadbeef",
+      version: "v1.2.4",
+      openApiSha256: specSha,
+      issueIds: [12, 42],
+      channel: "production",
+    });
+    expect(labels["org.edujournal.sdlc.issues"]).toBe("#12,#42");
+    expect(labels["org.edujournal.release.channel"]).toBe("production");
+
+    const validManifest = {
+      schemaVersion: 1 as const,
+      version: "v1.2.4",
+      channel: "production" as const,
+      releasedAt: "2026-12-06T17:00:00Z",
+      sourceBranch: "main",
+      openApiSha256: specSha,
+      issueIds: [12, 42],
+      backend: { repository: "ghcr.io/7-3-n-3-7/backend", digest: validDigestA, tags: ["main", "v1.2.4"], gitSha: "abc123" },
+      frontend: { repository: "ghcr.io/7-3-n-3-7/frontend", digest: validDigestB, tags: ["main", "v1.2.4"], gitSha: "def456" },
+    };
+
+    expect(validateReleaseManifest(validManifest, specSha, releaseConfig).valid).toBe(true);
+    const badManifestCheck = validateReleaseManifest(
+      {
+        ...validManifest,
+        version: "   ",
+        openApiSha256: "0000",
+        backend: { ...validManifest.backend, repository: "docker.io/x/backend", digest: "bad" },
+        frontend: { ...validManifest.frontend, repository: "docker.io/x/frontend", digest: "bad" },
+      },
+      specSha,
+      releaseConfig
+    );
+    expect(badManifestCheck.valid).toBe(false);
+    expect(badManifestCheck.reasons).toHaveLength(6);
+    expect(validateReleaseManifest(validManifest, null, baseConfig).valid).toBe(true);
+
+    // Markdown & comments across channels
+    const stagingManifest = { ...validManifest, version: "dev", channel: "staging" as const, issueIds: [] };
+    const rollbackManifest = buildRollbackManifest(validManifest, "v1.2.5", "2026-12-06T18:00:00Z");
+    expect(buildReleaseNotesMarkdown(stagingManifest, baseConfig)).toContain("Ingen eksplicitte Issue-IDs");
+    expect(buildReleaseNotesMarkdown(validManifest, releaseConfig)).toContain("v1.2.4");
+    expect(buildReleaseNotesMarkdown(rollbackManifest, baseConfig)).toContain("Rollback fra **v1.2.5**");
+    expect(buildIssueReleaseComment(stagingManifest, "")).toContain("N/A");
+    expect(buildIssueReleaseComment(validManifest, "https://example/r")).toContain("GHCR Production Release");
+    expect(buildIssueReleaseComment(rollbackManifest, "https://example/rb")).toContain("GHCR Production Rollback");
+
+    // Adapter + CLI tests
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "sdlc-release-"));
+    try {
+      const committedSpecAbs = path.join(rootDir, "specs/openapi/openapi.json");
+      const frontendTypesAbs = path.join(rootDir, "frontend/src/generated/api-types.ts");
+      fs.mkdirSync(path.dirname(committedSpecAbs), { recursive: true });
+      fs.mkdirSync(path.dirname(frontendTypesAbs), { recursive: true });
+
+      // Missing specs -> failing release plan & fallback baseConfig (covering staging/prod fallback + recordContainerRelease default deps)
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(baseConfig), "utf8");
+      expect(planContainerRelease({ rootDir, channel: "production" }).passed).toBe(true);
+      expect(planContainerRelease({ rootDir, channel: "staging" }).version).toBe("dev");
+      expect((await recordContainerRelease({ rootDir, manifest: validManifest })).ok).toBe(true);
+
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(releaseConfig), "utf8");
+      const failedPlan = planContainerRelease({ rootDir, channel: "staging" }, { dryRun: true, log: () => {} });
+      expect(failedPlan.passed).toBe(false);
+      expect(await runCli(["release-plan", "--root", rootDir, "--dry-run"], { log: () => {} })).toBe(1);
+
+      // Write matching OpenAPI contract files
+      fs.writeFileSync(committedSpecAbs, sampleSpec, "utf8");
+      fs.writeFileSync(frontendTypesAbs, passingTs, "utf8");
+
+      // #2: verify-contracts / release-plan with --require-backend-spec rejects missing backend spec
+      expect(await runCli(["verify-contracts", "--root", rootDir, "--require-backend-spec"], { log: () => {} })).toBe(1);
+      expect(await runCli(["release-plan", "--root", rootDir, "--require-backend-spec", "--dry-run"], { log: () => {} })).toBe(1);
+      const backendSpecAbs = path.join(rootDir, "backend/target/openapi/openapi.json");
+      fs.mkdirSync(path.dirname(backendSpecAbs), { recursive: true });
+      fs.writeFileSync(backendSpecAbs, sampleSpec, "utf8");
+      expect(await runCli(["verify-contracts", "--root", rootDir, "--require-backend-spec"], { log: () => {} })).toBe(0);
+
+      const planOutPath = path.join(rootDir, "out/plan.json");
+      const stagingPlan = planContainerRelease(
+        {
+          rootDir,
+          channel: "staging",
+          backendGitSha: "be111111",
+          frontendGitSha: "fe222222",
+          requireBackendSpec: true,
+          outFile: planOutPath,
+        },
+        { dryRun: true, log: () => {} }
+      );
+      expect(stagingPlan.passed).toBe(true);
+      expect(stagingPlan.version).toBe("dev");
+      expect(stagingPlan.backendLabels["org.opencontainers.image.revision"]).toBe("be111111");
+      expect(stagingPlan.frontendLabels["org.opencontainers.image.revision"]).toBe("fe222222");
+      expect(fs.existsSync(planOutPath)).toBe(true);
+
+      expect(
+        await runCli(
+          [
+            "release-plan",
+            "--root",
+            rootDir,
+            "--channel",
+            "production",
+            "--latest-tag",
+            "v1.2.3",
+            "--bump",
+            "minor",
+            "--issues",
+            "12, 42, invalid",
+            "--branch",
+            "main",
+            "--sha",
+            "deadbeef",
+            "--backend-sha",
+            "be999999",
+            "--frontend-sha",
+            "fe888888",
+            "--require-backend-spec",
+            "--out",
+            path.join(rootDir, "out/cli-plan.json"),
+            "--dry-run",
+          ],
+          { log: () => {} }
+        )
+      ).toBe(0);
+      const cliPlan = JSON.parse(fs.readFileSync(path.join(rootDir, "out/cli-plan.json"), "utf8"));
+      expect(cliPlan.backendLabels["org.opencontainers.image.revision"]).toBe("be999999");
+      expect(cliPlan.frontendLabels["org.opencontainers.image.revision"]).toBe("fe888888");
+
+      // Cover live verifyWorkspaceAndSync with contracts.openapi.enabled=true + Released sub-issue count
+      const verifyLogs: string[] = [];
+      const verifyMutations: Array<Record<string, unknown>> = [];
+      await verifyWorkspaceAndSync(
+        {
+          rootDir,
+          branch: "feature/12-contract-live",
+          subIssues: [{ issueId: 13, title: "Already released child", status: "Released" }],
+        },
+        {
+          token: "tok-live",
+          dryRun: false,
+          log: (m) => verifyLogs.push(m),
+          runGh: () => "ok",
+          graphql: async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
+            if (query.includes("projectsV2")) {
+              return {
+                repository: {
+                  issue: { id: "I_12" },
+                  projectsV2: {
+                    nodes: [
+                      {
+                        id: "P_1",
+                        number: 1,
+                        url: "u",
+                        title: releaseConfig.projectTitle,
+                        fields: {
+                          nodes: [
+                            {
+                              id: "F_ST",
+                              name: "Status",
+                              options: releaseConfig.projectBoard.statuses.map((s, i) => ({ id: `O_${i}`, name: s })),
+                            },
+                            { id: "F_SI", name: "Sub-Issues" },
+                            { id: "F_OA", name: "OpenAPI SHA" },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              } as T;
+            }
+            if (query.includes("addProjectV2ItemById")) {
+              return { addProjectV2ItemById: { item: { id: "IT_12" } } } as T;
+            }
+            if (query.includes("updateProjectV2ItemFieldValue") && variables) {
+              verifyMutations.push(variables);
+            }
+            return { updateProjectV2ItemFieldValue: { projectV2Item: { id: "IT_12" } } } as T;
+          },
+        }
+      );
+      expect(verifyLogs.some((m) => m.includes("Project v2 sync skipped"))).toBe(false);
+      expect(verifyMutations).toContainEqual(
+        expect.objectContaining({ itemId: "IT_12", fieldId: "F_SI", text: "1/1 Done" })
+      );
+      expect(verifyMutations).toContainEqual(
+        expect.objectContaining({ itemId: "IT_12", fieldId: "F_OA", text: specSha.slice(0, 12) })
+      );
+
+      // Invalid manifest record -> ok: false + CLI 1
+      const badManifestFile = path.join(rootDir, "out/bad-manifest.json");
+      fs.writeFileSync(badManifestFile, JSON.stringify({ ...validManifest, version: "" }), "utf8");
+      const badRecord = await recordContainerRelease(
+        { rootDir, manifest: { ...validManifest, version: "" } },
+        { dryRun: true, log: () => {} }
+      );
+      expect(badRecord.ok).toBe(false);
+      expect(await runCli(["record-release", "--root", rootDir], { log: () => {} })).toBe(1);
+      expect(await runCli(["record-release", "--root", rootDir, "--manifest-file", badManifestFile, "--dry-run"], { log: () => {} })).toBe(1);
+
+      // Valid dry-run record (staging & production + createGithubRelease omitted in both dry-run and live mode)
+      const dryRecord = await recordContainerRelease(
+        { rootDir, manifest: { ...stagingManifest, issueIds: [12] } },
+        { dryRun: true, log: () => {} }
+      );
+      expect(dryRecord.status).toBe("Done");
+
+      const liveNoRelease = await recordContainerRelease(
+        { rootDir, manifest: { ...stagingManifest, issueIds: [] } },
+        { token: "tok-live", dryRun: false, log: () => {} }
+      );
+      expect(liveNoRelease.ok).toBe(true);
+
+      const manifestFile = path.join(rootDir, "out/manifest.json");
+      fs.writeFileSync(manifestFile, JSON.stringify(validManifest), "utf8");
+      expect(
+        await runCli(
+          [
+            "record-release",
+            "--root",
+            rootDir,
+            "--manifest-file",
+            manifestFile,
+            "--release-url",
+            "https://github.com/7-3-N-3-7/api/releases/tag/v1.2.4",
+            "--spec-file",
+            committedSpecAbs,
+            "--create-release",
+            "--dry-run",
+          ],
+          { log: () => {} }
+        )
+      ).toBe(0);
+
+      // Live mode recordContainerRelease (with HTTP URL return + Project v2 sync + catch branch on issue 42)
+      const ghCalls: string[][] = [];
+      let projectSyncCalls = 0;
+      const liveLogs: string[] = [];
+      const releaseMutations: Array<Record<string, unknown>> = [];
+      const liveRecord = await recordContainerRelease(
+        {
+          rootDir,
+          manifest: validManifest,
+          createGithubRelease: true,
+          openApiSpecPath: committedSpecAbs,
+        },
+        {
+          token: "tok-live",
+          dryRun: false,
+          log: (m) => liveLogs.push(m),
+          runGh: (args) => {
+            ghCalls.push(args);
+            if (args[0] === "release" && args[1] === "create") {
+              return "https://github.com/7-3-N-3-7/api/releases/tag/v1.2.4";
+            }
+            return "ok";
+          },
+          graphql: async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
+            if (query.includes("projectsV2")) {
+              projectSyncCalls += 1;
+              if (projectSyncCalls > 1) {
+                throw new Error("Simulated Project v2 failure");
+              }
+              return {
+                repository: {
+                  issue: { id: "I_12" },
+                  projectsV2: {
+                    nodes: [
+                      {
+                        id: "P_1",
+                        number: 1,
+                        url: "u",
+                        title: releaseConfig.projectTitle,
+                        fields: {
+                          nodes: [
+                            {
+                              id: "F_ST",
+                              name: "Status",
+                              options: releaseConfig.projectBoard.statuses.map((s, i) => ({ id: `O_${i}`, name: s })),
+                            },
+                            { id: "F_REL", name: "Release" },
+                            { id: "F_BE", name: "Backend Digest" },
+                            { id: "F_FE", name: "Frontend Digest" },
+                            { id: "F_OA", name: "OpenAPI SHA" },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              } as T;
+            }
+            if (query.includes("addProjectV2ItemById")) {
+              return { addProjectV2ItemById: { item: { id: "IT_12" } } } as T;
+            }
+            if (query.includes("updateProjectV2ItemFieldValue") && variables) {
+              releaseMutations.push(variables);
+            }
+            return { updateProjectV2ItemFieldValue: { projectV2Item: { id: "IT_12" } } } as T;
+          },
+        }
+      );
+      expect(liveRecord.ok).toBe(true);
+      expect(liveRecord.status).toBe("Released");
+      expect(liveRecord.releaseUrl).toBe("https://github.com/7-3-N-3-7/api/releases/tag/v1.2.4");
+      expect(ghCalls.some((c) => c[0] === "release" && c[1] === "create" && c.includes(committedSpecAbs))).toBe(true);
+      expect(liveLogs.some((m) => m.includes("Project v2 release sync skipped for Issue #12"))).toBe(false);
+      expect(liveLogs.some((m) => m.includes("Project v2 release sync skipped for Issue #42"))).toBe(true);
+      const releasedOptionId = `O_${releaseConfig.projectBoard.statuses.indexOf("Released")}`;
+      expect(releaseMutations).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_ST", optionId: releasedOptionId }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_REL", text: validManifest.version }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_BE", text: validManifest.backend.digest.slice(0, 19) }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_FE", text: validManifest.frontend.digest.slice(0, 19) }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_OA", text: validManifest.openApiSha256.slice(0, 12) }),
+        ])
+      );
+
+      // Live staging release returns non-http output -> fallbackUrl + --prerelease flag
+      const liveStaging = await recordContainerRelease(
+        { rootDir, manifest: stagingManifest, createGithubRelease: true },
+        {
+          token: "tok-live",
+          dryRun: false,
+          runGh: (args) => {
+            expect(args).toContain("--prerelease");
+            return "created";
+          },
+        }
+      );
+      expect(liveStaging.status).toBe("Done");
+      expect(liveStaging.releaseUrl).toContain("/releases/tag/dev");
+
+      // Rollback planning (missing target, invalid manifest, valid default deps + CLI)
+      expect(planContainerRollback({ rootDir, targetManifestPath: path.join(rootDir, "missing.json"), currentVersion: "v1.2.5" }).ok).toBe(false);
+      expect(planContainerRollback({ rootDir, targetManifestPath: badManifestFile, currentVersion: "v1.2.5" }).ok).toBe(false);
+      expect(await runCli(["rollback-plan", "--root", rootDir, "--target-manifest", path.join(rootDir, "missing.json")], { log: () => {} })).toBe(1);
+
+      const rbOut = path.join(rootDir, "out/rb.json");
+      const validRb = planContainerRollback(
+        { rootDir, targetManifestPath: manifestFile, currentVersion: "v1.2.5", releasedAt: "2026-12-06T18:00:00Z", outFile: rbOut }
+      );
+      expect(validRb.ok).toBe(true);
+      expect(validRb.promotionCommands).toHaveLength(2);
+      expect(fs.existsSync(rbOut)).toBe(true);
+      expect(
+        await runCli(
+          ["rollback-plan", "--root", rootDir, "--target-manifest", manifestFile, "--current-version", "v1.2.5", "--out", rbOut, "--dry-run"],
+          { log: () => {} }
+        )
+      ).toBe(0);
+
+      // #11: Reject failed contract verification before release mutations (even if manifest SHA matches committed spec)
+      fs.writeFileSync(frontendTypesAbs, "export type paths = {};\n", "utf8");
+      const driftedRelease = await recordContainerRelease(
+        { rootDir, manifest: validManifest },
+        { dryRun: true, log: () => {} }
+      );
+      expect(driftedRelease.ok).toBe(false);
+      expect(driftedRelease.reasons).toContain("Missing OpenAPI SHA-256 banner in generated frontend API types.");
+
+      // #5: Rollback across an OpenAPI change validates against the historical release's archived spec (not current main)
+      const archivedSpecPath = path.join(rootDir, "out/archived-openapi.json");
+      fs.writeFileSync(archivedSpecPath, sampleSpec, "utf8");
+      fs.writeFileSync(committedSpecAbs, '{\n  "openapi": "3.0.1",\n  "info": {"version": "2.0"}\n}\n', "utf8");
+      expect(
+        planContainerRollback({
+          rootDir,
+          targetManifestPath: manifestFile,
+          currentVersion: "v1.2.5",
+          archivedOpenApiSpecPath: path.join(rootDir, "out/missing-spec.json"),
+        }).ok
+      ).toBe(false);
+      expect(
+        await runCli(
+          [
+            "rollback-plan",
+            "--root",
+            rootDir,
+            "--target-manifest",
+            manifestFile,
+            "--current-version",
+            "v1.2.5",
+            "--spec-file",
+            archivedSpecPath,
+            "--out",
+            rbOut,
+            "--dry-run",
+          ],
+          { log: () => {} }
+        )
+      ).toBe(0);
+      expect(
+        (
+          await recordContainerRelease(
+            { rootDir, manifest: rollbackManifest, openApiSpecPath: path.join(rootDir, "out/missing-spec.json") },
+            { dryRun: true, log: () => {} }
+          )
+        ).ok
+      ).toBe(false);
+      expect(
+        (
+          await recordContainerRelease(
+            { rootDir, manifest: rollbackManifest, openApiSpecPath: archivedSpecPath },
+            { dryRun: true, log: () => {} }
+          )
+        ).ok
+      ).toBe(true);
+      expect(
+        (
+          await recordContainerRelease(
+            { rootDir, manifest: rollbackManifest },
+            { dryRun: true, log: () => {} }
+          )
+        ).ok
+      ).toBe(true);
+
+      // Default baseConfig without containers fallback in rollback
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(baseConfig), "utf8");
+      expect(planContainerRollback({ rootDir, targetManifestPath: manifestFile, currentVersion: "v1.2.5" }).ok).toBe(true);
+    } finally {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+    }
   });
 });

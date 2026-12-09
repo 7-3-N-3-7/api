@@ -110,9 +110,12 @@ jobs:
           path: |
             backend/target/cucumber-reports/cucumber-report.json
             backend/target/site/jacoco/jacoco.xml
+            backend/target/openapi/openapi.json
 
   frontend-verify:
     name: 2b. Frontend + SDLC Core Vitest (100% Istanbul) & Cucumber.js BDD
+    needs: [backend-verify]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control-plane repository (api, sdlc/ & specs/features/)
@@ -154,6 +157,22 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Download Backend OpenAPI Artifact & Verify Contract Parity
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: backend-verification-reports
+          path: backend/target
+
+      - name: Verify OpenAPI TypeScript Contract & Typecheck
+        working-directory: frontend
+        run: |
+          npm run check:api-types
+          npx tsc --noEmit
+        
+      - name: Verify Control-Plane OpenAPI Parity
+        run: npm run sdlc:verify-contracts
+
       - name: Run Vitest + Enforce 100% Istanbul Gate (All 4 Counters)
         working-directory: frontend
         run: npm run test:coverage
@@ -181,6 +200,7 @@ jobs:
           path: |
             frontend/reports/cucumber-report.json
             frontend/coverage/coverage-summary.json
+            frontend/src/generated/api-types.ts
 
   sdlc-gate:
     name: SDLC Full-Stack Gate
@@ -230,3 +250,26 @@ jobs:
             echo "One or more upstream jobs failed (subissues=$SUBISSUES_RESULT, backend=$BE_RESULT, frontend=$FE_RESULT)."
             exit 1
           fi
+
+      - name: Trigger Central GHCR Staging / Production Pipeline
+        if: >-
+          ${{
+            success()
+            && github.event_name != 'pull_request'
+            && contains(
+              fromJSON('["dev","main"]'),
+              inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name
+            )
+          }}
+        env:
+          SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name }}
+        run: |
+          RELEASE_MODE="staging"
+          if [ "$BRANCH_NAME" = "main" ]; then
+            RELEASE_MODE="promote"
+          fi
+          GH_TOKEN="$SDLC_PROJECT_TOKEN" gh api repos/${{ github.repository }}/dispatches \
+            -f event_type=sdlc-release \
+            -f "client_payload[mode]=$RELEASE_MODE" \
+            -f "client_payload[branch]=$BRANCH_NAME" || true

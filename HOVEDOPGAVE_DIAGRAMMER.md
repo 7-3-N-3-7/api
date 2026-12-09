@@ -6,16 +6,12 @@ Dette dokument indeholder alle diagrammer til hovedopgaven udarbejdet i **Mermai
 
 ## Indholdsfortegnelse
 
-1. [Sprint-rekonstruktion og Commit-Tidslinje baseret på Git Commits](#1-sprint-rekonstruktion-og-commit-tidslinje-baseret-på-git-commits)
-   - [1.1 Visuel Commit-Tidslinje (Flowchart) & Commit-Log Tabel til Procesdelen](#11-visuel-commit-tidslinje-flowchart--commit-log-tabel-til-procesdelen)
-2. [Gitgraph – Branch-strategi og JGit Patient-versionsstyring](#2-gitgraph--branch-strategi-og-jgit-patient-versionsstyring)
-   - [2.1 Gitgraph over projektets udviklings-branches (GitHub)](#21-gitgraph-over-projektets-udviklings-branches-github)
-   - [2.2 Gitgraph over Eclipse JGit Patient-Journal Branches (`JournalGitService`)](#22-gitgraph-over-eclipse-jgit-patient-journal-branches-journalgitservice)
+1. [Sprint-rekonstruktion og Commit-Log Tabel baseret på Git Commits](#1-sprint-rekonstruktion-og-commit-log-tabel-baseret-på-git-commits)
 3. [Flowchart / Pipeline – CI/CD, GitHub SDLC & Outside-In BDD/TDD](#3-flowchart--pipeline--cicd-github-sdlc--outside-in-bddtdd)
 4. [ER-Diagram (`erDiagram`) – PostgreSQL, MongoDB & JGit](#4-er-diagram-erdiagram--postgresql-mongodb--jgit)
 5. [State Machine Diagrammer (`stateDiagram-v2`)](#5-state-machine-diagrammer-statediagram-v2)
    - [5.1 State Machine: Samtykke-Handshake & Granulær Journaladgang](#51-state-machine-samtykke-handshake--granulær-journaladgang)
-   - [5.2 State Machine: Aftale-livscyklus (Appointment) & Finansiel Bogføring (KillBill/Fineract)](#52-state-machine-aftale-livscyklus-appointment--finansiel-bogføring-killbillfineract)
+   - [5.2 State Machine: Aftale-livscyklus (`Appointment`) med Timefold Solver, JGit & Kafka](#52-state-machine-aftale-livscyklus-appointment-med-timefold-solver-jgit--kafka)
 6. [Aktivitets- og Sekvensdiagrammer pr. Domæne (Alle 7 Domæner)](#6-aktivitets--og-sekvensdiagrammer-pr-domæne-alle-7-domæner)
    - [6.1 Domæne 1: `core` (Generisk Base-Arkitektur: BaseController $\rightarrow$ BaseService $\rightarrow$ BaseRepository)](#61-domæne-1-core-generisk-base-arkitektur-basecontroller--baseservice--baserepository)
    - [6.2 Domæne 2: `appointment` (Booking, Timefold AI Solver, JGit, Redis & Kafka)](#62-domæne-2-appointment-booking-timefold-ai-solver-jgit-redis--kafka)
@@ -28,101 +24,17 @@ Dette dokument indeholder alle diagrammer til hovedopgaven udarbejdet i **Mermai
 
 ---
 
-# 1. Sprint-rekonstruktion og Commit-Tidslinje baseret på Git Commits
+# 1. Sprint-rekonstruktion og Commit-Log Tabel baseret på Git Commits
 
-Da udviklingsforløbet primært er drevet og dokumenteret gennem hyppige Git-commits og Pull Requests på tværs af `api` (root), `backend` og `frontend`, er projektets faktiske sprint- og tidsforløb her rekonstrueret direkte fra `git log` (fra første commit `c9c320d` / `f33d296` d. **7. september 2026** frem til aflevering d. **5. januar 2027**).
-
-### 1.1 Visuel Commit-Tidslinje (Flowchart) & Commit-Log Tabel til Procesdelen
-
-```mermaid
-flowchart LR
-    S1["Sprint 1 (07/09 - 14/09)\n• c9c320d: Spring Boot & JPA init\n• f33d296: Frontend init\n• 75eb886: GHCR & E2E pipeline\n• 89bcf24: Playwright RBAC E2E"]
-    S2["Sprint 2 (14/09 - 25/09)\n• c505a5b: Taiga TG-14 ChatOps\n• 32928f5: Zitadel -> Keycloak OIDC\n• 069386f: feature/journal-crm\n• 33df4da: Taiga BDD webhook"]
-    S3["Sprint 3 (26/09 - 02/10)\n• 91c9794: JGit, Quartz, StateMachine\n• fa8b407: Next.js 16 + next-intl\n• bf32d79: JournalGitService\n• f502ae4: I18n MongoDB modul"]
-    S4["Sprint 4 (03/10 - 12/10)\n• 3103cd9: UUID, Provider & Service\n• bdc2b79: PCL-5 Psychotraumatology\n• efc4357: TherapistClinicalNote\n• aa45c1c: TG-29 Localization PR"]
-    S5["Sprint 5 (13/10 - 25/10)\n• 6b6d01b: MultiWindow & JGit UI\n• 3124690: Timefold AI Solver\n• 403ffb1: Generisk Base-Arkitektur\n• d6e731d: Finans, IBAN & 100% JaCoCo"]
-
-    S1 --> S2 --> S3 --> S4 --> S5
-```
+Da udviklingsforløbet primært er drevet og dokumenteret gennem hyppige Git-commits og Pull Requests på tværs af `api` (root), `backend` og `frontend`, er projektets faktiske sprint- og tidsforløb her rekonstrueret direkte fra `git log` (fra første commit i hovedopgaveforløbet d. **26. oktober 2026** frem til aflevering d. **5. januar 2027**).
 
 | Sprint & Periode | Centrale Git Commits (`backend` / `frontend` / `api`) | Leveret Funktionalitet & Arkitektur |
 | :--- | :--- | :--- |
-| **Sprint 1**<br>*(07. sep – 14. sep 2026)* | `c9c320d`, `ca5872f`, `f33d296`, `75eb886`, `89bcf24` | Opstart af Spring Boot backend, første Gherkin `.feature`-filer til journal/psykotraumatologi, Dockerisering, GHCR container-pipeline og Playwright E2E-skelet. |
-| **Sprint 2**<br>*(14. sep – 25. sep 2026)* | `46c4615`, `c505a5b` (`TG-14`), `d70ec4f`, `32928f5` (#37), `40af524`, `069386f` (#21), `33df4da` | Opsætning af Traefik reverse proxy, arkitektonisk skift fra Zitadel til **Keycloak 24 OIDC** med dedikeret PostgreSQL `auth-db`, samt automatisk Taiga-til-GitHub BDD synkronisering. |
-| **Sprint 3**<br>*(26. sep – 02. okt 2026)* | `91c9794`, `a17c344` (`TG-26`), `6446311` (`TG-27`), `fa8b407`, `94e7ed1`, `bf32d79`, `f502ae4`, `21432bf` | Skift fra Vite SPA til **Next.js 16 BFF med NextAuth**, implementering af [`JournalGitService`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/journal/JournalFeature.java) (Eclipse JGit), `I18nService` (MongoDB) og Docker Compose secrets-håndtering. |
-| **Sprint 4**<br>*(03. okt – 12. okt 2026)* | `3103cd9`, `1d0e7e9`, `bdc2b79`, `efc4357`, `5f22640`, `d118282`, `aa45c1c` (`TG-29`), `28bf632` | Gennemførelse af UUID-identitet på tværs af entiteter, oprettelse af [`PsychotraumatologyFeature`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/psychotraumatology/PsychotraumatologyFeature.java) (PCL-5), fortrolige terapeutnoter (`TherapistClinicalNote`) og fuld flersproget lokaliserings-pipeline. |
-| **Sprint 5**<br>*(13. okt – 25. okt 2026)* | `44238d6`, `6b6d01b`, `2da49bb`, `3124690`, `5c87524`, `403ffb1`, `7d6e4ea`, `d6e731d`, `9668e6a` | **Videreudvikling & Arkitektonisk Konsolidering:** `TherapistMultiWindowWorkspace` med JGit diff-tidslinje, **Timefold Solver** booking-optimering, **Konsolideret 2-Fils Core (`BaseDomainCore` + `BaseWebCore`) & Vertical Slice Arkitektur (`features/*`)**, finansmodul (KillBill/Fineract + IBAN) og **100% JaCoCo coverage gate**. |
-
----
-
-# 2. Gitgraph – Branch-strategi og JGit Patient-versionsstyring
-
-### 2.1 Gitgraph over projektets udviklings-branches (GitHub)
-Nedenstående Mermaid `gitGraph` viser den faktiske branch- og merge-historik (`main`, `dev` og `feature/*`-branches) fra projektets Git-repositories:
-
-```mermaid
-gitGraph
-    commit id: "c9c320d: Init Spring Boot & BDD"
-    commit id: "75eb886: GHCR & E2E Workflow"
-    branch dev
-    checkout dev
-    commit id: "c505a5b: Taiga TG-14 Sync"
-    commit id: "d70ec4f: Setup Traefik Proxy"
-
-    branch feature/keycloak
-    checkout feature/keycloak
-    commit id: "32928f5: Zitadel -> Keycloak OIDC"
-    commit id: "40af524: Keycloak Postgres DB"
-    checkout dev
-    merge feature/keycloak id: "12dbd9a: PR #44 Keycloak"
-
-    branch feature/journal-crm
-    checkout feature/journal-crm
-    commit id: "6dbcb81: CRM & Journal Models"
-    commit id: "bf32d79: JournalGitService (JGit)"
-    checkout dev
-    merge feature/journal-crm id: "9ed925d: PR #26 Journal"
-
-    branch feature/TG-29-i18n
-    checkout feature/TG-29-i18n
-    commit id: "fa8b407: Next.js 16 & next-intl"
-    commit id: "f502ae4: MongoDB I18nDictionary"
-    commit id: "bdc2b79: PCL-5 Psychotraumatology"
-    checkout dev
-    merge feature/TG-29-i18n id: "28bf632: PR #27/29 Localization"
-
-    commit id: "3124690: Timefold AI Solver"
-    commit id: "403ffb1: Generic Base Architecture" tag: "v2.0-core"
-    commit id: "7d6e4ea: Swimlane Architecture Diagrams"
-
-    checkout main
-    merge dev id: "6342150: Release Clean Main"
-    commit id: "d6e731d: Finance, IBAN & 100% JaCoCo" tag: "v2.1-rc"
-```
-
-### 2.2 Gitgraph over Eclipse JGit Patient-Journal Branches (`JournalGitService`)
-Ud over kildekodens Git-historik bruger systemet **Eclipse JGit** internt i [`JournalGitService.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/service/JournalGitService.java) til at versionsstyre hver enkelt klients journalfil (`./journal-repo/<patientId>.md`) med logiske branches (`[Branch: main]`, `[Branch: trauma-therapy]`, `[Branch: private-diary]`), som styres via klientens `ClientTherapistHandshake.allowedBranches`:
-
-```mermaid
-gitGraph
-    commit id: "a1b2c3d4: [Branch: main] Aftale oprettet (Klinik Booking)"
-    commit id: "e5f6a7b8: [Branch: main] Indledende dagbog (Mood: 5/10)"
-
-    branch trauma-therapy
-    checkout trauma-therapy
-    commit id: "9c0d1e2f: [Branch: trauma-therapy] EMDR Session #1 (Shared)"
-    commit id: "3f4a5b6c: [Branch: trauma-therapy] Terapeut Notat (INTERNAL_MEDICAL_NOTES)"
-
-    branch private-diary
-    checkout private-diary
-    commit id: "7d8e9f0a: [Branch: private-diary] Privat refleksion (Kun Klient)"
-
-    checkout trauma-therapy
-    commit id: "1a2b3c4d: [Branch: trauma-therapy] PCL-5 Opfølgning (Mood: 8/10)"
-
-    checkout main
-    merge trauma-therapy id: "5e6f7a8b: [Branch: main] Status-evaluering delt med terapeut"
-```
+| **Sprint 1**<br>*(26. okt – 03. nov 2026)* | `c9c320d`, `ca5872f`, `f33d296`, `75eb886`, `89bcf24` | Opstart af Spring Boot backend, første Gherkin `.feature`-filer til journal/psykotraumatologi, Dockerisering, GHCR container-pipeline og Playwright E2E-skelet. |
+| **Sprint 2**<br>*(03. nov – 10. nov 2026)* | `46c4615`, `c505a5b` (`TG-14`), `d70ec4f`, `32928f5` (#37), `40af524`, `069386f` (#21), `33df4da` | Opsætning af Traefik reverse proxy, arkitektonisk skift fra Zitadel til **Keycloak 24 OIDC** med dedikeret PostgreSQL `auth-db`, samt automatisk Taiga-til-GitHub BDD synkronisering. |
+| **Sprint 3**<br>*(10. nov – 17. nov 2026)* | `91c9794`, `a17c344` (`TG-26`), `6446311` (`TG-27`), `fa8b407`, `94e7ed1`, `bf32d79`, `f502ae4`, `21432bf` | Skift fra Vite SPA til **Next.js 16 BFF med NextAuth**, implementering af [`JournalGitService`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/journal/JournalFeature.java) (Eclipse JGit), `I18nService` (MongoDB) og Docker Compose secrets-håndtering. |
+| **Sprint 4**<br>*(17. nov – 24. nov 2026)* | `3103cd9`, `1d0e7e9`, `bdc2b79`, `efc4357`, `5f22640`, `d118282`, `aa45c1c` (`TG-29`), `28bf632` | Gennemførelse af UUID-identitet på tværs af entiteter, oprettelse af [`PsychotraumatologyFeature`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/psychotraumatology/PsychotraumatologyFeature.java) (PCL-5), fortrolige terapeutnoter (`TherapistClinicalNote`) og fuld flersproget lokaliserings-pipeline. |
+| **Sprint 5**<br>*(24. nov – 02. dec 2026)* | `44238d6`, `6b6d01b`, `2da49bb`, `3124690`, `5c87524`, `403ffb1`, `7d6e4ea`, `d6e731d`, `9668e6a` | **Videreudvikling & Arkitektonisk Konsolidering:** `TherapistMultiWindowWorkspace` med JGit diff-tidslinje, **Timefold Solver** booking-optimering, **Konsolideret 2-Fils Core (`BaseDomainCore` + `BaseWebCore`) & Vertical Slice Arkitektur (`features/*`)**, klinik-onboarding (CVR/IBAN) og **100% SDLC coverage gate**. |
 
 ---
 
@@ -140,24 +52,24 @@ flowchart TD
     end
 
     subgraph GitHubCI["2. GitHub Actions CI, SDLC & 100% Verification"]
-        LocalTest -- "Grøn" --> Push["⬆️ git push origin feature/..."]
+        LocalTest -- "Valid" --> Push["⬆️ git push origin feature/..."]
         Push --> CommitSync["🔄 SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2)"]
-        Push --> BackendTest["☕ Backend Maven Test & Coverage\n• H2 In-Memory + Testcontainers MongoDB\n• JUnit 5 + Cucumber Java"]
-        BackendTest --> JaCoCo{"📊 JaCoCo Coverage Gate\nLine, Branch, Method, Class = 100%?"}
-        JaCoCo -- "< 100% Dækning" --> BuildFail["❌ Maven Build Fejler\n(jacoco-check gate)"]
+        Push --> BackendTest["☕ Backend Maven Test & Coverage\n• H2 In-Memory (MODE=PostgreSQL) & mocks\n• JUnit 5 + Cucumber Java"]
+        BackendTest --> JaCoCo{"📊 JaCoCo Coverage Gate\n6 tællere = 100% (sdlc:verify)\n/ >= 98% lokal Maven gate?"}
+        JaCoCo -- "Under tærskel" --> BuildFail["❌ Build / SDLC Gate Fejler\n(jacoco:check / sdlc:verify)"]
         BuildFail --> Code
 
         Push --> FrontendTest["⚛️ Frontend & SDLC Test & E2E\n• ESLint + Vitest 100% Istanbul\n• Cucumber.js + Playwright E2E"]
     end
 
-    subgraph CDDeploy["3. Container Publish, Deployment & CI Green Gate"]
-        JaCoCo -- "= 100% Bestået" --> PRMerge["🔀 Pull Request & sdlc:verify Green Gate\n(Merge til dev / main -> Done)"]
+    subgraph CDDeploy["3. Container Build, GHCR Publish & CI Valid Gate"]
+        JaCoCo -- "= 100% Bestået" --> PRMerge["🔀 Pull Request & sdlc:verify Valid Gate\n(Merge til dev / main -> Done)"]
         FrontendTest --> PRMerge
         CommitSync --> PRMerge
 
         PRMerge --> SdlcVerify["🟢 SDLC Verify & Living Spec Sync\n(.github/workflows/sdlc-verify-and-sync.yml)"]
         PRMerge --> GHCR["🐳 Docker Multi-Stage Build & Push\n• ghcr.io/7-3-n-3-7/backend:latest\n• ghcr.io/7-3-n-3-7/frontend:latest"]
-        GHCR --> ProdRollout["🚀 Cloud VM (Docker Compose + Traefik)\nDocker Secrets & Container Rollout"]
+        GHCR --> LocalRun["🐳 Lokal Docker Compose + Traefik\nDocker Secrets & Lokal Verifikation"]
     end
 ```
 
@@ -170,15 +82,15 @@ Nedenstående Mermaid `erDiagram` modellerer det komplette databaseskema på tv�
 ```mermaid
 erDiagram
     APP_USERS {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         VARCHAR username UK "NOT NULL"
         VARCHAR email UK "NOT NULL"
-        VARCHAR password "BCrypt / OIDC"
+        VARCHAR password "WRITE_ONLY (Keycloak OIDC auth)"
         VARCHAR role "CLIENT | THERAPIST | ADMIN"
     }
 
     CLIENT_PROFILES {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID user_id FK, UK "Ref -> APP_USERS.id"
         VARCHAR full_name "NOT NULL"
         DATE date_of_birth "NOT NULL"
@@ -189,7 +101,7 @@ erDiagram
     }
 
     ORGANISATIONS {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         VARCHAR cvr_number UK "8 cifre, NOT NULL"
         VARCHAR name "NOT NULL"
         VARCHAR address
@@ -202,7 +114,7 @@ erDiagram
     }
 
     PROVIDER_PROFILES {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID user_uuid FK, UK "Ref -> APP_USERS.id"
         UUID organisation_id FK "Ref -> ORGANISATIONS.id"
         VARCHAR display_name
@@ -214,7 +126,7 @@ erDiagram
     }
 
     CLIENT_THERAPIST_HANDSHAKES {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID client_uuid FK "Ref -> CLIENT_PROFILES.user_id"
         UUID therapist_uuid FK "Ref -> PROVIDER_PROFILES.user_uuid"
         VARCHAR status "PENDING | ACTIVE | REVOKED"
@@ -230,7 +142,7 @@ erDiagram
     }
 
     SERVICES {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID organisation_id FK "NULLABLE (Klinik-skabelon)"
         UUID provider_profile_id FK "NULLABLE (Terapeut-ydelse)"
         VARCHAR name "NOT NULL"
@@ -243,7 +155,7 @@ erDiagram
     }
 
     APPOINTMENTS {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID client_uuid FK "Ref -> CLIENT_PROFILES.user_id"
         UUID therapist_uuid FK "Ref -> PROVIDER_PROFILES.user_uuid"
         UUID service_id FK "Ref -> SERVICES.id"
@@ -257,7 +169,7 @@ erDiagram
     }
 
     JOURNAL_ENTRIES {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID client_uuid FK "Ref -> CLIENT_PROFILES.user_id"
         UUID appointment_id FK "NULLABLE Ref -> APPOINTMENTS.id"
         VARCHAR title "NOT NULL"
@@ -271,7 +183,7 @@ erDiagram
     }
 
     THERAPIST_CLINICAL_NOTES {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID client_uuid FK "Ref -> CLIENT_PROFILES.user_id"
         UUID author_therapist_uuid FK "Ref -> PROVIDER_PROFILES.user_uuid"
         UUID journal_entry_id FK "NULLABLE Ref -> JOURNAL_ENTRIES.id"
@@ -282,7 +194,7 @@ erDiagram
     }
 
     PSYCHOTRAUMATOLOGY_TESTS {
-        UUID id PK "Arvet fra BaseEntity"
+        UUID id PK "Identifiable (UUID)"
         UUID client_uuid FK "Ref -> CLIENT_PROFILES.user_id"
         UUID therapist_uuid FK "NULLABLE Ref -> PROVIDER_PROFILES.user_uuid"
         VARCHAR test_type "PCL-5"
@@ -304,8 +216,8 @@ erDiagram
 
     JGIT_COMMIT_LOG {
         STRING commit_hash PK "SHA-1 (40 tegn / 8 tegn kort)"
-        STRING patient_file "patients/<clientUuid>.md"
-        STRING branch "main | trauma-therapy | ..."
+        STRING patient_file "./journal-repo/<clientUuid>.md"
+        STRING branch "Logisk tag: [Branch: main | trauma-therapy | ...]"
         STRING author_name
         STRING message
         TEXT blob_snapshot "Fuldt Markdown snapshot ved commit"
@@ -339,7 +251,7 @@ erDiagram
 # 5. State Machine Diagrammer (`stateDiagram-v2`)
 
 ### 5.1 State Machine: Samtykke-Handshake & Granulær Journaladgang
-Dette `stateDiagram-v2` viser tilstandsmaskinen for `ClientTherapistHandshake` i [`ClinicPlatformService.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/service/ClinicPlatformService.java) og [`JournalService.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/service/JournalService.java):
+Dette `stateDiagram-v2` viser tilstandsmaskinen for `ClientTherapistHandshake` i [`ClinicPlatformFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/clinic/ClinicPlatformFeature.java) og [`JournalFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/journal/JournalFeature.java):
 
 ```mermaid
 stateDiagram-v2
@@ -375,35 +287,36 @@ stateDiagram-v2
     end note
 ```
 
-### 5.2 State Machine: Aftale-livscyklus (Appointment) & Finansiel Bogføring (KillBill/Fineract)
-Dette `stateDiagram-v2` viser samspillet mellem [`AppointmentService.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/service/AppointmentService.java) og [`FinanceService.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/service/FinanceService.java):
+### 5.2 State Machine: Aftale-livscyklus (`Appointment`) med Timefold Solver, JGit & Kafka
+Dette `stateDiagram-v2` viser aftale-livscyklussen i [`AppointmentFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/appointment/AppointmentFeature.java) med `TimefoldBookingService`-validering, Eclipse JGit revisionsspor, Redis-cacheinvalidering og Kafka-events:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> SLOT_SUGGESTED : GET /api/v1/appointments/timefold-slots\n(TimefoldBookingService foreslår optimale tider)
+    [*] --> SLOT_SUGGESTED : GET /api/v1/appointments/timefold-slots\n(TimefoldBookingService.suggestOptimalSlots() rangerer ledige tider)
 
-    SLOT_SUGGESTED --> CONFIRMED : POST /api/v1/appointments\n• Ingen overlap fundet\n• JGit commit ("Aftale oprettet")\n• Kafka event "CREATED"
-    SLOT_SUGGESTED --> CONFLICT_409 : POST /api/v1/appointments\n(Overlap med eksisterende CONFIRMED aftale)
-    CONFLICT_409 --> SLOT_SUGGESTED : Klient vælger ny foreslået Timefold-tid
+    SLOT_SUGGESTED --> CONFIRMED : POST /api/v1/appointments\n• TimefoldBookingService.assertBookingAllowed() bestået\n• JGit commit ("Aftale oprettet") + Redis cache-invalidering\n• Kafka event "CREATED"
+    SLOT_SUGGESTED --> CONFLICT_409 : POST /api/v1/appointments\n(Hard constraint brudt: overlap eller uden for arbejdstid)
+    CONFLICT_409 --> SLOT_SUGGESTED : Klient vælger nyt Timefold-tidsforslag
 
-    CONFIRMED --> RESCHEDULED_CONFIRMED : PUT /api/v1/appointments/{id}\n• startTime i fremtiden & ingen overlap\n• JGit commit ("Aftale ombooket")\n• Kafka event "UPDATED"
-    RESCHEDULED_CONFIRMED --> RESCHEDULED_CONFIRMED : Yderligere ombooking
-
-    state "Fakturering & Fineract GL Bogføring" as Billing {
-        CONFIRMED --> INVOICED_UNPAID : POST /api/v1/finance/bill-session (payImmediately = false)\n• KillBill Invoice CREATED\n• Fineract GL: Debet 1200 / Kredit 4100\n• FinanceGitService commit (SESSION_INVOICE)
-        CONFIRMED --> PAID : POST /api/v1/finance/bill-session (payImmediately = true)\n• Fineract GL: Debet 1200 / Kredit 4100\n• Fineract Settlement: Debet 1100 / Kredit 1200
-        CONFIRMED --> PAID_BY_PREPAID_CLIP : POST /api/v1/finance/prepaid/consume\n• Trækker 1 klip fra Fineract Savings\n• Fineract GL: Debet 2100 / Kredit 4100\n• FinanceGitService commit (PREPAID_CONSUME)
-        INVOICED_UNPAID --> PAID : Betaling registreret (Debet 1100 / Kredit 1200)
+    state CONFIRMED {
+        [*] --> ActiveBooking
+        ActiveBooking --> LinkedToJournal : Valgfri kobling til JournalEntry (Refs-Appointment)
     }
 
-    CONFIRMED --> CANCELLED : DELETE /api/v1/appointments/{id}\n• status = "CANCELLED"\n• JGit commit ("Aftale aflyst")\n• Kafka event "CANCELLED"
+    CONFIRMED --> RESCHEDULED_CONFIRMED : PUT /api/v1/appointments/{id}\n• startTime i fremtiden & assertBookingAllowed() bestået\n• JGit commit ("Aftale ombooket") + Redis cache-invalidering\n• Kafka event "UPDATED"
+    CONFIRMED --> CONFLICT_409 : PUT /api/v1/appointments/{id}\n(Nyt tidspunkt bryder hard constraint -> HTTP 409)
+    RESCHEDULED_CONFIRMED --> RESCHEDULED_CONFIRMED : Yderligere ombooking (valideret via Timefold)
+
+    CONFIRMED --> CANCELLED : DELETE /api/v1/appointments/{id}\n• status = "CANCELLED"\n• JGit commit ("Aftale aflyst") + Redis cache-invalidering\n• Kafka event "CANCELLED"
     RESCHEDULED_CONFIRMED --> CANCELLED : DELETE /api/v1/appointments/{id}
 
-    PAID --> REFUNDED_CREDIT_NOTE : POST /api/v1/finance/invoices/{id}/refund\n• KillBill Credit Note\n• Fineract Modpostering: Debet 4100 / Kredit 1100\n• FinanceGitService commit (CREDIT_NOTE)
-    INVOICED_UNPAID --> REFUNDED_CREDIT_NOTE : POST /api/v1/finance/invoices/{id}/refund\n(Fineract Modpostering: Debet 4100 / Kredit 1200)
-
     CANCELLED --> [*]
-    REFUNDED_CREDIT_NOTE --> [*]
+
+    note right of CONFIRMED
+        Hver tilstandsovergang persisteres i PostgreSQL (appointments),
+        forsegles med en 8-tegns SHA-1 JGit commit i <clientUuid>.md
+        og udgiver et event på Kafka-topic "appointment-events".
+    end note
 ```
 
 ---
@@ -423,16 +336,16 @@ Herunder følger et **Aktivitetsdiagram (Swimlane Flowchart)** og et **Sekvensdi
 
 ## 6.1 Domæne 1: `core` & Vertical Slices (`BaseDomainCore` + `BaseWebCore` $\leftrightarrow$ `baseDomainCore.ts` + `baseUiCore.tsx` $\rightarrow$ `<FeatureName>Feature`)
 
-De tre arkitekturdiagrammer [`docs/diagrams/core-and-slice-class-diagram.puml`](file:///z:/home/work/projects/api/docs/diagrams/core-and-slice-class-diagram.puml), [`docs/diagrams/fullstack-symmetry.puml`](file:///z:/home/work/projects/api/docs/diagrams/fullstack-symmetry.puml) og [`docs/diagrams/double-loop-tdd.mmd`](file:///z:/home/work/projects/api/docs/diagrams/double-loop-tdd.mmd) viser den komplette **1:1 Full-Stack Arkitektursymmetri** mellem Java 21 / Spring Boot 3-backend'en og TypeScript 5 / React 19-frontend'en:
+De tre arkitekturdiagrammer [`docs/diagrams/core-and-slice-class-diagram.mmd`](file:///z:/home/work/projects/api/docs/diagrams/core-and-slice-class-diagram.mmd), [`docs/diagrams/fullstack-symmetry.mmd`](file:///z:/home/work/projects/api/docs/diagrams/fullstack-symmetry.mmd) og [`docs/diagrams/double-loop-tdd.mmd`](file:///z:/home/work/projects/api/docs/diagrams/double-loop-tdd.mmd) viser den komplette **1:1 Full-Stack Arkitektursymmetri** mellem Java 17 / Spring Boot 3.3-backend'en og TypeScript 5 / React 19-frontend'en:
 - **Backend Core (`com.platform.core`) $\leftrightarrow$ Frontend Core (`src/core`):**
   - [`BaseDomainCore.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/core/BaseDomainCore.java) $\leftrightarrow$ [`baseDomainCore.ts`](file:///z:/home/work/projects/api/frontend/src/core/baseDomainCore.ts) (Ren domænekerne uden UI/React-afhængigheder: `HasId<ID>`, `PageResponse<T>`, `ErrorCode`, `ProblemDetail`, `FrontendDomainException`, `DomainGuard` og den abstrakte `BaseApiService<DTO, ID>`).
   - [`BaseWebCore.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/core/BaseWebCore.java) $\leftrightarrow$ [`baseUiCore.tsx`](file:///z:/home/work/projects/api/frontend/src/core/baseUiCore.tsx) (Præsentations-supertype: den generiske `useBaseCrud<DTO, ID>` hook, RFC 7807 `<ProblemAlert />` med deterministiske `data-testid`-attributter samt `<PortalWorkspaceShell />`).
-- **7 1:1 Vertical Feature Slices (`com.platform.features.<name>` $\leftrightarrow$ `src/features/<name>/<Name>Feature.tsx`):**
+- **7 Aktive 1:1 Vertical Feature Slices i Scope (`com.platform.features.<name>` $\leftrightarrow$ `src/features/<name>/<Name>Feature.tsx`):**
   - [`AppointmentFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/appointment/AppointmentFeature.java) $\leftrightarrow$ [`AppointmentFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/appointment/AppointmentFeature.tsx)
   - [`ClinicPlatformFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/clinic/ClinicPlatformFeature.java) $\leftrightarrow$ [`ClinicPlatformFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/clinic/ClinicPlatformFeature.tsx)
-  - [`FinanceFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/finance/FinanceFeature.java) $\leftrightarrow$ [`FinanceFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/finance/FinanceFeature.tsx)
   - [`I18nFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/i18n/I18nFeature.java) $\leftrightarrow$ [`I18nFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/i18n/I18nFeature.tsx)
   - [`JournalFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/journal/JournalFeature.java) $\leftrightarrow$ [`JournalFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/journal/JournalFeature.tsx)
+  - [`ManagementFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/management/ManagementFeature.java) $\leftrightarrow$ [`ManagementFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/management/ManagementFeature.tsx)
   - [`PsychotraumatologyFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/psychotraumatology/PsychotraumatologyFeature.java) $\leftrightarrow$ [`PsychotraumatologyFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/psychotraumatology/PsychotraumatologyFeature.tsx)
   - [`UserFeature.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/features/user/UserFeature.java) $\leftrightarrow$ [`UserFeature.tsx`](file:///z:/home/work/projects/api/frontend/src/features/user/UserFeature.tsx)
 
@@ -442,7 +355,7 @@ De tre arkitekturdiagrammer [`docs/diagrams/core-and-slice-class-diagram.puml`](
 classDiagram
     direction TB
 
-    namespace Backend_Java21 {
+    namespace Backend_Java17 {
         class BaseDomainCore_Java["BaseDomainCore.java (Pure Java)"] {
             +interface HasId~ID~
             +enum ErrorCode
@@ -455,7 +368,8 @@ classDiagram
         }
         class AppointmentFeature_Java["AppointmentFeature.java (Single-File Slice)"] {
             +record AppointmentDto
-            +class AppointmentController
+            +class Appointment (Entity)
+            ~class AppointmentController (package-private)
             ~class AppointmentService (package-private)
             ~interface AppointmentRepository (package-private)
         }
@@ -582,14 +496,14 @@ flowchart TD
         C1 --> S1["Hent terapeutens eksisterende aftaler\n& ProviderProfile.workingHoursJson"]
         S1 --> S2["TimefoldBookingService.suggestOptimalSlots()\nEvaluerer hard/soft constraints og rangerer tider"]
 
-        C2 --> S3{"Er endTime > startTime?"}
-        S3 -- "Nej" --> Err400["Kast HTTP 400 Bad Request"]
-        S3 -- "Ja" --> S4["Hent terapeutens aftaler fra AppointmentRepository"]
-        S4 --> S5{"Overlap med ikke-aflyst aftale?"}
-        S5 -- "Ja (Overlap)" --> Err409["Kast HTTP 409 Conflict\n'Therapist is already booked'"]
-        S5 -- "Nej (Ledig)" --> S6["Sæt status = 'CONFIRMED'\nog gem i AppointmentRepository"]
+        C2 --> S3{"Selv-booking afvist &\nendTime > startTime?"}
+        S3 -- "Nej" --> Err400["Kast HTTP 400 Bad Request\n(ErrorCode.BAD_REQUEST)"]
+        S3 -- "Ja" --> S4["Hent terapeutens aftaler & ProviderProfile\nKald TimefoldBookingService.assertBookingAllowed()"]
+        S4 --> S5{"Hard constraint brudt?\n(Overlap / uden for arbejdstid)"}
+        S5 -- "Ja (Konflikt)" --> Err409["Kast HTTP 409 Conflict\n(ErrorCode.CONFLICT)"]
+        S5 -- "Nej (Tilladt)" --> S6["Sæt status = 'CONFIRMED'\nog gem i AppointmentRepository"]
 
-        C3 --> S7["Valider at aftale findes og startTime > LocalDateTime.now()\nOpdater status ('CONFIRMED' eller 'CANCELLED')"]
+        C3 --> S7["Valider fremtidig startTime & assertBookingAllowed() ved ombooking\nOpdater status ('CONFIRMED' eller 'CANCELLED')"]
     end
 
     subgraph InfraLane["4. Persistens, JGit, Redis Cache & Kafka Event Swimlane"]
@@ -636,7 +550,9 @@ sequenceDiagram
     activate Svc
     Svc->>Repo: findByTherapistUuid(therapistUuid)
     Repo-->>Svc: List<Appointment>
-    Note over Svc: Tjekker tidsinterval og overlap mod aktive aftaler.\nKaster 409 Conflict ved overlap.
+    Svc->>TF: assertBookingAllowed(therapistUuid, startTime, endTime, existing, profile, null, enforceWorkingHours)
+    Note over TF: Evaluerer hard constraints (overlap & arbejdstid).\nKaster 409 Conflict (ProblemDetail) ved konflikt.
+    TF-->>Svc: Tilladt (void)
     Svc->>Repo: save(appointment med status="CONFIRMED")
     Repo-->>Svc: Appointment saved (id = UUID)
     Svc->>JGit: commitJournalEntryWithHash(clientUuid, "## Aftale: ... Refs-Appointment: #id", "Aftale oprettet...", author)
@@ -855,19 +771,19 @@ flowchart TD
 
         C2 --> S3{"Har brugeren ROLE_THERAPIST\nog gyldigt JWT?"}
         S3 -- "Nej" --> Err403["Kast HTTP 401 / 403 Forbidden"]
-        S3 -- "Ja" --> S4["Indpak notat i '<!-- INTERNAL_MEDICAL_NOTES -->'\nog gem TherapistClinicalNote i PostgreSQL"]
+        S3 -- "Ja" --> S4["Indpak notat i INTERNAL_MEDICAL_NOTES-markør\nog gem TherapistClinicalNote i PostgreSQL"]
 
         C3 --> S5{"Er kalderen Klienten selv\neller en Terapeut?"}
         S5 -- "Terapeut" --> S6["Slå ClientTherapistHandshake op:\nValider status == ACTIVE, validFrom..validTo,\nallowedBranches & historyStartDate..historyEndDate"]
-        S5 -- "Klienten selv" --> S7["Fuld adgang til egne JournalEntries,\nmen strip '<!-- INTERNAL_MEDICAL_NOTES -->' fra JGit-snapshots"]
+        S5 -- "Klienten selv" --> S7["Fuld adgang til egne JournalEntries,\nmen strip INTERNAL_MEDICAL_NOTES-markør fra JGit-snapshots"]
     end
 
     subgraph JGit_DB_Lane["4. Eclipse JGit & PostgreSQL Persistens"]
-        S2 --> G1["JournalGitService.commitJournalEntryWithHash()\nAppend til ./journal-repo/<clientUuid>.md\ngit.add() + git.commit('[Branch: <branch>] ...')"]
+        S2 --> G1["JournalGitService.commitJournalEntryWithHash()\nAppend til ./journal-repo/<clientUuid>.md\ngit.add() + git.commit('[Branch: <branch>] ...' logisk tag)"]
         S4 --> G1
         G1 --> G2[("PostgreSQL:\njournal_entries & therapist_clinical_notes\n+ link appointment.journalEntryId")]
 
-        S6 --> G3["JournalGitService.getCommitHistory()\n• Filtrer på allowedBranches & datointerval\n• Skjul klientens private 'Klinik Booking' commits for terapeuter\n• Returner commits med 8-tegns SHA-1 hash & snapshot"]
+        S6 --> G3["JournalGitService.getCommitHistory()\n• Filtrer på logiske allowedBranches-tags & datointerval\n• Skjul klientens private 'Klinik Booking' commits for terapeuter\n• Returner commits med 8-tegns SHA-1 hash & snapshot"]
         S7 --> G3
     end
 ```
@@ -881,12 +797,12 @@ sequenceDiagram
     actor Therapist as Terapeut
     participant Ctrl as JournalController
     participant Svc as JournalService
-    participant HsRepo as HandshakeRepository
+    participant HsPort as HandshakePort
     participant JRepo as JournalEntryRepository
     participant NoteRepo as TherapistClinicalNoteRepository
     participant JGit as JournalGitService (Eclipse JGit)
 
-    Note over Client,JGit: Del 1: Klient skriver journalindlæg på specifik JGit-branch
+    Note over Client,JGit: Del 1: Klient skriver journalindlæg med logisk JGit branch-tag
     Client->>Ctrl: POST /api/v1/journals (title, content, moodRating=8, gitBranch="trauma-therapy", sharedWithTherapists=true)
     Ctrl->>Svc: createJournalEntry(dto, auth)
     activate Svc
@@ -917,8 +833,8 @@ sequenceDiagram
     Note over Client,JGit: Del 3: Rollebaseret læsning af JGit Commit-historik (Privatlivsfiltrering)
     Therapist->>Ctrl: GET /api/v1/journals/history/{clientUuid}?therapistUuid={tUuid}
     Ctrl->>Svc: getJournalCommitHistory(clientUuid, tUuid, auth)
-    Svc->>HsRepo: findByClientUuidAndTherapistUuid(clientUuid, tUuid)
-    HsRepo-->>Svc: ClientTherapistHandshake (ACTIVE, allowedBranches=["trauma-therapy"], historyStartDate..EndDate)
+    Svc->>HsPort: findByClientUuidAndTherapistUuid(clientUuid, tUuid)
+    HsPort-->>Svc: ClientTherapistHandshake (ACTIVE, allowedBranches=["trauma-therapy"], historyStartDate..EndDate)
     Svc->>JGit: getCommitHistory(clientUuid, isTherapist=true, journalService, startDate, endDate, tUuid, ["trauma-therapy"])
     Note over JGit: 1. Frasorterer klientens private "Klinik Booking" aftale-commits\n2. Filtrerer på allowedBranches ("trauma-therapy") og datointerval\n3. Bevarer INTERNAL_MEDICAL_NOTES da isTherapist == true
     JGit-->>Svc: Filtreret List<Map<String, String>> commits
@@ -970,7 +886,7 @@ sequenceDiagram
     participant BFF as Next.js BFF Proxy
     participant Ctrl as PsychotraumatologyController
     participant Svc as PsychotraumatologyService
-    participant Base as BaseService<PsychotraumatologyTest, Dto, UUID>
+    participant Base as BaseService<PsychotraumatologyTest, PsychotraumatologyTestDto>
     participant Repo as PsychotraumatologyTestRepository
     participant DB as PostgreSQL (psychotraumatology_tests)
 
@@ -1019,30 +935,30 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     subgraph SecurityLane["1. Sikkerhedsfilter: SecurityConfig (Spring Security OAuth2 Resource Server)"]
-        R0(["Indgående HTTP Request"]) --> R1{"Offentligt endpoint\n(/api/public/**, /api/v1/i18n/*, /api/users)?"}
-        R1 -- "Nej (Beskyttet)" --> R2["Valider Bearer JWT mod Keycloak JWKS\neller verificerede BFF X-Auth-* headers"]
+        R0(["Indgående HTTP Request"]) --> R1{"Offentligt endpoint\n(/api/v1/public/**, /actuator/health,\nGET /api/v1/i18n/**)?"}
+        R1 -- "Nej (Beskyttet, inkl. /api/users)" --> R2["Valider Bearer JWT mod Keycloak JWKS\neller verificerede BFF X-Auth-* headers"]
         R2 --> R3["jwtAuthenticationConverter()\nUdtræk realm_access.roles -> ROLE_<rolle>"]
-        R1 -- "Ja (PermitAll / Auth)" --> R4["Videresend til Controller"]
+        R1 -- "Ja (PermitAll)" --> R4["Videresend til Controller"]
         R3 --> R4
     end
 
-    subgraph CtrlLane["2. Controller Swimlane: UserController (/api/users) & ProfileController (/api/v1/profile)"]
+    subgraph CtrlLane["2. Controller Swimlane: UserController (/api/users, /api/v1/users) & ProfileController (/api/v1/user/profile)"]
         R4 --> C1{"Endpoint?"}
-        C1 -- "POST /api/users" --> C2["UserController.createUser(@Valid UserRequestDto)\nValiderer @NotBlank username/password & role"]
-        C1 -- "GET /api/v1/profile" --> C3["ProfileController.getUserProfile(authentication)\nUdtrækker sub, preferred_username, email & roller fra Jwt"]
+        C1 -- "POST /api/users | /api/v1/users" --> C2["UserController.create(@Valid UserDto)\nValiderer @NotBlank username/password & role"]
+        C1 -- "GET /api/v1/user/profile" --> C3["ProfileController.getProfile(authentication)\nUdtrækker sub, preferred_username, email & roller fra Jwt"]
     end
 
-    subgraph SvcLane["3. Service Swimlane: UserService (extends BaseService<UserEntity, UserRequestDto, UUID>)"]
+    subgraph SvcLane["3. Service Swimlane: UserService (extends BaseService<UserEntity, UserDto>)"]
         C2 --> S1{"Matcher role\n'^(CLIENT|ADMIN|THERAPIST)$'?"}
-        S1 -- "Nej" --> E400_Role["Kast IllegalArgumentException('invalid role')\n-> HTTP 400 Bad Request"]
+        S1 -- "Nej" --> E400_Role["ErrorCode.BAD_REQUEST -> DomainException\nHTTP 400 RFC 7807 ProblemDetail"]
         S1 -- "Ja" --> S2{"Findes username allerede?\nuserRepository.existsByUsername()"}
-        S2 -- "Ja" --> E400_Dup["Kast IllegalArgumentException('username already exists')\n-> HTTP 409 / 400"]
-        S2 -- "Nej" --> S3["toEntity(request) -> UserEntity\nuserRepository.save(user)"]
+        S2 -- "Ja" --> E400_Dup["ErrorCode.BAD_REQUEST -> DomainException\nHTTP 400 RFC 7807 ProblemDetail"]
+        S2 -- "Nej" --> S3["toEntity(dto) -> UserEntity\nuserRepository.save(user)"]
     end
 
     subgraph DBLane["4. Repository & PostgreSQL Swimlane"]
         S3 --> D1[("PostgreSQL: app_users\nGemmer UserEntity med UUID")]
-        D1 --> D2["Map til UserResponseDto (id, username, role)\n(Udelader password i respons)"]
+        D1 --> D2["Map til UserDto (id, username, role)\n(@JsonProperty(WRITE_ONLY) udelader password)"]
         D2 --> Out(["Returner HTTP 201 Created / HTTP 200 OK"])
         C3 --> Out
     end
@@ -1056,41 +972,42 @@ sequenceDiagram
     actor User as Ny Bruger / Klient
     participant BFF as Next.js Auth / BFF
     participant Sec as SecurityConfig (OAuth2 FilterChain)
-    participant UCtrl as UserController (/api/users)
-    participant PCtrl as ProfileController (/api/v1/profile)
+    participant UCtrl as UserController (/api/users, /api/v1/users)
+    participant PCtrl as ProfileController (/api/v1/user/profile)
     participant USvc as UserService
     participant URepo as UserRepository
     participant DB as PostgreSQL (app_users)
 
-    Note over User,DB: Del 1: Oprettelse af bruger med rolle- og dubletvalidering
+    Note over User,DB: Del 1: Oprettelse af bruger med rolle- og dubletvalidering (beskyttet af SecurityConfig)
     User->>BFF: Indsender registreringsformular (username, password, role="CLIENT")
-    BFF->>Sec: POST /api/users (JSON UserRequestDto)
-    Sec->>UCtrl: createUser(@Valid UserRequestDto)
+    BFF->>Sec: POST /api/v1/users (Bearer JWT + JSON UserDto)
+    Sec->>Sec: Valider Bearer JWT / verificerede BFF X-Auth-* headers
+    Sec->>UCtrl: create(@Valid UserDto)
     activate UCtrl
-    UCtrl->>USvc: createUser(request)
+    UCtrl->>USvc: create(dto) -> validateBeforeCreate(dto)
     activate USvc
-    USvc->>USvc: Valider role.matches("^(CLIENT|ADMIN|THERAPIST)$")
-    USvc->>URepo: existsByUsername(request.username)
+    USvc->>USvc: ErrorCode.BAD_REQUEST.require(role matcher CLIENT|ADMIN|THERAPIST)
+    USvc->>URepo: existsByUsername(dto.username())
     URepo->>DB: SELECT COUNT(*) FROM app_users WHERE username = ?
     DB-->>URepo: false (ledigt)
     URepo-->>USvc: false
-    USvc->>USvc: toEntity(request) -> UserEntity
+    USvc->>USvc: toEntity(dto) -> UserEntity
     USvc->>URepo: save(userEntity)
     URepo->>DB: INSERT INTO app_users (id, username, password, role) VALUES (UUID, ...)
     DB-->>URepo: UserEntity (savedUser)
     URepo-->>USvc: savedUser
-    USvc->>USvc: Map til UserResponseDto (id, username, role)
-    USvc-->>UCtrl: UserResponseDto
+    USvc->>USvc: toDto(savedUser) -> UserDto (@JsonProperty(WRITE_ONLY) skjuler password)
+    USvc-->>UCtrl: UserDto
     deactivate USvc
-    UCtrl-->>BFF: HTTP 201 Created (UserResponseDto uden password)
+    UCtrl-->>BFF: HTTP 201 Created (UserDto uden password)
     deactivate UCtrl
     BFF-->>User: Bruger oprettet
 
     Note over User,DB: Del 2: Hentning af autentificeret brugerprofil via JWT
-    User->>BFF: GET /api/backend/profile (Med NextAuth Session Cookie)
-    BFF->>Sec: GET /api/v1/profile (Authorization: Bearer <Keycloak JWT>)
+    User->>BFF: GET /api/backend/user/profile (Med NextAuth HTTP-only Session Cookie)
+    BFF->>Sec: GET /api/v1/user/profile (Authorization: Bearer <Keycloak JWT>)
     Sec->>Sec: Valider JWT signatur & udtræk GrantedAuthorities
-    Sec->>PCtrl: getUserProfile(Authentication)
+    Sec->>PCtrl: getProfile(Authentication)
     PCtrl->>PCtrl: Læs Jwt claims (sub, preferred_username, email, realm_access.roles)
     PCtrl-->>BFF: HTTP 200 OK (Profil-metadata JSON)
     BFF-->>User: Viser brugerprofil og aktiv rolle i UI
@@ -1100,7 +1017,7 @@ sequenceDiagram
 
 # 7. Frontend 1:1 Symmetri, Dual-App Separation of Concerns (`apps/landing` vs. `apps/dashboard`) & RBAC (`RoleGuard`)
 
-For at opnå 1:1 arkitektonisk symmetri mellem Java 21 / Spring Boot 3-backenden og TypeScript 5 / React 19-frontenden — samtidig med at **Zero-Trust Separation of Concerns (SoC)** håndhæves på klientsiden — er frontenden struktureret som en **Hybrid Dual-App & BFF Arkitektur** med en **2-Fils Core (`baseDomainCore.ts` + `baseUiCore.tsx`)**, et offentligt **Zero-Trust Gateway-lag (`authGateway.ts` + `LandingFeature.tsx`)** i [`apps/landing`](file:///z:/home/work/projects/api/frontend/apps/landing/src/App.tsx) (Port 5173) og en **Rollebaseret Portal (`AuthProvider` + `<RoleGuard />`)** i [`apps/dashboard`](file:///z:/home/work/projects/api/frontend/apps/dashboard/src/App.tsx) (Port 5174) samt Next.js 16 BFF (Port 3000).
+For at opnå 1:1 arkitektonisk symmetri mellem Java 17 / Spring Boot 3-backenden og TypeScript 5 / React 19-frontenden — samtidig med at **Zero-Trust Separation of Concerns (SoC)** håndhæves på klientsiden — er frontenden struktureret som en **Hybrid Dual-App & BFF Arkitektur** med en **2-Fils Core (`baseDomainCore.ts` + `baseUiCore.tsx`)**, et offentligt **Zero-Trust Gateway-lag (`authGateway.ts` + `LandingFeature.tsx`)** i [`apps/landing`](file:///z:/home/work/projects/api/frontend/apps/landing/src/App.tsx) (Port 5173) og en **Rollebaseret Portal (`AuthProvider` + `<RoleGuard />`)** i [`apps/dashboard`](file:///z:/home/work/projects/api/frontend/apps/dashboard/src/App.tsx) (Port 5174) samt Next.js 16 BFF (Port 3000).
 
 ### 7.1 Arkitekturdiagram: Dual-App SoC (`apps/landing` vs. `apps/dashboard`) & RBAC (`RoleGuard`)
 
@@ -1114,8 +1031,8 @@ flowchart TB
 
     subgraph ProtectedZone["Beskyttet Portal-Zone — apps/dashboard (Port 5174) & Next.js 16 BFF (:3000)"]
         subgraph Core2File["2-Fils Core (src/core/)"]
-            DomainCore["baseDomainCore.ts (Pure TypeScript)\n• HasId<ID>, UserRole, AuthenticatedUser\n• expandRoleAliases() & matchesAnyRole()\n• ErrorCode & ProblemDetail (RFC 7807)\n• FrontendDomainException & DomainGuard\n• abstract BaseApiService<D, ID>"]
-            UiCore["baseUiCore.tsx (React Supertype)\n• <AuthProvider /> & useAuth()\n• <RoleGuard allowed={[...]} />\n• useBaseCrud<D, ID>()\n• <ProblemAlert /> & <PortalWorkspaceShell />"]
+            DomainCore["baseDomainCore.ts (Pure TypeScript)\n• HasId<ID>, UserRole, AuthenticatedUser\n• expandRoleAliases() & matchesAnyRole()\n• ErrorCode & ProblemDetail (RFC 7807)\n• FrontendDomainException & DomainGuard\n• abstract BaseApiService<DTO, ID>"]
+            UiCore["baseUiCore.tsx (React Supertype)\n• <AuthProvider /> & useAuth()\n• <RoleGuard allowed={[...]} />\n• useBaseCrud<DTO, ID>()\n• <ProblemAlert /> & <PortalWorkspaceShell />"]
             UiCore -->|depends on| DomainCore
         end
 
@@ -1123,7 +1040,7 @@ flowchart TB
             BookingSlice["BookingFeature.tsx & AppointmentFeature.tsx\n<RoleGuard allowed={['CLIENT', 'PROVIDER']}>\nModule-private AppointmentApiService"]
             JournalSlice["JournalFeature.tsx\n<RoleGuard allowed={['PROVIDER']}>\nModule-private JournalApiService + JGit diff"]
             MgmtSlice["ManagementFeature.tsx\n<RoleGuard allowed={['MANAGEMENT']}>\nModule-private ManagementApiService (KPI & Audit)"]
-            DomainSlices["Øvrige 1:1 Domæne-Slices:\n• ClinicPlatformFeature.tsx\n• FinanceFeature.tsx\n• I18nFeature.tsx\n• PsychotraumatologyFeature.tsx\n• UserFeature.tsx"]
+            DomainSlices["Øvrige 1:1 Domæne-Slices:\n• ClinicPlatformFeature.tsx\n• I18nFeature.tsx\n• PsychotraumatologyFeature.tsx\n• UserFeature.tsx"]
         end
 
         BookingSlice --> UiCore
@@ -1154,6 +1071,7 @@ sequenceDiagram
     participant RG as <RoleGuard allowed={[...]} /> (baseUiCore.tsx)
     participant Slice as Vertical Slice (fx ManagementFeature / JournalFeature)
     participant Svc as Module-Private <Name>ApiService (baseDomainCore.ts)
+    participant BFF as Next.js 16 BFF Proxy (/api/backend/*)
     participant API as Spring Boot 3 Backend (/api/v1/*)
 
     Visitor->>Landing: Klikker på "Virksomhedsledelse Login" (eller Klient / Terapeut)
@@ -1167,8 +1085,10 @@ sequenceDiagram
     else matchesAnyRole(user.roles, allowed) == true
         RG->>Slice: Mount <ManagementFeatureView /> -> useBaseCrud(managementService)
         Slice->>Svc: create(dto) -> validateBeforeCreate(dto) via DomainGuard
-        Svc->>API: POST /api/backend/management/kpis (Authorization: Bearer <token>)
-        API-->>Svc: HTTP 201 Created (ManagementKpiDto) eller HTTP 4xx/5xx RFC 7807 ProblemDetail
+        Svc->>BFF: POST /api/backend/management/kpis (HTTP-only NextAuth Session Cookie)
+        BFF->>API: POST /api/v1/management/kpis (Authorization: Bearer <JWT> + X-Auth-*)
+        API-->>BFF: HTTP 201 Created (ManagementKpiDto) eller HTTP 4xx/5xx RFC 7807 ProblemDetail
+        BFF-->>Svc: Proxyet JSON respons eller RFC 7807 ProblemDetail
         Svc-->>Slice: Opdaterer React state eller viser <ProblemAlert />
         Slice-->>Visitor: Viser opdateret KPI-liste / Journal / Kalender
     end

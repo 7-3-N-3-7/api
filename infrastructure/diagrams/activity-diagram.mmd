@@ -3,7 +3,7 @@ flowchart TD
     subgraph UILayer ["1. Klient & BFF Gateway (Dual-App Frontend / Next.js :3000)"]
         direction LR
         UserAction["Brugerudført handling i React-slice
-(Onboarding, Booking, Handshake, Journal, PCL-5 eller Finans)"]
+(Onboarding, Booking, Handshake, Journal, PCL-5 eller i18n)"]
         BffAuth["Next.js BFF (/api/backend/[...path])
 Validerer OIDC-session mod Keycloak IAM & vedhæfter Bearer JWT"]
         UserAction -->|"1. Udløser API-kald"| BffAuth
@@ -28,9 +28,9 @@ og adgangsrettighed?"}
 Returnerer RFC 7807 ProblemDetail (HTTP 400/403/404/409)"]
         SliceLogic["Domænespecifik slice-logik:
 • ClinicPlatform: CVR & Handshake-samtykke
-• Appointment: Timefold AI & dobbeltbooking-tjek
-• Journal / PCL-5: INTERNAL_MEDICAL_NOTES filter
-• Finance: Moms, rabat, KillBill & Fineract"]
+• Appointment: Timefold AI validering & slot-forslag
+• Journal / PCL-5: INTERNAL_MEDICAL_NOTES filter & JWT-ejerskab
+• I18n / Management: Sprogordbøger & ledelses-KPI'er"]
 
         BeforeHooks -->|"5. Kører domæneregler"| ValidationCheck
         ValidationCheck -->|"Nej — Fejl / Konflikt"| ErrorPath
@@ -43,8 +43,7 @@ Returnerer RFC 7807 ProblemDetail (HTTP 400/403/404/409)"]
 eller I18nDictionaryRepository (MongoDB)"]
         SideEffects{"Kræver ekstern
 systemsynkronisering?"}
-        AuditSideEffects["• JGit SHA-1 commit (Journal / Finance)
-• KillBill & Fineract bogføring
+        AuditSideEffects["• JGit SHA-1 commit (Journal & Aftaler)
 • PlatformCacheService (Redis L2 invalidering)
 • PlatformEventService (Kafka event)"]
 
@@ -65,7 +64,7 @@ Pakker ResponseEntity<DTO> (HTTP 200 / 201)"]
     BaseCtrl -->|"4. Kalder service"| BeforeHooks
     SliceLogic -->|"6. Læser / skriver via repository"| RepoCall
     RepoCall -->|"7. Hibernate ORM / MongoDB"| DbStore
-    AuditSideEffects -->|"9. Gemmer revisionsspor & bilag"| DbStore
+    AuditSideEffects -->|"9. Gemmer revisionsspor"| DbStore
     DbStore -->|"10. Returnerer entitet"| MapDto
     MapDto -->|"11. JSON-respons til UI"| UserAction
     ErrorPath -.->|"Fejlrespons til ProblemAlert"| UserAction

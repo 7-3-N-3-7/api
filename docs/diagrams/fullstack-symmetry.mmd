@@ -21,11 +21,11 @@ flowchart TB
 ClinicPlatformFeature.java"]
             JavaSliceClin["JournalFeature.java
 PsychotraumatologyFeature.java"]
-            JavaSliceFin["FinanceFeature.java
-UserFeature & I18nFeature"]
+            JavaSliceOps["ManagementFeature.java
+UserFeature.java & I18nFeature.java"]
             JavaNote["Backend-indkapsling:
-Service, Repository & Entity er package-private.
-Kun DTO, Port & Controller eksponeres."]
+Service, Repository & Controller er package-private.
+Kun DTO, Entity & Port eksponeres."]
         end
 
         BackendSlices -->|"nedarver fra BaseService & BaseController"| BackendCore
@@ -65,9 +65,8 @@ ClinicPlatformFeature.tsx"]
             TsSliceClinical["JournalFeature.tsx
 PsychotraumatologyFeature.tsx
 (RoleGuard: PROVIDER / CLIENT)"]
-            TsSliceOps["FinanceFeature.tsx
-ManagementFeature.tsx
-UserFeature & I18nFeature"]
+            TsSliceOps["ManagementFeature.tsx
+UserFeature.tsx & I18nFeature.tsx"]
             TsNote["Frontend-indkapsling:
 Hver <Name>ApiService er modul-privat (ingen export).
 Views isoleres via <RoleGuard allowed={[...]} />."]
@@ -81,7 +80,7 @@ Views isoleres via <RoleGuard allowed={[...]} />."]
     FrontendSlices <==>|"4. 1:1 DTO & Slice-spejling (/api/backend/* <-> /api/v1/*)"| BackendSlices
 
     class JavaDomainCore,JavaWebCore,TsDomainCore,TsUiCore core
-    class JavaSliceApp,JavaSliceClin,JavaSliceFin,TsSliceBooking,TsSliceClinical,TsSliceOps slice
+    class JavaSliceApp,JavaSliceClin,JavaSliceOps,TsSliceBooking,TsSliceClinical,TsSliceOps slice
     class TsLandingFeature,TsAuthGateway auth
     class JavaNote,TsNote data
     style Backend fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px

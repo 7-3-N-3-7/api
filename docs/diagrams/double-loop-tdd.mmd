@@ -5,30 +5,30 @@ flowchart TD
         Gherkin["1. Skriv Gherkin-scenarie (.feature)
 f.eks. 'Afvis dobbeltbooking med 409 Conflict'"]
         StepDefs["2. Implementér Step Definitions (<Feature>Steps.java)
-Kør Cucumber-test -> FEJLER (Rød)"]
-        OuterGreen["6. Kør Cucumber E2E-test
-Verificér HTTP 409 & RFC 7807 ProblemDetail -> BESTÅR (Grøn)"]
+Kør Cucumber-test -> FEJLER (Invalid)"]
+        OuterValid["6. Kør Cucumber E2E-test
+Verificér HTTP 409 & RFC 7807 ProblemDetail -> BESTÅR (Valid)"]
     end
 
     subgraph InnerLoop ["Indre Loop: TDD / JUnit 5 & Mockito (Domænelogik i Isolation)"]
         direction TB
-        UnitRed["3. Skriv JUnit 5 Unit Test (<Feature>ServiceTest.java)
-Mock Repository -> Test validateBeforeCreate() -> FEJLER (Rød)"]
+        UnitInvalid["3. Skriv JUnit 5 Unit Test (<Feature>ServiceTest.java)
+Mock Repository -> Test validateBeforeCreate() -> FEJLER (Invalid)"]
         ImplSlice["4. Implementér Vertical Slice (<Feature>Feature.java)
-Brug ErrorCode.CONFLICT.require(...) i Service -> BESTÅR (Grøn)"]
+Brug ErrorCode.CONFLICT.require(...) i Service -> BESTÅR (Valid)"]
         Refactor["5. Refaktorér med høj kohæsion
 Behold package-private indkapsling"]
     end
 
     Gherkin -->|"1. Definerer acceptkriterier"| StepDefs
-    StepDefs -->|"2. Skift til Indre Loop"| UnitRed
-    UnitRed -->|"3. Kør rød unit-test"| ImplSlice
-    ImplSlice -->|"4. Gør test grøn"| Refactor
-    Refactor -->|"5. Vend tilbage til Ydre Loop"| OuterGreen
+    StepDefs -->|"2. Skift til Indre Loop"| UnitInvalid
+    UnitInvalid -->|"3. Kør invalid unit-test"| ImplSlice
+    ImplSlice -->|"4. Gør test valid"| Refactor
+    Refactor -->|"5. Vend tilbage til Ydre Loop"| OuterValid
 
     class Gherkin,Refactor slice
-    class StepDefs,UnitRed err
-    class ImplSlice,OuterGreen data
+    class StepDefs,UnitInvalid err
+    class ImplSlice,OuterValid data
     style OuterLoop fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px
     style InnerLoop fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px
 
