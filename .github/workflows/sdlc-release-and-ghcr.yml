@@ -164,7 +164,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          password: ${{ github.token }}
 
       - name: Build & Push Backend Staging Image (:dev)
         id: build-be
@@ -226,8 +226,8 @@ jobs:
           exit-code: "0"
 
       - name: Upload Backend Trivy SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        if: hashFiles('trivy-backend.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
         continue-on-error: true
         with:
           sarif_file: trivy-backend.sarif
@@ -243,8 +243,8 @@ jobs:
           exit-code: "0"
 
       - name: Upload Frontend Trivy SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        if: hashFiles('trivy-frontend.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
         continue-on-error: true
         with:
           sarif_file: trivy-frontend.sarif
@@ -375,7 +375,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          password: ${{ github.token }}
 
       - name: Promote Verified Backend & Frontend Digests to :main and :${{ steps.prep.outputs.version }}
         run: |
@@ -495,7 +495,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          password: ${{ github.token }}
 
       - name: Repoint :main to Target Verified Digests
         run: |
