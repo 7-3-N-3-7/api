@@ -77,7 +77,11 @@
     "aspectRatio": 0.542,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 83351
+=======
+    "bytes": 82794
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "class-diagram-swimlane-clinic-platform",
@@ -93,7 +97,11 @@
     "aspectRatio": 1.188,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 75660
+=======
+    "bytes": 75679
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "class-diagram-swimlane-core",
@@ -109,7 +117,27 @@
     "aspectRatio": 0.747,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 114787
+=======
+    "bytes": 114799
+  },
+  {
+    "slug": "class-diagram-swimlane-finance",
+    "file": "class-diagram-swimlane-finance.pdf",
+    "source": "infrastructure/diagrams/class-diagram-swimlane-finance.mmd",
+    "group": "infrastructure/diagrams",
+    "title": "class-diagram-swimlane-finance",
+    "kind": "mermaid",
+    "rawWidth": 2708,
+    "rawHeight": 1992,
+    "pdfWidthPt": 1203,
+    "pdfHeightPt": 889.5,
+    "aspectRatio": 1.352,
+    "orientation": "landscape",
+    "rasterImageCount": 0,
+    "bytes": 100060
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "class-diagram-swimlane-i18n",
@@ -125,7 +153,11 @@
     "aspectRatio": 0.695,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 81892
+=======
+    "bytes": 81866
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "class-diagram-swimlane-journal",
@@ -141,7 +173,11 @@
     "aspectRatio": 1.211,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 75870
+=======
+    "bytes": 75894
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "class-diagram-swimlane-psychotraumatology",
@@ -157,7 +193,11 @@
     "aspectRatio": 0.905,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 65229
+=======
+    "bytes": 71028
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "class-diagram-swimlane-user",
@@ -173,7 +213,11 @@
     "aspectRatio": 0.948,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 81003
+=======
+    "bytes": 79939
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "deployment-diagram",
@@ -205,7 +249,11 @@
     "aspectRatio": 0.709,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 66760
+=======
+    "bytes": 72650
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "eer-diagram",
@@ -221,7 +269,11 @@
     "aspectRatio": 0.806,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 124232
+=======
+    "bytes": 132538
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "backend_class_diagram",
@@ -253,7 +305,11 @@
     "aspectRatio": 0.767,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 115566
+=======
+    "bytes": 115548
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "double-loop-tdd",
@@ -302,6 +358,57 @@
     "orientation": "portrait",
     "rasterImageCount": 0,
     "bytes": 43048
+<<<<<<< HEAD
+=======
+  },
+  {
+    "slug": "katalog-02-commit-tidslinje",
+    "file": "katalog-02-commit-tidslinje.pdf",
+    "source": "HOVEDOPGAVE_DIAGRAMMER.md",
+    "group": "HOVEDOPGAVE_DIAGRAMMER.md",
+    "title": "1.1 Visuel Commit-Tidslinje (Flowchart) & Commit-Log Tabel til Procesdelen",
+    "kind": "mermaid",
+    "rawWidth": 1510,
+    "rawHeight": 142,
+    "pdfWidthPt": 1159.5,
+    "pdfHeightPt": 133.5,
+    "aspectRatio": 8.685,
+    "orientation": "landscape",
+    "rasterImageCount": 0,
+    "bytes": 38654
+  },
+  {
+    "slug": "katalog-03-gitgraph-github-branches",
+    "file": "katalog-03-gitgraph-github-branches.pdf",
+    "source": "HOVEDOPGAVE_DIAGRAMMER.md",
+    "group": "HOVEDOPGAVE_DIAGRAMMER.md",
+    "title": "2.1 Gitgraph over projektets udviklings-branches (GitHub)",
+    "kind": "mermaid",
+    "rawWidth": 1139,
+    "rawHeight": 543,
+    "pdfWidthPt": 890.25,
+    "pdfHeightPt": 443.25,
+    "aspectRatio": 2.008,
+    "orientation": "landscape",
+    "rasterImageCount": 0,
+    "bytes": 72225
+  },
+  {
+    "slug": "katalog-04-gitgraph-jgit-patient-journal",
+    "file": "katalog-04-gitgraph-jgit-patient-journal.pdf",
+    "source": "HOVEDOPGAVE_DIAGRAMMER.md",
+    "group": "HOVEDOPGAVE_DIAGRAMMER.md",
+    "title": "2.2 Gitgraph over Eclipse JGit Patient-Journal Branches (`JournalGitService`)",
+    "kind": "mermaid",
+    "rawWidth": 547,
+    "rawHeight": 421,
+    "pdfWidthPt": 446.25,
+    "pdfHeightPt": 351.75,
+    "aspectRatio": 1.269,
+    "orientation": "portrait",
+    "rasterImageCount": 0,
+    "bytes": 43816
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-05-cicd-pipeline-bdd-tdd",
@@ -333,7 +440,11 @@
     "aspectRatio": 0.67,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 133793
+=======
+    "bytes": 133245
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-07-state-samtykke-handshake",
@@ -349,7 +460,11 @@
     "aspectRatio": 0.526,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 45742
+=======
+    "bytes": 45739
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-08-state-aftale-livscyklus",
@@ -381,7 +496,11 @@
     "aspectRatio": 0.557,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 70877
+=======
+    "bytes": 71257
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-10-activity-core",
@@ -397,7 +516,11 @@
     "aspectRatio": 0.362,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 71993
+=======
+    "bytes": 71982
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-11-sequence-core",
@@ -461,7 +584,11 @@
     "aspectRatio": 0.847,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 63302
+=======
+    "bytes": 63368
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-15-sequence-clinic-platform",
@@ -493,7 +620,11 @@
     "aspectRatio": 2.63,
     "orientation": "landscape",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 72777
+=======
+    "bytes": 72757
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-17-sequence-i18n",
@@ -525,7 +656,11 @@
     "aspectRatio": 0.995,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 59143
+=======
+    "bytes": 58327
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-19-sequence-journal",
@@ -557,7 +692,11 @@
     "aspectRatio": 0.547,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 64596
+=======
+    "bytes": 64593
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-21-sequence-psychotraumatology",
@@ -589,7 +728,11 @@
     "aspectRatio": 0.403,
     "orientation": "portrait",
     "rasterImageCount": 0,
+<<<<<<< HEAD
     "bytes": 68285
+=======
+    "bytes": 68165
+>>>>>>> 3abb71b29745410f0cf5f2a8edf92332b7e2e414
   },
   {
     "slug": "katalog-23-sequence-user",
