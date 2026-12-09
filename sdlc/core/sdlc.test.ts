@@ -2574,18 +2574,20 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       ).toBe(0);
 
       // Cover live verifyWorkspaceAndSync with contracts.openapi.enabled=true (OpenAPI SHA field in Project v2 sync)
+      const verifyLogs: string[] = [];
+      const verifyMutations: Array<Record<string, unknown>> = [];
       await verifyWorkspaceAndSync(
         { rootDir, branch: "feature/12-contract-live" },
         {
           token: "tok-live",
           dryRun: false,
-          log: () => {},
+          log: (m) => verifyLogs.push(m),
           runGh: () => "ok",
-          graphql: async <T>(query: string): Promise<T> => {
+          graphql: async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
             if (query.includes("projectsV2")) {
               return {
-                issueRepo: { issue: { id: "I_12", state: "OPEN" } },
-                projectRepo: {
+                repository: {
+                  issue: { id: "I_12" },
                   projectsV2: {
                     nodes: [
                       {
@@ -2612,9 +2614,16 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
             if (query.includes("addProjectV2ItemById")) {
               return { addProjectV2ItemById: { item: { id: "IT_12" } } } as T;
             }
+            if (query.includes("updateProjectV2ItemFieldValue") && variables) {
+              verifyMutations.push(variables);
+            }
             return { updateProjectV2ItemFieldValue: { projectV2Item: { id: "IT_12" } } } as T;
           },
         }
+      );
+      expect(verifyLogs.some((m) => m.includes("Project v2 sync skipped"))).toBe(false);
+      expect(verifyMutations).toContainEqual(
+        expect.objectContaining({ itemId: "IT_12", fieldId: "F_OA", text: specSha.slice(0, 12) })
       );
 
       // Invalid manifest record -> ok: false + CLI 1
@@ -2666,6 +2675,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       const ghCalls: string[][] = [];
       let projectSyncCalls = 0;
       const liveLogs: string[] = [];
+      const releaseMutations: Array<Record<string, unknown>> = [];
       const liveRecord = await recordContainerRelease(
         {
           rootDir,
@@ -2684,15 +2694,15 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
             }
             return "ok";
           },
-          graphql: async <T>(query: string): Promise<T> => {
+          graphql: async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
             if (query.includes("projectsV2")) {
               projectSyncCalls += 1;
               if (projectSyncCalls > 1) {
                 throw new Error("Simulated Project v2 failure");
               }
               return {
-                issueRepo: { issue: { id: "I_12", state: "OPEN" } },
-                projectRepo: {
+                repository: {
+                  issue: { id: "I_12" },
                   projectsV2: {
                     nodes: [
                       {
@@ -2722,6 +2732,9 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
             if (query.includes("addProjectV2ItemById")) {
               return { addProjectV2ItemById: { item: { id: "IT_12" } } } as T;
             }
+            if (query.includes("updateProjectV2ItemFieldValue") && variables) {
+              releaseMutations.push(variables);
+            }
             return { updateProjectV2ItemFieldValue: { projectV2Item: { id: "IT_12" } } } as T;
           },
         }
@@ -2730,7 +2743,18 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       expect(liveRecord.status).toBe("Released");
       expect(liveRecord.releaseUrl).toBe("https://github.com/7-3-N-3-7/api/releases/tag/v1.2.4");
       expect(ghCalls.some((c) => c[0] === "release" && c[1] === "create" && c.includes(committedSpecAbs))).toBe(true);
+      expect(liveLogs.some((m) => m.includes("Project v2 release sync skipped for Issue #12"))).toBe(false);
       expect(liveLogs.some((m) => m.includes("Project v2 release sync skipped for Issue #42"))).toBe(true);
+      const releasedOptionId = `O_${releaseConfig.projectBoard.statuses.indexOf("Released")}`;
+      expect(releaseMutations).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_ST", optionId: releasedOptionId }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_REL", text: validManifest.version }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_BE", text: validManifest.backend.digest.slice(0, 19) }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_FE", text: validManifest.frontend.digest.slice(0, 19) }),
+          expect.objectContaining({ itemId: "IT_12", fieldId: "F_OA", text: validManifest.openApiSha256.slice(0, 12) }),
+        ])
+      );
 
       // Live staging release returns non-http output -> fallbackUrl + --prerelease flag
       const liveStaging = await recordContainerRelease(
