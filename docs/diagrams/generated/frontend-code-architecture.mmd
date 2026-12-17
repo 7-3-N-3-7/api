@@ -1,0 +1,145 @@
+%% AUTO-GENERATED FROM 7-3-N-3-7/frontend (scripts/generate-code-diagrams.mjs)
+%% Do not edit manually — updated automatically by Docs-as-Code CI/CD.
+classDiagram
+  direction TB
+
+  namespace FrontendCore {
+    class authGateway {
+      <<CoreModule>>
+    }
+    class baseDomainCore {
+      <<CoreModule>>
+      +class BaseApiService
+      +class FrontendDomainException
+      +component DomainGuard
+    }
+    class baseUiCore {
+      <<CoreModule>>
+      +component AuthProvider
+      +component ConfirmActionDialog
+      +component PortalWorkspaceShell
+      +component ProblemAlert
+      +component RoleGuard
+      +hook useAuth()
+      +hook useBaseCrud()
+      +hook useOptionalAuth()
+    }
+    class GeneratedApiTypes {
+      <<OpenAPI_SSOT>>
+      +src/generated/api-types.ts
+    }
+  }
+
+  namespace Slice_Appointment {
+    class AppointmentFeature {
+      <<VerticalSlice>>
+      +view AppointmentFeatureView
+      +view BookingFeatureView
+      +dtos 8 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_Booking {
+    class BookingFeature {
+      <<VerticalSlice>>
+      +view BookingFeatureView
+      +dtos 1 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_Clinic {
+    class ClinicPlatformFeature {
+      <<VerticalSlice>>
+      +view ClientConsentAndProfileView
+      +view ClientMarketplaceView
+      +view ClientPortalWorkspace
+      +view ClinicPlatformFeatureView
+      +view ConnectedPortalWorkspaceShell
+      +view ProfileSettingsWorkspace
+      +dtos 14 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_Finance {
+    class FinanceFeature {
+      <<VerticalSlice>>
+      +view FinanceFeatureView
+      +dtos 12 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_I18n {
+    class I18nFeature {
+      <<VerticalSlice>>
+      +view CachedI18nProvider
+      +view I18nFeatureView
+      +view LanguageSwitcher
+      +hook useI18nCache()
+      +hook useUiLocale()
+      +dtos 2 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_Journal {
+    class JournalFeature {
+      <<VerticalSlice>>
+      +view JournalFeatureView
+      +dtos 5 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_Landing {
+    class LandingFeature {
+      <<VerticalSlice>>
+      +view LandingFeatureView
+    }
+  }
+
+  namespace Slice_Management {
+    class ManagementFeature {
+      <<VerticalSlice>>
+      +view ManagementFeatureView
+      +dtos 1 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_Psychotraumatology {
+    class PsychotraumatologyFeature {
+      <<VerticalSlice>>
+      +view PsychotraumatologyFeatureView
+      +dtos 1 OpenAPI DTOs
+    }
+  }
+
+  namespace Slice_User {
+    class UserFeature {
+      <<VerticalSlice>>
+      +view UserFeatureView
+      +dtos 2 OpenAPI DTOs
+    }
+  }
+
+  baseDomainCore <|-- AppointmentFeature : extends BaseApiService
+  AppointmentFeature --> baseUiCore : useBaseCrud / UI
+  AppointmentFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- ClinicPlatformFeature : extends BaseApiService
+  ClinicPlatformFeature --> baseUiCore : useBaseCrud / UI
+  ClinicPlatformFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- FinanceFeature : extends BaseApiService
+  FinanceFeature --> baseUiCore : useBaseCrud / UI
+  FinanceFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- I18nFeature : extends BaseApiService
+  I18nFeature --> baseUiCore : useBaseCrud / UI
+  I18nFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- JournalFeature : extends BaseApiService
+  JournalFeature --> baseUiCore : useBaseCrud / UI
+  JournalFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- ManagementFeature : extends BaseApiService
+  ManagementFeature --> baseUiCore : useBaseCrud / UI
+  ManagementFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- PsychotraumatologyFeature : extends BaseApiService
+  PsychotraumatologyFeature --> baseUiCore : useBaseCrud / UI
+  PsychotraumatologyFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- UserFeature : extends BaseApiService
+  UserFeature --> baseUiCore : useBaseCrud / UI
+  UserFeature ..> GeneratedApiTypes : imports components

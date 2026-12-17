@@ -1,15 +1,23 @@
 #!/usr/bin/env node
 /**
- * Builds the standalone interactive Pan & Zoom vector diagram viewer
- * (docs/diagrams/diagram-oversigt.html) containing all 40 thesis diagrams:
- *   - 4 Mermaid diagrams in docs/diagrams/
- *   - 14 Mermaid diagrams + 1 PlantUML diagram in infrastructure/diagrams/
- *   - 21 Mermaid catalog diagrams in HOVEDOPGAVE_DIAGRAMMER.md
+ * Builds the standalone interactive Docs-as-Code & Diagrams-as-Code portal
+ * (docs/diagrams/diagram-oversigt.html) hosted on https://7-3-n-3-7.github.io/api/
+ *
+ * Supported engines & sources:
+ *   - Mermaid (MMD): docs/diagrams/*.mmd, infrastructure/diagrams/*.mmd,
+ *                    docs/diagrams/generated/*.mmd, HOVEDOPGAVE_DIAGRAMMER.md
+ *   - PlantUML (PUML): infrastructure/diagrams/backend_class_diagram.puml,
+ *                      docs/diagrams/generated/backend-code-class-diagram.puml
+ *   - Markmap (MARKMAP): docs/mindmaps/*.mm.md (interactive collapsible mindmaps)
+ *   - D2 (D2): docs/diagrams/*.d2 (declarative C4 / container architecture diagrams)
  */
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { Transformer } from "markmap-lib";
 import {
+  DEFAULT_THEME_INIT,
   DIAGRAM_FONT_FAMILY,
   DOCS_DIAGRAMS_DIR,
   EXCLUDED_INFRA_SLUGS,
@@ -21,7 +29,24 @@ import {
   parseKatalogMermaidJobs,
 } from "./render-diagrams-pdf.mjs";
 
+const GITHUB_REPO = "7-3-N-3-7/api";
+const GITHUB_BRANCH = "main";
 const OUT_HTML_PATH = path.join(DOCS_DIAGRAMS_DIR, "diagram-oversigt.html");
+const GENERATED_DIAGRAMS_DIR = path.join(DOCS_DIAGRAMS_DIR, "generated");
+const MINDMAPS_DIR = path.join(ROOT_DIR, "docs", "mindmaps");
+const D3_MIN_JS = path.join(ROOT_DIR, "node_modules", "d3", "dist", "d3.min.js");
+const MARKMAP_VIEW_JS = path.join(
+  ROOT_DIR,
+  "node_modules",
+  "markmap-view",
+  "dist",
+  "browser",
+  "index.js"
+);
+
+const REFRESH_PUML = process.argv.includes("--refresh-puml");
+const REFRESH_D2 = process.argv.includes("--refresh-d2");
+
 const FONT_CSS_PREFIX =
   `svg, foreignObject, foreignObject div, foreignObject span, foreignObject p { font-family: ${DIAGRAM_FONT_FAMILY}; font-size: 14px; line-height: 1.45; } foreignObject { overflow: visible; } * { box-sizing: border-box; } `;
 
@@ -41,6 +66,51 @@ const DOCS_META = {
   "generic-sdlc-architecture": {
     title: "Generisk GitHub SDLC-Framework",
     note: "Arkitekturdiagram over det domæneuafhængige 2-fils SDLC Core (sdlc-domain.ts & sdlc-github.ts), GitHub Projects v2 tilstandsmaskine, træ-isomorfe branches, fælles specs/features/ og 100 % JaCoCo/Istanbul-gates.",
+  },
+};
+
+const GENERATED_META = {
+  "backend-code-class-diagram": {
+    mmdSlug: "autogen-backend-classes",
+    pumlSlug: "autogen-backend-classes-puml",
+    mmdTitle: "Live Backend Klassediagram (Auto-genereret fra Java 17)",
+    mmdNote:
+      "Auto-genereret Mermaid-klassediagram udtrukket direkte fra Java 17-kildekoden i 7-3-N-3-7/backend (Core, Config og alle Vertical Feature Slices inkl. REST-ruter og DTO-kontrakter).",
+    pumlTitle: "Live Backend Klassediagram (Auto-genereret PlantUML)",
+    pumlNote:
+      "Auto-genereret PlantUML-klassediagram udtrukket direkte fra Java 17-kildekoden i 7-3-N-3-7/backend og renderet automatisk i CI.",
+  },
+  "frontend-code-architecture": {
+    mmdSlug: "autogen-frontend-architecture",
+    mmdTitle: "Live Frontend Slice-Arkitektur (Auto-genereret fra TypeScript)",
+    mmdNote:
+      "Auto-genereret Mermaid-diagram udtrukket direkte fra TypeScript/React-kildekoden i 7-3-N-3-7/frontend (2-fils Core, OpenAPI SSOT-typer, eksporterede views og hooks).",
+  },
+};
+
+const MINDMAP_META = {
+  "edujournal-architecture-map": {
+    title: "EduJournal Platform Arkitektur & Tech Stack (Markmap)",
+    note: "Interaktivt, foldbart Markmap-mindmap over hele EduJournal-platformen: Dual-App Frontend, Spring Boot 3.3 Vertical Slices, Polyglot Persistens og GHCR Supply Chain.",
+  },
+  "sdlc-governance-map": {
+    title: "Generisk GitHub SDLC & Quality Gates (Markmap)",
+    note: "Interaktivt Markmap-mindmap over SDLC-frameworket, GitHub Projects v2 tilstande, træ-isomorfe branches, commit-tags og 100 % JaCoCo/Istanbul/OpenAPI-gates.",
+  },
+  "vertical-slices-map": {
+    title: "Vertical Feature Slices & Domæneoversigt (Markmap)",
+    note: "Interaktivt Markmap-mindmap over Core-frameworket og alle 8 indkapslede Vertical Feature Slices med REST-ruter, persistens og frontend-spejling.",
+  },
+  "generated-codebase-map": {
+    title: "Live Codebase Map — Slices, REST, BDD & OpenAPI (Auto-genereret)",
+    note: "Auto-genereret interaktivt Markmap-træ bygget direkte fra live Java-slices, TypeScript-views, OpenAPI 3.1 SSOT og fælles Gherkin .feature-specifikationer.",
+  },
+};
+
+const D2_META = {
+  "c4-system-context": {
+    title: "C4 System Context & Container Arkitektur (D2)",
+    note: "Deklarativt D2 Diagrams-as-Code arkitekturdiagram over aktører, Traefik edge proxy, Next.js Dual-App/BFF, Spring Boot Vertical Slice API, Polyglot Persistens, Keycloak IAM og Vipps/MobilePay.",
   },
 };
 
@@ -156,125 +226,413 @@ function cleanCatalogTitle(heading) {
     .trim();
 }
 
+function buildGithubUrls(relPath) {
+  const fileOnly = relPath.split("#")[0];
+  return {
+    githubBlobUrl: `https://github.com/${GITHUB_REPO}/blob/${GITHUB_BRANCH}/${fileOnly}`,
+    githubEditUrl: `https://github.com/${GITHUB_REPO}/edit/${GITHUB_BRANCH}/${fileOnly}`,
+  };
+}
+
+function escapeInlineScript(code) {
+  return code
+    .replace(/<\/script/gi, "<\\/script")
+    .replace(/<!--/g, "<\\!--");
+}
+
+function stripInjectedDefaultTheme(code) {
+  if (code.startsWith(`${DEFAULT_THEME_INIT}\n`)) {
+    return code.slice(DEFAULT_THEME_INIT.length + 1);
+  }
+  return code;
+}
+
+function extractFirstHeading(markdown, fallback) {
+  const m = markdown.match(/^\s*#\s+(.+)$/m);
+  return m ? m[1].trim() : fallback;
+}
+
 function collectViewerJobs() {
   const jobs = [];
 
-  const docsGroupLabel =
-    "docs/diagrams/ — Kernearkitektur, Generisk SDLC, Full-Stack Symmetri & Double-Loop TDD (4)";
+  // 1. docs/diagrams/*.mmd (4 existing Mermaid diagrams)
   const docsFiles = fs
     .readdirSync(DOCS_DIAGRAMS_DIR)
     .filter((f) => f.endsWith(".mmd"))
     .sort();
+  const docsGroupLabel = `docs/diagrams/ — Kernearkitektur, Generisk SDLC, Full-Stack Symmetri & Double-Loop TDD (${docsFiles.length})`;
   for (const file of docsFiles) {
     const slug = path.basename(file, ".mmd");
     const meta = DOCS_META[slug];
     if (!meta) {
       throw new Error(`Missing DOCS_META entry for docs/diagrams/${file}`);
     }
+    const rawSource = fs.readFileSync(path.join(DOCS_DIAGRAMS_DIR, file), "utf8");
+    const relPath = `docs/diagrams/${file}`;
     jobs.push({
       slug,
       groupId: "docs",
       groupLabel: docsGroupLabel,
-      relPath: `docs/diagrams/${file}`,
+      relPath,
       fileName: `${slug}.svg`,
       type: "MMD",
       title: meta.title,
       note: meta.note,
-      code: injectDefaultThemeIfMissing(
-        fs.readFileSync(path.join(DOCS_DIAGRAMS_DIR, file), "utf8")
-      ),
+      autoGenerated: false,
+      sourceCode: rawSource,
+      code: injectDefaultThemeIfMissing(rawSource),
+      ...buildGithubUrls(relPath),
     });
   }
 
-  const infraGroupLabel =
-    "infrastructure/diagrams/ — Systemarkitektur, UML, Swimlanes, EER & PlantUML (15)";
+  // 2. Auto-generated live code diagrams (Java & TypeScript)
+  if (fs.existsSync(GENERATED_DIAGRAMS_DIR)) {
+    const genItems = [];
+    const beMmd = path.join(GENERATED_DIAGRAMS_DIR, "backend-code-class-diagram.mmd");
+    const bePuml = path.join(GENERATED_DIAGRAMS_DIR, "backend-code-class-diagram.puml");
+    const beSvg = path.join(GENERATED_DIAGRAMS_DIR, "backend-code-class-diagram.svg");
+    const feMmd = path.join(GENERATED_DIAGRAMS_DIR, "frontend-code-architecture.mmd");
+
+    if (fs.existsSync(beMmd)) {
+      const rawSource = fs.readFileSync(beMmd, "utf8");
+      const relPath = "docs/diagrams/generated/backend-code-class-diagram.mmd";
+      genItems.push({
+        slug: GENERATED_META["backend-code-class-diagram"].mmdSlug,
+        relPath,
+        fileName: "autogen-backend-classes.svg",
+        type: "MMD",
+        title: GENERATED_META["backend-code-class-diagram"].mmdTitle,
+        note: GENERATED_META["backend-code-class-diagram"].mmdNote,
+        autoGenerated: true,
+        sourceCode: rawSource,
+        code: injectDefaultThemeIfMissing(rawSource),
+        ...buildGithubUrls(relPath),
+      });
+    }
+    if (fs.existsSync(bePuml)) {
+      const rawSource = fs.readFileSync(bePuml, "utf8");
+      const relPath = "docs/diagrams/generated/backend-code-class-diagram.puml";
+      genItems.push({
+        slug: GENERATED_META["backend-code-class-diagram"].pumlSlug,
+        relPath,
+        fileName: "autogen-backend-classes-puml.svg",
+        type: "PUML",
+        title: GENERATED_META["backend-code-class-diagram"].pumlTitle,
+        note: GENERATED_META["backend-code-class-diagram"].pumlNote,
+        autoGenerated: true,
+        sourceCode: rawSource,
+        pumlPath: bePuml,
+        svgPath: beSvg,
+        ...buildGithubUrls(relPath),
+      });
+    }
+    if (fs.existsSync(feMmd)) {
+      const rawSource = fs.readFileSync(feMmd, "utf8");
+      const relPath = "docs/diagrams/generated/frontend-code-architecture.mmd";
+      genItems.push({
+        slug: GENERATED_META["frontend-code-architecture"].mmdSlug,
+        relPath,
+        fileName: "autogen-frontend-architecture.svg",
+        type: "MMD",
+        title: GENERATED_META["frontend-code-architecture"].mmdTitle,
+        note: GENERATED_META["frontend-code-architecture"].mmdNote,
+        autoGenerated: true,
+        sourceCode: rawSource,
+        code: injectDefaultThemeIfMissing(rawSource),
+        ...buildGithubUrls(relPath),
+      });
+    }
+    if (genItems.length > 0) {
+      const genGroupLabel = `Auto-genereret fra Kildekode — Live Java & TypeScript (${genItems.length})`;
+      for (const item of genItems) {
+        jobs.push({ ...item, groupId: "generated", groupLabel: genGroupLabel });
+      }
+    }
+  }
+
+  // 3. docs/mindmaps/*.mm.md (Interactive Markmap Mindmaps)
+  if (fs.existsSync(MINDMAPS_DIR)) {
+    const mmFiles = fs
+      .readdirSync(MINDMAPS_DIR)
+      .filter((f) => f.endsWith(".mm.md"))
+      .sort();
+    if (mmFiles.length > 0) {
+      const mmGroupLabel = `docs/mindmaps/ — Interaktive Markmap Mindmaps (${mmFiles.length})`;
+      for (const file of mmFiles) {
+        const base = file.replace(/\.mm\.md$/i, "");
+        const slug = `markmap-${base}`;
+        const rawSource = fs.readFileSync(path.join(MINDMAPS_DIR, file), "utf8");
+        const meta = MINDMAP_META[base];
+        const relPath = `docs/mindmaps/${file}`;
+        jobs.push({
+          slug,
+          groupId: "mindmaps",
+          groupLabel: mmGroupLabel,
+          relPath,
+          fileName: `${slug}.svg`,
+          type: "MARKMAP",
+          title: meta ? meta.title : extractFirstHeading(rawSource, base),
+          note: meta
+            ? meta.note
+            : `Interaktivt Markmap-mindmap genereret fra ${relPath}. Klik på noder for at folde grene ind og ud.`,
+          autoGenerated: base.startsWith("generated-"),
+          sourceCode: rawSource,
+          ...buildGithubUrls(relPath),
+        });
+      }
+    }
+  }
+
+  // 4. docs/diagrams/*.d2 (Declarative D2 C4 / Architecture Diagrams)
+  const d2Files = fs
+    .readdirSync(DOCS_DIAGRAMS_DIR)
+    .filter((f) => f.endsWith(".d2"))
+    .sort();
+  if (d2Files.length > 0) {
+    const d2GroupLabel = `docs/diagrams/*.d2 — Moderne D2 / C4 Arkitekturdiagrammer (${d2Files.length})`;
+    for (const file of d2Files) {
+      const slug = path.basename(file, ".d2");
+      const d2Path = path.join(DOCS_DIAGRAMS_DIR, file);
+      const svgPath = path.join(DOCS_DIAGRAMS_DIR, `${slug}.svg`);
+      const rawSource = fs.readFileSync(d2Path, "utf8");
+      const meta = D2_META[slug];
+      const relPath = `docs/diagrams/${file}`;
+      jobs.push({
+        slug,
+        groupId: "d2",
+        groupLabel: d2GroupLabel,
+        relPath,
+        fileName: `${slug}.svg`,
+        type: "D2",
+        title: meta ? meta.title : `${slug} (D2)`,
+        note: meta
+          ? meta.note
+          : `Deklarativt D2 arkitekturdiagram genereret fra ${relPath}.`,
+        autoGenerated: false,
+        sourceCode: rawSource,
+        d2Path,
+        svgPath,
+        ...buildGithubUrls(relPath),
+      });
+    }
+  }
+
+  // 5. infrastructure/diagrams/ — 14 Mermaid + 1 PlantUML (exact original 15 slugs!)
   const infraFiles = fs
     .readdirSync(INFRA_DIAGRAMS_DIR)
     .filter((f) => f.endsWith(".mmd"))
-    .sort();
+    .sort()
+    .filter((f) => !EXCLUDED_INFRA_SLUGS.has(path.basename(f, ".mmd")));
+  const infraGroupLabel = `infrastructure/diagrams/ — Systemarkitektur, UML, Swimlanes, EER & PlantUML (${infraFiles.length + 1})`;
   for (const file of infraFiles) {
     const slug = path.basename(file, ".mmd");
-    if (EXCLUDED_INFRA_SLUGS.has(slug)) continue;
     const meta = INFRA_META[slug];
     if (!meta) {
       throw new Error(`Missing INFRA_META entry for infrastructure/diagrams/${file}`);
     }
+    const rawSource = fs.readFileSync(path.join(INFRA_DIAGRAMS_DIR, file), "utf8");
+    const relPath = `infrastructure/diagrams/${file}`;
     jobs.push({
       slug,
       groupId: "infrastructure",
       groupLabel: infraGroupLabel,
-      relPath: `infrastructure/diagrams/${file}`,
+      relPath,
       fileName: `${slug}.svg`,
       type: "MMD",
       title: meta.title,
       note: meta.note,
-      code: injectDefaultThemeIfMissing(
-        fs.readFileSync(path.join(INFRA_DIAGRAMS_DIR, file), "utf8")
-      ),
+      autoGenerated: false,
+      sourceCode: rawSource,
+      code: injectDefaultThemeIfMissing(rawSource),
+      ...buildGithubUrls(relPath),
     });
   }
 
+  const legacyPumlPath = path.join(INFRA_DIAGRAMS_DIR, "backend_class_diagram.puml");
+  const legacyPumlRel = "infrastructure/diagrams/backend_class_diagram.puml";
   jobs.push({
     slug: "backend_class_diagram",
     groupId: "infrastructure",
     groupLabel: infraGroupLabel,
-    relPath: "infrastructure/diagrams/backend_class_diagram.puml",
+    relPath: legacyPumlRel,
     fileName: "backend_class_diagram.svg",
     type: "PUML",
     title: "Oprindeligt Samlet Backend-Klassediagram (PlantUML)",
     note: "Historisk PlantUML-klassediagram over den oprindelige Package-by-Layer backend-struktur (før Vertical Slice-konsolidering).",
+    autoGenerated: false,
+    sourceCode: fs.readFileSync(legacyPumlPath, "utf8"),
+    pumlPath: legacyPumlPath,
     svgPath: path.join(INFRA_DIAGRAMS_DIR, "backend_class_diagram.svg"),
+    ...buildGithubUrls(legacyPumlRel),
   });
 
-  const katalogGroupLabel =
-    "HOVEDOPGAVE_DIAGRAMMER.md — Bilag 17.4–17.5: CI/CD-Pipeline, Polyglot ER, State & Sekvensdiagrammer (21)";
+  // 6. HOVEDOPGAVE_DIAGRAMMER.md — 21 Catalog Mermaid diagrams (exact original slugs!)
   const katalogJobs = parseKatalogMermaidJobs();
+  const katalogGroupLabel = `HOVEDOPGAVE_DIAGRAMMER.md — Bilag 17.4–17.5: CI/CD-Pipeline, Polyglot ER, State & Sekvensdiagrammer (${katalogJobs.length})`;
   for (const kj of katalogJobs) {
     const note = KATALOG_NOTES[kj.slug];
     if (!note) {
       throw new Error(`Missing KATALOG_NOTES entry for ${kj.slug}`);
     }
+    const relPath = `HOVEDOPGAVE_DIAGRAMMER.md#${kj.slug}`;
     jobs.push({
       slug: kj.slug,
       groupId: "katalog",
       groupLabel: katalogGroupLabel,
-      relPath: `HOVEDOPGAVE_DIAGRAMMER.md#${kj.slug}`,
+      relPath,
       fileName: `${kj.slug}.svg`,
       type: "MMD",
       title: cleanCatalogTitle(kj.title),
       note,
+      autoGenerated: false,
+      sourceCode: stripInjectedDefaultTheme(kj.code),
       code: kj.code,
+      ...buildGithubUrls(relPath),
     });
   }
 
   return jobs;
 }
 
-function loadPlantUmlSvg(svgPath) {
-  if (!fs.existsSync(svgPath)) {
-    throw new Error(`Missing pre-rendered PlantUML SVG at ${svgPath}`);
-  }
-  const raw = fs.readFileSync(svgPath, "utf8");
-  const svgStart = raw.indexOf("<svg");
+function parseSvgDimensions(rawSvg, label) {
+  const svgStart = rawSvg.indexOf("<svg");
   if (svgStart === -1) {
-    throw new Error(`Missing <svg> root in ${svgPath}`);
+    throw new Error(`Missing <svg> root in ${label}`);
   }
-  const cleanSvg = raw.slice(svgStart).trim();
-  const vbMatch = cleanSvg.match(/viewBox="([^"]+)"/i);
-  if (!vbMatch) {
-    throw new Error(`Missing viewBox attribute in ${svgPath}`);
+  const cleanSvg = rawSvg.slice(svgStart).trim();
+  const openTagMatch = cleanSvg.match(/^<svg\b[^>]*>/i);
+  const openTag = openTagMatch ? openTagMatch[0] : "";
+  const vbMatch = openTag.match(/\bviewBox="([^"]+)"/i) || cleanSvg.match(/\bviewBox="([^"]+)"/i);
+  if (vbMatch) {
+    const parts = vbMatch[1].trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && parts.every((n) => Number.isFinite(n)) && parts[2] > 0 && parts[3] > 0) {
+      return {
+        origX: parts[0],
+        origY: parts[1],
+        origW: parts[2],
+        origH: parts[3],
+        rawSvg: cleanSvg,
+      };
+    }
   }
-  const parts = vbMatch[1].trim().split(/[\s,]+/).map(Number);
-  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
-    throw new Error(`Invalid viewBox "${vbMatch[1]}" in ${svgPath}`);
-  }
+  const wMatch = openTag.match(/\bwidth="([0-9.]+)/i);
+  const hMatch = openTag.match(/\bheight="([0-9.]+)/i);
+  const origW = wMatch ? Number(wMatch[1]) : 1200;
+  const origH = hMatch ? Number(hMatch[1]) : 800;
   return {
-    origX: parts[0],
-    origY: parts[1],
-    origW: parts[2],
-    origH: parts[3],
+    origX: 0,
+    origY: 0,
+    origW: Number.isFinite(origW) && origW > 0 ? origW : 1200,
+    origH: Number.isFinite(origH) && origH > 0 ? origH : 800,
     rawSvg: cleanSvg,
   };
+}
+
+function isValidSvg(text) {
+  return (
+    typeof text === "string" &&
+    text.includes("<svg") &&
+    !text.includes("An error has occured") &&
+    !text.includes("Syntax Error?")
+  );
+}
+
+async function resolvePlantUmlSvgForViewer(pumlPath, svgPath) {
+  const needsRender = REFRESH_PUML || !fs.existsSync(svgPath);
+  if (needsRender && fs.existsSync(pumlPath)) {
+    const pumlCode = fs.readFileSync(pumlPath, "utf8");
+
+    // 1. Prefer local plantuml binary (fast, offline, deterministic in CI)
+    try {
+      const res = spawnSync("plantuml", ["-tsvg", "-pipe"], {
+        input: pumlCode,
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+      });
+      if (res.status === 0 && isValidSvg(res.stdout)) {
+        fs.writeFileSync(svgPath, res.stdout, "utf8");
+        return parseSvgDimensions(res.stdout, svgPath);
+      }
+    } catch {
+      // fall through to Kroki / pre-rendered SVG
+    }
+
+    // 2. Fallback to Kroki API
+    try {
+      const response = await fetch("https://kroki.io/plantuml/svg", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        body: pumlCode,
+      });
+      if (response.ok) {
+        const svg = await response.text();
+        if (isValidSvg(svg)) {
+          fs.writeFileSync(svgPath, svg, "utf8");
+          return parseSvgDimensions(svg, svgPath);
+        }
+      }
+    } catch {
+      // fall through to cached sibling SVG
+    }
+  }
+
+  if (!fs.existsSync(svgPath)) {
+    throw new Error(`Missing pre-rendered PlantUML SVG at ${svgPath} (install plantuml or run with Kroki access).`);
+  }
+  const cached = fs.readFileSync(svgPath, "utf8");
+  if (!isValidSvg(cached)) {
+    throw new Error(`Invalid PlantUML SVG at ${svgPath}`);
+  }
+  return parseSvgDimensions(cached, svgPath);
+}
+
+async function resolveD2SvgForViewer(d2Path, svgPath) {
+  const needsRender = REFRESH_D2 || !fs.existsSync(svgPath);
+  if (needsRender && fs.existsSync(d2Path)) {
+    // 1. Prefer local d2 CLI (fast, offline, deterministic in CI)
+    try {
+      const res = spawnSync("d2", ["--pad", "24", d2Path, svgPath], {
+        encoding: "utf8",
+        maxBuffer: 16 * 1024 * 1024,
+      });
+      if (res.status === 0 && fs.existsSync(svgPath)) {
+        const svg = fs.readFileSync(svgPath, "utf8");
+        if (isValidSvg(svg)) {
+          return parseSvgDimensions(svg, svgPath);
+        }
+      }
+    } catch {
+      // fall through
+    }
+
+    // 2. Fallback to Kroki API
+    try {
+      const d2Code = fs.readFileSync(d2Path, "utf8");
+      const response = await fetch("https://kroki.io/d2/svg", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        body: d2Code,
+      });
+      if (response.ok) {
+        const svg = await response.text();
+        if (isValidSvg(svg)) {
+          fs.writeFileSync(svgPath, svg, "utf8");
+          return parseSvgDimensions(svg, svgPath);
+        }
+      }
+    } catch {
+      // fall through to cached sibling SVG
+    }
+  }
+
+  if (!fs.existsSync(svgPath)) {
+    throw new Error(`Missing pre-rendered D2 SVG at ${svgPath} (install d2 CLI or run via Docker terrastruct/d2).`);
+  }
+  const cached = fs.readFileSync(svgPath, "utf8");
+  if (!isValidSvg(cached)) {
+    throw new Error(`Invalid D2 SVG at ${svgPath}`);
+  }
+  return parseSvgDimensions(cached, svgPath);
 }
 
 async function renderMermaidForViewer(page, index, diagramCode) {
@@ -399,7 +757,7 @@ async function renderMermaidForViewer(page, index, diagramCode) {
   );
 }
 
-function buildHtmlDocument(diagrams) {
+function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
   const total = diagrams.length;
   const safeJson = JSON.stringify(diagrams)
     .replace(/</g, "\\u003c")
@@ -407,12 +765,15 @@ function buildHtmlDocument(diagrams) {
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
 
+  const safeD3 = escapeInlineScript(d3Bundle);
+  const safeMarkmapView = escapeInlineScript(markmapViewBundle);
+
   return `<!DOCTYPE html>
 <html lang="da">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Diagramoversigt — Interaktiv Vektorfremviser (${total} diagrammer)</title>
+  <title>EduJournal Docs-as-Code — Diagrammer, PlantUML, Markmap &amp; D2 (${total} visninger)</title>
   <style>
     :root {
       --bg-app: #f8fafc;
@@ -435,6 +796,12 @@ function buildHtmlDocument(diagrams) {
       --mmd-text: #065f46;
       --puml-bg: #f3e8ff;
       --puml-text: #6b21a8;
+      --markmap-bg: #fff7ed;
+      --markmap-text: #c2410c;
+      --d2-bg: #ecfeff;
+      --d2-text: #0e7490;
+      --auto-bg: #eef2ff;
+      --auto-text: #3730a3;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
@@ -462,8 +829,8 @@ function buildHtmlDocument(diagrams) {
     }
 
     .sidebar {
-      width: 340px;
-      min-width: 340px;
+      width: 350px;
+      min-width: 350px;
       height: 100%;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
@@ -491,7 +858,7 @@ function buildHtmlDocument(diagrams) {
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 2px;
     }
 
     .brand-title {
@@ -499,6 +866,12 @@ function buildHtmlDocument(diagrams) {
       font-weight: 700;
       color: var(--text-main);
       letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-bottom: 10px;
     }
 
     .count-pill {
@@ -514,6 +887,7 @@ function buildHtmlDocument(diagrams) {
 
     .search-wrap {
       position: relative;
+      margin-bottom: 8px;
     }
 
     .search-input {
@@ -556,6 +930,36 @@ function buildHtmlDocument(diagrams) {
     .search-clear:hover {
       background: var(--border);
       color: var(--text-main);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .filter-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .filter-chip:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .sidebar-list {
@@ -607,7 +1011,7 @@ function buildHtmlDocument(diagrams) {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .diagram-btn-title {
@@ -617,10 +1021,18 @@ function buildHtmlDocument(diagrams) {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      flex: 1;
     }
 
     .diagram-btn.active .diagram-btn-title {
       color: #1d4ed8;
+    }
+
+    .diagram-btn-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .diagram-btn-sub {
@@ -641,15 +1053,11 @@ function buildHtmlDocument(diagrams) {
       flex-shrink: 0;
     }
 
-    .type-MMD {
-      background: var(--mmd-bg);
-      color: var(--mmd-text);
-    }
-
-    .type-PUML {
-      background: var(--puml-bg);
-      color: var(--puml-text);
-    }
+    .type-MMD { background: var(--mmd-bg); color: var(--mmd-text); }
+    .type-PUML { background: var(--puml-bg); color: var(--puml-text); }
+    .type-MARKMAP { background: var(--markmap-bg); color: var(--markmap-text); }
+    .type-D2 { background: var(--d2-bg); color: var(--d2-text); }
+    .badge-auto { background: var(--auto-bg); color: var(--auto-text); }
 
     .sidebar-footer {
       padding: 10px 12px;
@@ -776,6 +1184,7 @@ function buildHtmlDocument(diagrams) {
       align-items: center;
       gap: 5px;
       white-space: nowrap;
+      text-decoration: none;
       transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
@@ -793,6 +1202,12 @@ function buildHtmlDocument(diagrams) {
       cursor: not-allowed;
     }
 
+    .btn-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #1d4ed8;
+    }
+
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
@@ -802,6 +1217,10 @@ function buildHtmlDocument(diagrams) {
     .btn-primary:hover:not(:disabled) {
       background: #1d4ed8;
       border-color: #1d4ed8;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     .zoom-readout {
@@ -836,9 +1255,18 @@ function buildHtmlDocument(diagrams) {
       flex-shrink: 0;
     }
 
+    .workspace-split {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
     .canvas-stage {
       position: relative;
       flex: 1;
+      min-width: 0;
       min-height: 0;
       background-color: var(--bg-canvas);
       background-image: radial-gradient(var(--dot-canvas) 1px, transparent 1px);
@@ -846,14 +1274,18 @@ function buildHtmlDocument(diagrams) {
       overflow: hidden;
     }
 
-    #canvas-viewport {
+    #canvas-viewport,
+    #markmap-viewport {
       width: 100%;
       height: 100%;
+      overflow: hidden;
+    }
+
+    #canvas-viewport {
       cursor: grab;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      overflow: hidden;
     }
 
     #canvas-viewport.is-grabbing {
@@ -871,6 +1303,111 @@ function buildHtmlDocument(diagrams) {
     #canvas-viewport svg foreignObject p {
       font-family: ${DIAGRAM_FONT_FAMILY};
       line-height: 1.45;
+    }
+
+    #markmap-viewport {
+      background: #ffffff;
+    }
+
+    #markmap-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .markmap {
+      --markmap-max-width: 340px;
+      --markmap-a-color: #2563eb;
+      --markmap-a-hover-color: #1d4ed8;
+      --markmap-code-bg: #f1f5f9;
+      --markmap-code-color: #0f172a;
+      --markmap-highlight-bg: #fef08a;
+      --markmap-table-border: 1px solid currentColor;
+      --markmap-font: 300 14px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --markmap-circle-open-bg: #ffffff;
+      --markmap-text-color: #0f172a;
+      font: var(--markmap-font);
+      color: var(--markmap-text-color);
+    }
+
+    .markmap-link { fill: none; }
+    .markmap-node > circle { cursor: pointer; }
+    .markmap-foreign { display: inline-block; }
+    .markmap-foreign a { color: var(--markmap-a-color); }
+    .markmap-foreign code {
+      padding: 0.15em 0.35em;
+      font-size: 0.88em;
+      color: var(--markmap-code-color);
+      background-color: var(--markmap-code-bg);
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .markmap-foreign strong { font-weight: 700; }
+
+    .source-drawer {
+      width: 440px;
+      min-width: 340px;
+      max-width: 48vw;
+      height: 100%;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-left: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .source-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #020617;
+      flex-wrap: wrap;
+    }
+
+    .source-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 240px;
+    }
+
+    .source-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-dark {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    .source-pre {
+      margin: 0;
+      padding: 14px 16px;
+      flex: 1;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      color: #e2e8f0;
     }
 
     .hint-pill {
@@ -895,9 +1432,14 @@ function buildHtmlDocument(diagrams) {
         bottom: 0;
         box-shadow: var(--shadow-md);
       }
-      .app-shell.sidebar-hidden .sidebar {
-        width: 0;
-        min-width: 0;
+      .source-drawer {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 92vw;
+        max-width: 92vw;
+        box-shadow: var(--shadow-md);
       }
     }
   </style>
@@ -907,18 +1449,27 @@ function buildHtmlDocument(diagrams) {
     <aside class="sidebar" id="sidebar" aria-label="Diagramnavigation">
       <div class="sidebar-top">
         <div class="brand-row">
-          <div class="brand-title">Diagramoversigt</div>
+          <div class="brand-title">EduJournal Docs-as-Code</div>
           <span class="count-pill" id="count-pill">${total} / ${total}</span>
         </div>
+        <div class="brand-sub">Mermaid • PlantUML • Markmap • D2 • Live Codegen</div>
         <div class="search-wrap">
           <input
             type="text"
             id="search-input"
             class="search-input"
-            placeholder="Søg efter diagram eller emne..."
+            placeholder="Søg efter diagram, slice eller emne..."
             autocomplete="off"
           >
           <button type="button" id="search-clear" class="search-clear" title="Ryd søgning" aria-label="Ryd søgning">×</button>
+        </div>
+        <div class="filter-row" id="filter-row" role="group" aria-label="Filtrér efter format">
+          <button type="button" class="filter-chip active" data-filter="ALL">Alle</button>
+          <button type="button" class="filter-chip" data-filter="MMD">MMD</button>
+          <button type="button" class="filter-chip" data-filter="PUML">PUML</button>
+          <button type="button" class="filter-chip" data-filter="MARKMAP">MARKMAP</button>
+          <button type="button" class="filter-chip" data-filter="D2">D2</button>
+          <button type="button" class="filter-chip" data-filter="AUTO">AUTO</button>
         </div>
       </div>
 
@@ -939,6 +1490,7 @@ function buildHtmlDocument(diagrams) {
               <button type="button" class="btn" id="btn-toggle-sidebar" title="Skjul eller vis menu (B)">Skjul menu</button>
               <h1 class="active-title" id="active-title">Indlæser...</h1>
               <span class="type-badge type-MMD" id="active-badge">MMD</span>
+              <span class="type-badge badge-auto hidden" id="active-auto-badge">AUTO</span>
             </div>
             <div class="meta-line">
               <span class="mono-path" id="active-path"></span>
@@ -947,11 +1499,17 @@ function buildHtmlDocument(diagrams) {
           </div>
 
           <div class="toolbar">
-            <div class="btn-group">
+            <div class="btn-group" id="svg-fit-group">
               <button type="button" class="btn" id="btn-fit-all" title="Tilpas hele diagrammet til skærmen (0)">Tilpas skærm</button>
-              <button type="button" class="btn" id="btn-fit-width" title="Tilpas bredden fra toppen (god til høje diagrammer) (W)">Tilpas bredde</button>
-              <button type="button" class="btn" id="btn-fit-height" title="Tilpas højden (god til brede diagrammer) (H)">Tilpas højde</button>
+              <button type="button" class="btn" id="btn-fit-width" title="Tilpas bredden fra toppen (W)">Tilpas bredde</button>
+              <button type="button" class="btn" id="btn-fit-height" title="Tilpas højden (H)">Tilpas højde</button>
               <button type="button" class="btn" id="btn-zoom-100" title="Vis i 100% størrelse (1)">100%</button>
+            </div>
+
+            <div class="btn-group hidden" id="markmap-controls">
+              <button type="button" class="btn" id="btn-mm-fit" title="Tilpas mindmap til skærm (0)">Tilpas skærm</button>
+              <button type="button" class="btn" id="btn-mm-expand" title="Fold alle grene ud">Fold ud</button>
+              <button type="button" class="btn" id="btn-mm-collapse" title="Fold ind til niveau 2">Fold ind</button>
             </div>
 
             <div class="btn-group">
@@ -960,6 +1518,7 @@ function buildHtmlDocument(diagrams) {
               <button type="button" class="btn" id="btn-zoom-in" title="Zoom ind (+)">+</button>
             </div>
 
+            <button type="button" class="btn" id="btn-toggle-source" title="Vis eller skjul rå kildekode (C)">Vis kildekode</button>
             <button type="button" class="btn" id="btn-copy-link" title="Kopiér direkte link til dette diagram">Kopiér link</button>
             <button type="button" class="btn btn-primary" id="btn-download" title="Download aktuelt diagram som vektor-.svg">Download .svg</button>
           </div>
@@ -971,13 +1530,33 @@ function buildHtmlDocument(diagrams) {
         </div>
       </header>
 
-      <div class="canvas-stage">
-        <div id="canvas-viewport" aria-label="Interaktivt diagramlærred"></div>
-        <div class="hint-pill">Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom</div>
+      <div class="workspace-split">
+        <div class="canvas-stage">
+          <div id="canvas-viewport" aria-label="Interaktivt diagramlærred"></div>
+          <div id="markmap-viewport" class="hidden" aria-label="Interaktivt Markmap mindmap">
+            <svg id="markmap-svg" class="markmap"></svg>
+          </div>
+          <div class="hint-pill" id="hint-pill">Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode</div>
+        </div>
+
+        <aside class="source-drawer hidden" id="source-drawer" aria-label="Diagram kildekode">
+          <div class="source-header">
+            <span class="source-path" id="source-path"></span>
+            <div class="source-actions">
+              <button type="button" class="btn btn-dark" id="btn-copy-source">Kopiér kode</button>
+              <a class="btn btn-dark" id="link-github-blob" href="#" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a class="btn btn-dark" id="link-github-edit" href="#" target="_blank" rel="noopener noreferrer">Redigér</a>
+              <button type="button" class="btn btn-dark" id="btn-close-source" aria-label="Luk kildekode">×</button>
+            </div>
+          </div>
+          <pre class="source-pre"><code id="source-code-content"></code></pre>
+        </aside>
       </div>
     </main>
   </div>
 
+  <script>${safeD3}</script>
+  <script>${safeMarkmapView}</script>
   <script>
     const DIAGRAMS = ${safeJson};
 
@@ -985,6 +1564,7 @@ function buildHtmlDocument(diagrams) {
     const sidebarList = document.getElementById('sidebar-list');
     const searchInput = document.getElementById('search-input');
     const searchClear = document.getElementById('search-clear');
+    const filterRow = document.getElementById('filter-row');
     const countPill = document.getElementById('count-pill');
     const navIndexEl = document.getElementById('nav-index');
     const btnPrev = document.getElementById('btn-prev');
@@ -993,23 +1573,45 @@ function buildHtmlDocument(diagrams) {
 
     const activeTitleEl = document.getElementById('active-title');
     const activeBadgeEl = document.getElementById('active-badge');
+    const activeAutoBadgeEl = document.getElementById('active-auto-badge');
     const activePathEl = document.getElementById('active-path');
     const activeDimsEl = document.getElementById('active-dims');
     const activeNoteEl = document.getElementById('active-note');
 
+    const svgFitGroup = document.getElementById('svg-fit-group');
+    const markmapControls = document.getElementById('markmap-controls');
     const btnFitAll = document.getElementById('btn-fit-all');
     const btnFitWidth = document.getElementById('btn-fit-width');
     const btnFitHeight = document.getElementById('btn-fit-height');
     const btnZoom100 = document.getElementById('btn-zoom-100');
+    const btnMmFit = document.getElementById('btn-mm-fit');
+    const btnMmExpand = document.getElementById('btn-mm-expand');
+    const btnMmCollapse = document.getElementById('btn-mm-collapse');
     const btnZoomOut = document.getElementById('btn-zoom-out');
     const btnZoomIn = document.getElementById('btn-zoom-in');
     const zoomReadout = document.getElementById('zoom-readout');
+    const btnToggleSource = document.getElementById('btn-toggle-source');
     const btnCopyLink = document.getElementById('btn-copy-link');
     const btnDownload = document.getElementById('btn-download');
+
     const viewport = document.getElementById('canvas-viewport');
+    const markmapViewport = document.getElementById('markmap-viewport');
+    const markmapSvgEl = document.getElementById('markmap-svg');
+    const hintPill = document.getElementById('hint-pill');
+
+    const sourceDrawer = document.getElementById('source-drawer');
+    const sourcePathEl = document.getElementById('source-path');
+    const sourceCodeContent = document.getElementById('source-code-content');
+    const btnCopySource = document.getElementById('btn-copy-source');
+    const btnCloseSource = document.getElementById('btn-close-source');
+    const linkGithubBlob = document.getElementById('link-github-blob');
+    const linkGithubEdit = document.getElementById('link-github-edit');
 
     let activeIndex = 0;
+    let activeFilter = 'ALL';
     let activeSvg = null;
+    let activeMarkmap = null;
+    let activeMarkmapRoot = null;
     let camX = 0;
     let camY = 0;
     let zoom = 1;
@@ -1019,10 +1621,23 @@ function buildHtmlDocument(diagrams) {
     let dragStartCamX = 0;
     let dragStartCamY = 0;
 
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function engineDisplayName(type) {
+      if (type === 'PUML') return 'PlantUML Vektor';
+      if (type === 'MARKMAP') return 'Markmap Interaktivt Mindmap';
+      if (type === 'D2') return 'D2 Deklarativ Vektor';
+      return 'Mermaid Vektor';
+    }
+
     function getFilteredDiagrams() {
       const q = searchInput.value.trim().toLowerCase();
-      if (!q) return DIAGRAMS;
       return DIAGRAMS.filter((d) => {
+        if (activeFilter === 'AUTO' && !d.autoGenerated) return false;
+        if (activeFilter !== 'ALL' && activeFilter !== 'AUTO' && d.type !== activeFilter) return false;
+        if (!q) return true;
         return (
           d.slug.toLowerCase().includes(q) ||
           d.title.toLowerCase().includes(q) ||
@@ -1043,7 +1658,7 @@ function buildHtmlDocument(diagrams) {
       if (filtered.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'empty-state';
-        empty.textContent = 'Ingen diagrammer matcher søgningen.';
+        empty.textContent = 'Ingen diagrammer matcher filteret.';
         sidebarList.appendChild(empty);
         return;
       }
@@ -1062,14 +1677,38 @@ function buildHtmlDocument(diagrams) {
         btn.type = 'button';
         btn.className = 'diagram-btn' + (item.index === activeIndex ? ' active' : '');
         btn.dataset.index = String(item.index);
-        btn.innerHTML =
-          '<div class="diagram-btn-row">' +
-            '<span class="diagram-btn-title"></span>' +
-            '<span class="type-badge type-' + item.type + '">' + item.type + '</span>' +
-          '</div>' +
-          '<div class="diagram-btn-sub"></div>';
-        btn.querySelector('.diagram-btn-title').textContent = item.title;
-        btn.querySelector('.diagram-btn-sub').textContent = item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
+
+        const row = document.createElement('div');
+        row.className = 'diagram-btn-row';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'diagram-btn-title';
+        titleSpan.textContent = item.title;
+        row.appendChild(titleSpan);
+
+        const badges = document.createElement('span');
+        badges.className = 'diagram-btn-badges';
+        if (item.autoGenerated) {
+          const autoBadge = document.createElement('span');
+          autoBadge.className = 'type-badge badge-auto';
+          autoBadge.textContent = 'AUTO';
+          badges.appendChild(autoBadge);
+        }
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'type-badge type-' + item.type;
+        typeBadge.textContent = item.type;
+        badges.appendChild(typeBadge);
+        row.appendChild(badges);
+
+        const sub = document.createElement('div');
+        sub.className = 'diagram-btn-sub';
+        sub.textContent =
+          item.type === 'MARKMAP'
+            ? item.relPath + ' (Interaktivt træ)'
+            : item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
+
+        btn.appendChild(row);
+        btn.appendChild(sub);
         btn.addEventListener('click', () => selectDiagram(item.index));
         sidebarList.appendChild(btn);
       }
@@ -1085,8 +1724,23 @@ function buildHtmlDocument(diagrams) {
       zoomReadout.textContent = Math.round(zoom * 100) + '%';
     }
 
+    function safeMarkmapFit() {
+      if (!activeMarkmap) return;
+      const rect = activeMarkmap.state && activeMarkmap.state.rect;
+      const box = markmapSvgEl.getBoundingClientRect();
+      if (!rect || box.width <= 0 || box.height <= 0) return;
+      if (!Number.isFinite(rect.x1) || !Number.isFinite(rect.x2) || !Number.isFinite(rect.y1) || !Number.isFinite(rect.y2)) return;
+      if (rect.x2 <= rect.x1 || rect.y2 <= rect.y1) return;
+      activeMarkmap.fit();
+    }
+
     function fitAll() {
       const item = DIAGRAMS[activeIndex];
+      if (item && item.type === 'MARKMAP' && activeMarkmap) {
+        safeMarkmapFit();
+        zoomReadout.textContent = 'FIT';
+        return;
+      }
       const vpW = Math.max(1, viewport.clientWidth);
       const vpH = Math.max(1, viewport.clientHeight);
       const pad = 80;
@@ -1100,6 +1754,7 @@ function buildHtmlDocument(diagrams) {
 
     function fitHeight() {
       const item = DIAGRAMS[activeIndex];
+      if (!item || item.type === 'MARKMAP') return;
       const vpH = Math.max(1, viewport.clientHeight);
       const availH = Math.max(40, vpH - 60);
       zoom = Math.max(0.02, Math.min(availH / item.origH, 4));
@@ -1110,6 +1765,7 @@ function buildHtmlDocument(diagrams) {
 
     function fitWidth() {
       const item = DIAGRAMS[activeIndex];
+      if (!item || item.type === 'MARKMAP') return;
       const vpW = Math.max(1, viewport.clientWidth);
       const availW = Math.max(40, vpW - 60);
       zoom = Math.max(0.02, Math.min(availW / item.origW, 1.25));
@@ -1120,6 +1776,7 @@ function buildHtmlDocument(diagrams) {
 
     function fitReadable() {
       const item = DIAGRAMS[activeIndex];
+      if (!item || item.type === 'MARKMAP') return;
       const vpW = Math.max(1, viewport.clientWidth);
       const vpH = Math.max(1, viewport.clientHeight);
       const allZoom = Math.min(Math.max(40, vpW - 80) / item.origW, Math.max(40, vpH - 80) / item.origH, 1.5);
@@ -1186,6 +1843,55 @@ function buildHtmlDocument(diagrams) {
       zoomAroundPoint(1.0, viewport.clientWidth / 2, viewport.clientHeight / 2);
     }
 
+    function setFoldDepth(node, maxOpenDepth, depth) {
+      if (!node) return;
+      node.payload = node.payload || {};
+      if (maxOpenDepth === null) {
+        node.payload.fold = 0;
+      } else {
+        node.payload.fold = depth >= maxOpenDepth && node.children && node.children.length > 0 ? 1 : 0;
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          setFoldDepth(child, maxOpenDepth, depth + 1);
+        }
+      }
+    }
+
+    function destroyActiveMarkmap() {
+      if (activeMarkmap) {
+        try {
+          if (typeof activeMarkmap.destroy === 'function') {
+            activeMarkmap.destroy();
+          }
+        } catch (_) {}
+        activeMarkmap = null;
+        activeMarkmapRoot = null;
+      }
+      markmapSvgEl.innerHTML = '';
+    }
+
+    function updateSourceDrawerContent(item) {
+      sourcePathEl.textContent = item.relPath;
+      sourceCodeContent.textContent = item.sourceCode || '';
+      linkGithubBlob.href = item.githubBlobUrl || '#';
+      linkGithubEdit.href = item.githubEditUrl || '#';
+    }
+
+    function toggleSourceDrawer(forceOpen) {
+      const willOpen = typeof forceOpen === 'boolean' ? forceOpen : sourceDrawer.classList.contains('hidden');
+      sourceDrawer.classList.toggle('hidden', !willOpen);
+      btnToggleSource.classList.toggle('btn-active', willOpen);
+      btnToggleSource.textContent = willOpen ? 'Skjul kildekode' : 'Vis kildekode';
+      requestAnimationFrame(() => {
+        if (activeMarkmap) {
+          safeMarkmapFit();
+        } else {
+          updateCamera();
+        }
+      });
+    }
+
     function selectDiagram(index) {
       if (index < 0 || index >= DIAGRAMS.length) return;
       activeIndex = index;
@@ -1194,38 +1900,75 @@ function buildHtmlDocument(diagrams) {
       activeTitleEl.textContent = item.title;
       activeBadgeEl.textContent = item.type;
       activeBadgeEl.className = 'type-badge type-' + item.type;
+      activeAutoBadgeEl.classList.toggle('hidden', !item.autoGenerated);
       activePathEl.textContent = item.relPath;
-      activeDimsEl.textContent = (item.type === 'PUML' ? 'PlantUML Vektor' : 'Mermaid Vektor') + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
+      activeDimsEl.textContent =
+        item.type === 'MARKMAP'
+          ? engineDisplayName(item.type) + ' • Klik noder for at folde'
+          : engineDisplayName(item.type) + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
       activeNoteEl.textContent = item.note;
       navIndexEl.textContent = (index + 1) + ' / ' + DIAGRAMS.length;
 
-      const svgStart = item.rawSvg.indexOf('<svg');
-      viewport.innerHTML = svgStart >= 0 ? item.rawSvg.slice(svgStart) : item.rawSvg;
-      activeSvg = viewport.querySelector('svg');
+      updateSourceDrawerContent(item);
+      destroyActiveMarkmap();
 
-      if (activeSvg) {
-        const paper = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        paper.setAttribute('x', String(item.origX - 24));
-        paper.setAttribute('y', String(item.origY - 24));
-        paper.setAttribute('width', String(item.origW + 48));
-        paper.setAttribute('height', String(item.origH + 48));
-        paper.setAttribute('rx', '10');
-        paper.setAttribute('fill', '#FFFFFF');
-        paper.setAttribute('stroke', '#CBD5E1');
-        paper.setAttribute('stroke-width', '1.5');
-        const firstG = activeSvg.querySelector('g');
-        activeSvg.insertBefore(paper, firstG || activeSvg.firstChild);
+      if (item.type === 'MARKMAP') {
+        activeSvg = null;
+        viewport.innerHTML = '';
+        viewport.classList.add('hidden');
+        markmapViewport.classList.remove('hidden');
+        svgFitGroup.classList.add('hidden');
+        markmapControls.classList.remove('hidden');
+        hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Klik node: Fold ind/ud • C: Kildekode';
 
-        activeSvg.style.removeProperty('max-width');
-        activeSvg.style.removeProperty('background');
-        activeSvg.style.removeProperty('background-color');
-        activeSvg.setAttribute('width', '100%');
-        activeSvg.setAttribute('height', '100%');
-        activeSvg.style.width = '100%';
-        activeSvg.style.height = '100%';
-        activeSvg.style.display = 'block';
-        activeSvg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
-        autoFitForeignObjects(activeSvg);
+        activeMarkmapRoot = deepClone(item.markmapRoot);
+        void markmapSvgEl.getBoundingClientRect();
+        activeMarkmap = window.markmap.Markmap.create(
+          markmapSvgEl,
+          { autoFit: false, duration: 150, maxWidth: 340, initialExpandLevel: 3 },
+          activeMarkmapRoot
+        );
+        zoomReadout.textContent = 'FIT';
+        requestAnimationFrame(() => {
+          safeMarkmapFit();
+        });
+      } else {
+        markmapViewport.classList.add('hidden');
+        viewport.classList.remove('hidden');
+        markmapControls.classList.add('hidden');
+        svgFitGroup.classList.remove('hidden');
+        hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode';
+
+        const svgStart = item.rawSvg.indexOf('<svg');
+        viewport.innerHTML = svgStart >= 0 ? item.rawSvg.slice(svgStart) : item.rawSvg;
+        activeSvg = viewport.querySelector('svg');
+
+        if (activeSvg) {
+          const paper = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          paper.setAttribute('x', String(item.origX - 24));
+          paper.setAttribute('y', String(item.origY - 24));
+          paper.setAttribute('width', String(item.origW + 48));
+          paper.setAttribute('height', String(item.origH + 48));
+          paper.setAttribute('rx', '10');
+          paper.setAttribute('fill', '#FFFFFF');
+          paper.setAttribute('stroke', '#CBD5E1');
+          paper.setAttribute('stroke-width', '1.5');
+          const directG = Array.from(activeSvg.children).find((el) => el.tagName && el.tagName.toLowerCase() === 'g');
+          activeSvg.insertBefore(paper, directG || activeSvg.firstChild);
+
+          activeSvg.style.removeProperty('max-width');
+          activeSvg.style.removeProperty('background');
+          activeSvg.style.removeProperty('background-color');
+          activeSvg.setAttribute('width', '100%');
+          activeSvg.setAttribute('height', '100%');
+          activeSvg.style.width = '100%';
+          activeSvg.style.height = '100%';
+          activeSvg.style.display = 'block';
+          activeSvg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+          autoFitForeignObjects(activeSvg);
+        }
+
+        fitReadable();
       }
 
       const buttons = sidebarList.querySelectorAll('.diagram-btn');
@@ -1240,8 +1983,6 @@ function buildHtmlDocument(diagrams) {
       try {
         history.replaceState(null, '', '#' + encodeURIComponent(item.slug));
       } catch (_) {}
-
-      fitReadable();
     }
 
     function stepDiagram(delta) {
@@ -1281,6 +2022,28 @@ function buildHtmlDocument(diagrams) {
           d.fileName === decoded ||
           d.fileName === cleaned
       );
+    }
+
+    async function copyToClipboard(text, btnEl, defaultLabel) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        btnEl.textContent = 'Kopieret!';
+        clearTimeout(btnEl._copyTimer);
+        btnEl._copyTimer = setTimeout(() => {
+          btnEl.textContent = defaultLabel;
+        }, 1600);
+      } catch (_) {}
     }
 
     viewport.addEventListener(
@@ -1338,8 +2101,22 @@ function buildHtmlDocument(diagrams) {
     });
 
     new ResizeObserver(() => {
-      updateCamera();
-    }).observe(viewport);
+      if (activeMarkmap) {
+        safeMarkmapFit();
+      } else {
+        updateCamera();
+      }
+    }).observe(viewport.parentElement);
+
+    filterRow.addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+      activeFilter = chip.dataset.filter || 'ALL';
+      filterRow.querySelectorAll('.filter-chip').forEach((c) => {
+        c.classList.toggle('active', c === chip);
+      });
+      renderSidebar();
+    });
 
     searchInput.addEventListener('input', renderSidebar);
     searchClear.addEventListener('click', () => {
@@ -1355,36 +2132,64 @@ function buildHtmlDocument(diagrams) {
     btnFitWidth.addEventListener('click', fitWidth);
     btnFitHeight.addEventListener('click', fitHeight);
     btnZoom100.addEventListener('click', zoom100);
-    btnZoomIn.addEventListener('click', () => zoomAroundPoint(zoom * 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2));
-    btnZoomOut.addEventListener('click', () => zoomAroundPoint(zoom / 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2));
+    btnMmFit.addEventListener('click', () => {
+      if (activeMarkmap) {
+        safeMarkmapFit();
+        zoomReadout.textContent = 'FIT';
+      }
+    });
+    btnMmExpand.addEventListener('click', () => {
+      if (activeMarkmap && activeMarkmapRoot) {
+        setFoldDepth(activeMarkmapRoot, null, 0);
+        activeMarkmap.setData(activeMarkmapRoot);
+        requestAnimationFrame(safeMarkmapFit);
+      }
+    });
+    btnMmCollapse.addEventListener('click', () => {
+      if (activeMarkmap && activeMarkmapRoot) {
+        setFoldDepth(activeMarkmapRoot, 2, 0);
+        activeMarkmap.setData(activeMarkmapRoot);
+        requestAnimationFrame(safeMarkmapFit);
+      }
+    });
+    btnZoomIn.addEventListener('click', () => {
+      if (activeMarkmap) {
+        activeMarkmap.rescale(1.25);
+        zoomReadout.textContent = 'ZOOM';
+      } else {
+        zoomAroundPoint(zoom * 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2);
+      }
+    });
+    btnZoomOut.addEventListener('click', () => {
+      if (activeMarkmap) {
+        activeMarkmap.rescale(0.8);
+        zoomReadout.textContent = 'ZOOM';
+      } else {
+        zoomAroundPoint(zoom / 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2);
+      }
+    });
 
-    let copyResetTimer = null;
-    btnCopyLink.addEventListener('click', async () => {
-      const url = location.href;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = url;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-        }
-        btnCopyLink.textContent = 'Kopieret!';
-        clearTimeout(copyResetTimer);
-        copyResetTimer = setTimeout(() => {
-          btnCopyLink.textContent = 'Kopiér link';
-        }, 1600);
-      } catch (_) {}
+    btnToggleSource.addEventListener('click', () => toggleSourceDrawer());
+    btnCloseSource.addEventListener('click', () => toggleSourceDrawer(false));
+    btnCopyLink.addEventListener('click', () => copyToClipboard(location.href, btnCopyLink, 'Kopiér link'));
+    btnCopySource.addEventListener('click', () => {
+      const item = DIAGRAMS[activeIndex];
+      copyToClipboard(item ? item.sourceCode || '' : '', btnCopySource, 'Kopiér kode');
     });
 
     btnDownload.addEventListener('click', () => {
       const item = DIAGRAMS[activeIndex];
-      const blob = new Blob([item.rawSvg], { type: 'image/svg+xml;charset=utf-8' });
+      let svgContent = item.rawSvg || '';
+      if (item.type === 'MARKMAP') {
+        const clone = markmapSvgEl.cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        styleEl.textContent =
+          '.markmap-link{fill:none}.markmap-foreign{display:inline-block;font:300 14px/20px Arial,sans-serif;color:#0f172a}.markmap-foreign code{background:#f1f5f9;padding:1px 4px;border-radius:4px}';
+        clone.insertBefore(styleEl, clone.firstChild);
+        svgContent = new XMLSerializer().serializeToString(clone);
+      }
+      const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1408,7 +2213,9 @@ function buildHtmlDocument(diagrams) {
         return;
       }
 
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      if (e.key === 'Escape' && !sourceDrawer.classList.contains('hidden')) {
+        toggleSourceDrawer(false);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
         e.preventDefault();
         stepDiagram(-1);
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -1416,10 +2223,10 @@ function buildHtmlDocument(diagrams) {
         stepDiagram(1);
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
-        zoomAroundPoint(zoom * 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2);
+        btnZoomIn.click();
       } else if (e.key === '-' || e.key === '_') {
         e.preventDefault();
-        zoomAroundPoint(zoom / 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2);
+        btnZoomOut.click();
       } else if (e.key === '0') {
         e.preventDefault();
         fitAll();
@@ -1435,6 +2242,9 @@ function buildHtmlDocument(diagrams) {
       } else if (e.key === 'b' || e.key === 'B') {
         e.preventDefault();
         toggleSidebar();
+      } else if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        toggleSourceDrawer();
       }
     });
 
@@ -1455,13 +2265,23 @@ function buildHtmlDocument(diagrams) {
 }
 
 async function main() {
-  if (!fs.existsSync(MERMAID_MIN_JS)) {
-    throw new Error(`Missing Mermaid bundle at ${MERMAID_MIN_JS}. Run 'npm install' first.`);
+  for (const [label, filePath] of [
+    ["Mermaid bundle", MERMAID_MIN_JS],
+    ["D3 bundle", D3_MIN_JS],
+    ["Markmap view bundle", MARKMAP_VIEW_JS],
+  ]) {
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`Missing ${label} at ${filePath}. Run 'npm install' first.`);
+    }
   }
-  const mermaidJsContent = fs.readFileSync(MERMAID_MIN_JS, "utf8");
-  const jobs = collectViewerJobs();
 
-  console.log(`Building interactive diagram viewer with ${jobs.length} diagrams...`);
+  const mermaidJsContent = fs.readFileSync(MERMAID_MIN_JS, "utf8");
+  const d3Bundle = fs.readFileSync(D3_MIN_JS, "utf8");
+  const markmapViewBundle = fs.readFileSync(MARKMAP_VIEW_JS, "utf8");
+  const markmapTransformer = new Transformer();
+
+  const jobs = collectViewerJobs();
+  console.log(`Building interactive Docs-as-Code portal with ${jobs.length} items...`);
 
   const browser = await launchBrowser();
   const context = await browser.newContext({ deviceScaleFactor: 1 });
@@ -1507,33 +2327,72 @@ async function main() {
     for (let i = 0; i < jobs.length; i++) {
       const job = jobs[i];
       try {
-        let rendered;
-        if (job.type === "PUML") {
-          rendered = loadPlantUmlSvg(job.svgPath);
+        let entry;
+        if (job.type === "MARKMAP") {
+          const { root } = markmapTransformer.transform(job.sourceCode);
+          if (!root || !root.content) {
+            throw new Error(`Markmap transform returned empty root for ${job.relPath}`);
+          }
+          entry = {
+            index: i,
+            slug: job.slug,
+            groupId: job.groupId,
+            groupLabel: job.groupLabel,
+            relPath: job.relPath,
+            fileName: job.fileName,
+            type: job.type,
+            title: job.title,
+            note: job.note,
+            autoGenerated: Boolean(job.autoGenerated),
+            sourceCode: job.sourceCode,
+            githubBlobUrl: job.githubBlobUrl,
+            githubEditUrl: job.githubEditUrl,
+            origX: 0,
+            origY: 0,
+            origW: 1200,
+            origH: 760,
+            rawSvg: "",
+            markmapRoot: root,
+          };
+          console.log(
+            `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (MARKMAP, children=${(root.children || []).length})`
+          );
         } else {
-          rendered = await renderMermaidForViewer(page, i, job.code);
+          let rendered;
+          if (job.type === "PUML") {
+            rendered = await resolvePlantUmlSvgForViewer(job.pumlPath, job.svgPath);
+          } else if (job.type === "D2") {
+            rendered = await resolveD2SvgForViewer(job.d2Path, job.svgPath);
+          } else {
+            rendered = await renderMermaidForViewer(page, i, job.code);
+          }
+
+          entry = {
+            index: i,
+            slug: job.slug,
+            groupId: job.groupId,
+            groupLabel: job.groupLabel,
+            relPath: job.relPath,
+            fileName: job.fileName,
+            type: job.type,
+            title: job.title,
+            note: job.note,
+            autoGenerated: Boolean(job.autoGenerated),
+            sourceCode: job.sourceCode,
+            githubBlobUrl: job.githubBlobUrl,
+            githubEditUrl: job.githubEditUrl,
+            origX: rendered.origX,
+            origY: rendered.origY,
+            origW: rendered.origW,
+            origH: rendered.origH,
+            rawSvg: rendered.rawSvg,
+          };
+          console.log(
+            `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (${job.type}, ${Math.round(rendered.origW)}x${Math.round(rendered.origH)})`
+          );
         }
 
-        diagrams.push({
-          index: i,
-          slug: job.slug,
-          groupId: job.groupId,
-          groupLabel: job.groupLabel,
-          relPath: job.relPath,
-          fileName: job.fileName,
-          type: job.type,
-          title: job.title,
-          note: job.note,
-          origX: rendered.origX,
-          origY: rendered.origY,
-          origW: rendered.origW,
-          origH: rendered.origH,
-          rawSvg: rendered.rawSvg,
-        });
-
-        console.log(
-          `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (${job.type}, ${Math.round(rendered.origW)}x${Math.round(rendered.origH)})`
-        );
+        diagrams.push(entry);
       } catch (err) {
         console.error(
           `[${String(i + 1).padStart(2, "0")}/${jobs.length}] ERR ${job.slug}: ${err.message}`
@@ -1551,7 +2410,7 @@ async function main() {
     throw new Error(`Failed to render ${errors.length} diagram(s): ${errors.map((e) => e.slug).join(", ")}`);
   }
 
-  const html = buildHtmlDocument(diagrams);
+  const html = buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle);
   fs.writeFileSync(OUT_HTML_PATH, html, "utf8");
   console.log(`\nWrote ${path.relative(ROOT_DIR, OUT_HTML_PATH)} (${diagrams.length} diagrams, ${html.length} bytes).`);
 }

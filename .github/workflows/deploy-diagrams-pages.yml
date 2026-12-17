@@ -1,16 +1,54 @@
 name: Deploy Diagram Viewer to GitHub Pages
 
 on:
+  pull_request:
+    branches: ["dev", "main"]
+    paths:
+      - "docs/diagrams/**/*.mmd"
+      - "docs/diagrams/**/*.puml"
+      - "docs/diagrams/**/*.d2"
+      - "docs/mindmaps/**/*.mm.md"
+      - "infrastructure/diagrams/**/*.mmd"
+      - "infrastructure/diagrams/**/*.puml"
+      - "HOVEDOPGAVE_DIAGRAMMER.md"
+      - "scripts/build-diagram-viewer.mjs"
+      - "scripts/generate-code-diagrams.mjs"
+      - "scripts/render-diagrams-pdf.mjs"
+      - "scripts/validate-diagram-viewer.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-diagrams-pages.yml"
   push:
     branches: ["main"]
     paths:
+      - "docs/diagrams/**/*.mmd"
+      - "docs/diagrams/**/*.puml"
+      - "docs/diagrams/**/*.d2"
       - "docs/diagrams/diagram-oversigt.html"
       - "docs/index.html"
+      - "docs/mindmaps/**/*.mm.md"
+      - "infrastructure/diagrams/**/*.mmd"
+      - "infrastructure/diagrams/**/*.puml"
+      - "HOVEDOPGAVE_DIAGRAMMER.md"
+      - "scripts/build-diagram-viewer.mjs"
+      - "scripts/generate-code-diagrams.mjs"
+      - "scripts/render-diagrams-pdf.mjs"
+      - "scripts/validate-diagram-viewer.mjs"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/deploy-diagrams-pages.yml"
+  repository_dispatch:
+    types: [diagrams-rebuild]
   workflow_dispatch:
+    inputs:
+      refresh_external_renderers:
+        description: "Re-render PlantUML & D2 SVGs from source"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -19,42 +57,84 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Publish Interactive Diagram Viewer
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build-and-validate:
+    name: Build & Validate Docs-as-Code Portal (Mermaid, PlantUML, Markmap, D2)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout control-plane repository (7-3-N-3-7/api)
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Validate diagram viewer HTML
+      - name: Checkout Backend Repository for Live Code Diagrams (7-3-N-3-7/backend)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: 7-3-N-3-7/backend
+          ref: main
+          path: backend
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Checkout Frontend Repository for Live Code Diagrams (7-3-N-3-7/frontend)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: 7-3-N-3-7/frontend
+          ref: main
+          path: frontend
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install Docs-as-Code dependencies
+        run: npm ci
+
+      - name: Install Chromium, Fonts, PlantUML, Graphviz & D2 CLI
         run: |
-          node -e '
-            const fs = require("fs");
-            const vm = require("vm");
-            const html = fs.readFileSync("docs/diagrams/diagram-oversigt.html", "utf8");
-            if (/^(<<<<<<<|=======|>>>>>>>)/m.test(html)) {
-              throw new Error("Git merge conflict markers found in docs/diagrams/diagram-oversigt.html");
-            }
-            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-            if (scripts.length === 0) {
-              throw new Error("No <script> block found in docs/diagrams/diagram-oversigt.html");
-            }
-            for (const [, code] of scripts) {
-              new vm.Script(code, { filename: "docs/diagrams/diagram-oversigt.html" });
-            }
-            const m = html.match(/const DIAGRAMS = (\[[\s\S]*?\]);/);
-            if (!m) throw new Error("Missing DIAGRAMS payload");
-            const diagrams = JSON.parse(m[1]);
-            if (!Array.isArray(diagrams) || diagrams.length === 0) {
-              throw new Error("DIAGRAMS payload is empty");
-            }
-            console.log(`Validated docs/diagrams/diagram-oversigt.html (${diagrams.length} diagrams, 0 syntax/conflict errors).`);
-          '
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation fonts-noto-core plantuml graphviz
+          npx playwright-core install --with-deps chromium
+          curl -fsSL https://d2lang.com/install.sh | sh -s --
+
+      - name: Auto-Generate Live Java & TypeScript Code Diagrams + Codebase Markmap
+        run: npm run diagrams:generate
+
+      - name: Build Interactive Docs-as-Code Portal (Mermaid + PlantUML + Markmap + D2)
+        env:
+          REFRESH_RENDERERS: ${{ inputs.refresh_external_renderers != false && 'true' || 'false' }}
+        run: |
+          if [ "$REFRESH_RENDERERS" = "true" ]; then
+            node scripts/build-diagram-viewer.mjs --refresh-puml --refresh-d2
+          else
+            node scripts/build-diagram-viewer.mjs
+          fi
+
+      - name: Validate Portal HTML, Scripts & Headless Chromium Smoke Tests
+        run: node scripts/validate-diagram-viewer.mjs --browser
+
+      - name: Auto-Commit Rebuilt Viewer & Generated Diagrams to main
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            docs/diagrams/diagram-oversigt.html \
+            docs/diagrams/generated/ \
+            docs/mindmaps/generated-codebase-map.mm.md
+          git add docs/diagrams/*.svg infrastructure/diagrams/*.svg 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(diagrams): auto-rebuild Docs-as-Code viewer and generated diagrams [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No generated diagram changes to commit."
+          fi
 
       - name: Assemble GitHub Pages site artifact
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p _site/diagrams
           cp docs/diagrams/diagram-oversigt.html _site/index.html
@@ -62,13 +142,24 @@ jobs:
           touch _site/.nojekyll
 
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
+  deploy:
+    name: Publish Docs-as-Code Portal to GitHub Pages
+    needs: [build-and-validate]
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

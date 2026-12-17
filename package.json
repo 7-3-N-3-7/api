@@ -4,7 +4,10 @@
   "private": true,
   "description": "EduJournal Control-Plane & Generic GitHub SDLC Framework",
   "scripts": {
+    "diagrams:generate": "node scripts/generate-code-diagrams.mjs",
     "diagrams:html": "node scripts/build-diagram-viewer.mjs",
+    "diagrams:all": "npm run diagrams:generate && npm run diagrams:html",
+    "diagrams:validate": "node scripts/validate-diagram-viewer.mjs",
     "diagrams:pdf": "node scripts/render-diagrams-pdf.mjs",
     "sdlc:bootstrap": "node scripts/run-sdlc.mjs bootstrap",
     "sdlc:sync-issue": "node scripts/run-sdlc.mjs sync-issue",
@@ -20,6 +23,10 @@
     "sdlc:rollback-plan": "node scripts/run-sdlc.mjs rollback-plan"
   },
   "devDependencies": {
-    "mermaid": "^12.3.0"
+    "d3": "^7.9.0",
+    "markmap-lib": "^0.18.12",
+    "markmap-view": "^0.18.12",
+    "mermaid": "^12.3.0",
+    "playwright-core": "^1.50.0"
   }
 }
