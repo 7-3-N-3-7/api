@@ -242,7 +242,27 @@ function hasVectorContent(pdfBuffer) {
 
 export async function launchBrowser() {
   const require = createRequire(import.meta.url);
-  const { chromium } = require(path.join(ROOT_DIR, "frontend", "node_modules", "playwright", "index.js"));
+  const playwrightCandidates = [
+    "playwright-core",
+    "playwright",
+    path.join(ROOT_DIR, "frontend", "node_modules", "playwright", "index.js"),
+  ];
+  let chromium;
+  let loadErr;
+  for (const modPath of playwrightCandidates) {
+    try {
+      const mod = require(modPath);
+      if (mod?.chromium) {
+        chromium = mod.chromium;
+        break;
+      }
+    } catch (err) {
+      loadErr = err;
+    }
+  }
+  if (!chromium) {
+    throw loadErr ?? new Error("Unable to resolve playwright-core or playwright module.");
+  }
   const candidates = [
     undefined,
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",

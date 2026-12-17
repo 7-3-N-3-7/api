@@ -1,0 +1,243 @@
+@startuml
+' AUTO-GENERATED FROM 7-3-N-3-7/backend (scripts/generate-code-diagrams.mjs)
+title EduJournal Backend — Live Java 17 Vertical Slice Class Diagram
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #94A3B8
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2563EB
+  HeaderBackgroundColor #EFF6FF
+}
+
+package "com.platform.core" #EFF6FF {
+  interface HasId <<Core>>
+  interface Identifiable <<Core>>
+  interface BaseRepository <<Core>>
+  enum ErrorCode <<Core>>
+  abstract class DomainException <<Core>>
+  abstract class BaseService <<Core>>
+  abstract class BaseController <<Core>>
+  abstract class GlobalExceptionHandler <<Core>>
+}
+
+package "com.platform.config" #FEFCE8 {
+  class OpenApiConfig <<Config>>
+  class PlatformCacheService <<Service>>
+  class PlatformEventService <<Service>>
+  class SecurityConfig <<Config>>
+}
+
+package "com.platform.features.appointment" #ECFDF5 {
+  class Appointment <<Entity>> {
+  }
+  class TimefoldBookingService <<Service>> {
+  }
+  interface AppointmentPort <<Port>> {
+  }
+  interface AppointmentRepository <<Repository>> {
+  }
+  class AppointmentService <<Service>> {
+  }
+  class AppointmentController <<Controller>> {
+    route: /api/v1/appointments
+    dtos: 5 record contracts
+  }
+}
+
+package "com.platform.features.clinic" #ECFDF5 {
+  class ClientProfile <<Entity>> {
+  }
+  class Organisation <<Entity>> {
+  }
+  class ProviderProfile <<Entity>> {
+  }
+  class Service <<Entity>> {
+  }
+  class ClientTherapistHandshake <<Entity>> {
+  }
+  interface ProviderProfilePort <<Port>> {
+  }
+  interface HandshakePort <<Port>> {
+  }
+  interface ServiceLookupPort <<Port>> {
+  }
+  interface ClientProfileRepository <<Repository>> {
+  }
+  interface OrganisationRepository <<Repository>> {
+  }
+  interface ProviderProfileRepository <<Repository>> {
+  }
+  interface ServiceRepository <<Repository>> {
+  }
+  interface HandshakeRepository <<Repository>> {
+  }
+  class ClinicPlatformService <<Service>> {
+  }
+  class ClinicPlatformController <<Controller>> {
+    route: /api/v1
+    dtos: 19 record contracts
+  }
+}
+
+package "com.platform.features.finance" #ECFDF5 {
+  class FinanceGitService <<Service>> {
+  }
+  class FineractClient <<Service>> {
+  }
+  class KillBillClient <<Service>> {
+  }
+  class VippsMobilePayOsgiPlugin <<Service>> {
+  }
+  class FinanceService <<Service>> {
+  }
+  class FinanceController <<Controller>> {
+    route: /api/v1/finance
+    dtos: 30 record contracts
+  }
+}
+
+package "com.platform.features.i18n" #ECFDF5 {
+  class I18nDictionary <<Entity>> {
+  }
+  interface I18nDictionaryRepository <<Repository>> {
+  }
+  class I18nService <<Service>> {
+  }
+  class I18nController <<Controller>> {
+    route: /api/v1/i18n
+    dtos: 9 record contracts
+  }
+}
+
+package "com.platform.features.journal" #ECFDF5 {
+  class JournalEntry <<Entity>> {
+  }
+  class TherapistClinicalNote <<Entity>> {
+  }
+  class TherapistNote <<Entity>> {
+  }
+  class JournalGitService <<Service>> {
+  }
+  interface JournalPort <<Port>> {
+  }
+  interface JournalEntryRepository <<Repository>> {
+  }
+  interface TherapistClinicalNoteRepository <<Repository>> {
+  }
+  interface TherapistNoteRepository <<Repository>> {
+  }
+  class JournalService <<Service>> {
+  }
+  class JournalController <<Controller>> {
+    route: /api/v1/journals
+    dtos: 8 record contracts
+  }
+}
+
+package "com.platform.features.management" #ECFDF5 {
+  class ManagementKpi <<Entity>> {
+  }
+  interface ManagementKpiRepository <<Repository>> {
+  }
+  class ManagementKpiService <<Service>> {
+  }
+  class ManagementController <<Controller>> {
+    route: /api/v1/management/kpis
+    dtos: 1 record contracts
+  }
+}
+
+package "com.platform.features.psychotraumatology" #ECFDF5 {
+  class PsychotraumatologyTest <<Entity>> {
+  }
+  interface PsychotraumatologyPort <<Port>> {
+  }
+  interface PsychotraumatologyTestRepository <<Repository>> {
+  }
+  class PsychotraumatologyService <<Service>> {
+  }
+  class PsychotraumatologyController <<Controller>> {
+    route: /api/v1/psychotraumatology/tests
+    dtos: 1 record contracts
+  }
+}
+
+package "com.platform.features.user" #ECFDF5 {
+  class UserEntity <<Entity>> {
+  }
+  interface UserRepository <<Repository>> {
+  }
+  class UserService <<Service>> {
+  }
+  class UserController <<Controller>> {
+    route: /api/users
+    route: /api/v1/users
+    dtos: 4 record contracts
+  }
+  class ProfileController <<Controller>> {
+    route: /api/v1/user
+    dtos: 4 record contracts
+  }
+  class PublicHealthController <<Controller>> {
+    route: /api/v1/public
+    dtos: 4 record contracts
+  }
+  class SecureDataController <<Controller>> {
+    route: /api/v1/secure-data
+    dtos: 4 record contracts
+  }
+}
+
+AppointmentPort <|-- AppointmentRepository
+BaseController <|-- AppointmentController
+BaseController <|-- ClinicPlatformController
+BaseController <|-- JournalController
+BaseController <|-- ManagementController
+BaseController <|-- PsychotraumatologyController
+BaseController <|-- UserController
+BaseRepository <|-- AppointmentRepository
+BaseRepository <|-- ClientProfileRepository
+BaseRepository <|-- HandshakeRepository
+BaseRepository <|-- JournalEntryRepository
+BaseRepository <|-- ManagementKpiRepository
+BaseRepository <|-- OrganisationRepository
+BaseRepository <|-- ProviderProfileRepository
+BaseRepository <|-- PsychotraumatologyTestRepository
+BaseRepository <|-- ServiceRepository
+BaseRepository <|-- TherapistClinicalNoteRepository
+BaseRepository <|-- TherapistNoteRepository
+BaseRepository <|-- UserRepository
+BaseService <|-- AppointmentService
+BaseService <|-- ClinicPlatformService
+BaseService <|-- JournalService
+BaseService <|-- ManagementKpiService
+BaseService <|-- PsychotraumatologyService
+BaseService <|-- UserService
+HandshakePort <|-- HandshakeRepository
+HasId <|-- Identifiable
+Identifiable <|.. Appointment
+Identifiable <|.. ClientProfile
+Identifiable <|.. ClientTherapistHandshake
+Identifiable <|.. I18nDictionary
+Identifiable <|.. JournalEntry
+Identifiable <|.. ManagementKpi
+Identifiable <|.. Organisation
+Identifiable <|.. ProviderProfile
+Identifiable <|.. PsychotraumatologyTest
+Identifiable <|.. Service
+Identifiable <|.. TherapistClinicalNote
+Identifiable <|.. TherapistNote
+Identifiable <|.. UserEntity
+JournalPort <|-- JournalEntryRepository
+ProviderProfilePort <|-- ProviderProfileRepository
+PsychotraumatologyPort <|-- PsychotraumatologyTestRepository
+ServiceLookupPort <|-- ServiceRepository
+
+@enduml

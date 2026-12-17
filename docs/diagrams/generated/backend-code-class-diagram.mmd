@@ -1,0 +1,310 @@
+%% AUTO-GENERATED FROM 7-3-N-3-7/backend (scripts/generate-code-diagrams.mjs)
+%% Do not edit manually — updated automatically by Docs-as-Code CI/CD.
+classDiagram
+  direction TB
+
+  namespace Core {
+    class HasId {
+      <<interface>>
+    }
+    class Identifiable {
+      <<interface>>
+    }
+    class BaseRepository {
+      <<interface>>
+    }
+    class ErrorCode {
+      <<enumeration>>
+    }
+    class DomainException {
+      <<abstract>>
+    }
+    class BaseService {
+      <<abstract>>
+    }
+    class BaseController {
+      <<abstract>>
+    }
+    class GlobalExceptionHandler {
+      <<RestControllerAdvice>>
+    }
+  }
+
+  namespace Config {
+    class OpenApiConfig {
+      <<Config>>
+    }
+    class PlatformCacheService {
+      <<Service>>
+    }
+    class PlatformEventService {
+      <<Service>>
+    }
+    class SecurityConfig {
+      <<Config>>
+    }
+  }
+
+  namespace Slice_Appointment {
+    class Appointment {
+      <<Entity>>
+    }
+    class TimefoldBookingService {
+      <<Service>>
+    }
+    class AppointmentPort {
+      <<Port>>
+    }
+    class AppointmentRepository {
+      <<Repository>>
+    }
+    class AppointmentService {
+      <<Service>>
+    }
+    class AppointmentController {
+      <<Controller>>
+      +route /api/v1/appointments
+      +dtos 5 record contracts
+    }
+  }
+
+  namespace Slice_Clinic {
+    class ClientProfile {
+      <<Entity>>
+    }
+    class Organisation {
+      <<Entity>>
+    }
+    class ProviderProfile {
+      <<Entity>>
+    }
+    class Service {
+      <<Entity>>
+    }
+    class ClientTherapistHandshake {
+      <<Entity>>
+    }
+    class ProviderProfilePort {
+      <<Port>>
+    }
+    class HandshakePort {
+      <<Port>>
+    }
+    class ServiceLookupPort {
+      <<Port>>
+    }
+    class ClientProfileRepository {
+      <<Repository>>
+    }
+    class OrganisationRepository {
+      <<Repository>>
+    }
+    class ProviderProfileRepository {
+      <<Repository>>
+    }
+    class ServiceRepository {
+      <<Repository>>
+    }
+    class HandshakeRepository {
+      <<Repository>>
+    }
+    class ClinicPlatformService {
+      <<Service>>
+    }
+    class ClinicPlatformController {
+      <<Controller>>
+      +route /api/v1
+      +dtos 19 record contracts
+    }
+  }
+
+  namespace Slice_Finance {
+    class FinanceGitService {
+      <<Service>>
+    }
+    class FineractClient {
+      <<Service>>
+    }
+    class KillBillClient {
+      <<Service>>
+    }
+    class VippsMobilePayOsgiPlugin {
+      <<Service>>
+    }
+    class FinanceService {
+      <<Service>>
+    }
+    class FinanceController {
+      <<Controller>>
+      +route /api/v1/finance
+      +dtos 30 record contracts
+    }
+  }
+
+  namespace Slice_I18n {
+    class I18nDictionary {
+      <<Entity>>
+    }
+    class I18nDictionaryRepository {
+      <<Repository>>
+    }
+    class I18nService {
+      <<Service>>
+    }
+    class I18nController {
+      <<Controller>>
+      +route /api/v1/i18n
+      +dtos 9 record contracts
+    }
+  }
+
+  namespace Slice_Journal {
+    class JournalEntry {
+      <<Entity>>
+    }
+    class TherapistClinicalNote {
+      <<Entity>>
+    }
+    class TherapistNote {
+      <<Entity>>
+    }
+    class JournalGitService {
+      <<Service>>
+    }
+    class JournalPort {
+      <<Port>>
+    }
+    class JournalEntryRepository {
+      <<Repository>>
+    }
+    class TherapistClinicalNoteRepository {
+      <<Repository>>
+    }
+    class TherapistNoteRepository {
+      <<Repository>>
+    }
+    class JournalService {
+      <<Service>>
+    }
+    class JournalController {
+      <<Controller>>
+      +route /api/v1/journals
+      +dtos 8 record contracts
+    }
+  }
+
+  namespace Slice_Management {
+    class ManagementKpi {
+      <<Entity>>
+    }
+    class ManagementKpiRepository {
+      <<Repository>>
+    }
+    class ManagementKpiService {
+      <<Service>>
+    }
+    class ManagementController {
+      <<Controller>>
+      +route /api/v1/management/kpis
+      +dtos 1 record contracts
+    }
+  }
+
+  namespace Slice_Psychotraumatology {
+    class PsychotraumatologyTest {
+      <<Entity>>
+    }
+    class PsychotraumatologyPort {
+      <<Port>>
+    }
+    class PsychotraumatologyTestRepository {
+      <<Repository>>
+    }
+    class PsychotraumatologyService {
+      <<Service>>
+    }
+    class PsychotraumatologyController {
+      <<Controller>>
+      +route /api/v1/psychotraumatology/tests
+      +dtos 1 record contracts
+    }
+  }
+
+  namespace Slice_User {
+    class UserEntity {
+      <<Entity>>
+    }
+    class UserRepository {
+      <<Repository>>
+    }
+    class UserService {
+      <<Service>>
+    }
+    class UserController {
+      <<Controller>>
+      +route /api/users
+      +route /api/v1/users
+      +dtos 4 record contracts
+    }
+    class ProfileController {
+      <<Controller>>
+      +route /api/v1/user
+      +dtos 4 record contracts
+    }
+    class PublicHealthController {
+      <<Controller>>
+      +route /api/v1/public
+      +dtos 4 record contracts
+    }
+    class SecureDataController {
+      <<Controller>>
+      +route /api/v1/secure-data
+      +dtos 4 record contracts
+    }
+  }
+
+  %% Core & Slice Inheritance
+  HasId <|-- Identifiable
+  AppointmentPort <|-- AppointmentRepository
+  BaseController <|-- AppointmentController
+  BaseController <|-- ClinicPlatformController
+  BaseController <|-- JournalController
+  BaseController <|-- ManagementController
+  BaseController <|-- PsychotraumatologyController
+  BaseController <|-- UserController
+  BaseRepository <|-- AppointmentRepository
+  BaseRepository <|-- ClientProfileRepository
+  BaseRepository <|-- HandshakeRepository
+  BaseRepository <|-- JournalEntryRepository
+  BaseRepository <|-- ManagementKpiRepository
+  BaseRepository <|-- OrganisationRepository
+  BaseRepository <|-- ProviderProfileRepository
+  BaseRepository <|-- PsychotraumatologyTestRepository
+  BaseRepository <|-- ServiceRepository
+  BaseRepository <|-- TherapistClinicalNoteRepository
+  BaseRepository <|-- TherapistNoteRepository
+  BaseRepository <|-- UserRepository
+  BaseService <|-- AppointmentService
+  BaseService <|-- ClinicPlatformService
+  BaseService <|-- JournalService
+  BaseService <|-- ManagementKpiService
+  BaseService <|-- PsychotraumatologyService
+  BaseService <|-- UserService
+  HandshakePort <|-- HandshakeRepository
+  Identifiable <|.. Appointment
+  Identifiable <|.. ClientProfile
+  Identifiable <|.. ClientTherapistHandshake
+  Identifiable <|.. I18nDictionary
+  Identifiable <|.. JournalEntry
+  Identifiable <|.. ManagementKpi
+  Identifiable <|.. Organisation
+  Identifiable <|.. ProviderProfile
+  Identifiable <|.. PsychotraumatologyTest
+  Identifiable <|.. Service
+  Identifiable <|.. TherapistClinicalNote
+  Identifiable <|.. TherapistNote
+  Identifiable <|.. UserEntity
+  JournalPort <|-- JournalEntryRepository
+  ProviderProfilePort <|-- ProviderProfileRepository
+  PsychotraumatologyPort <|-- PsychotraumatologyTestRepository
+  ServiceLookupPort <|-- ServiceRepository

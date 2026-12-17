@@ -1,0 +1,157 @@
+direction: right
+
+title: {
+  label: "EduJournal — C4 System Context & Container Architecture (D2)"
+  near: top-center
+  shape: text
+  style: {
+    font-size: 22
+    bold: true
+    font-color: "#0F172A"
+  }
+}
+
+actors: "Brugere (Aktører)" {
+  style: {
+    fill: "#F8FAFC"
+    stroke: "#94A3B8"
+    border-radius: 12
+  }
+  client: "Klient / Patient\n(Web Browser)" {
+    shape: person
+    style: {
+      fill: "#EFF6FF"
+      stroke: "#2563EB"
+    }
+  }
+  therapist: "Terapeut / Behandler\n(Web Browser)" {
+    shape: person
+    style: {
+      fill: "#ECFDF5"
+      stroke: "#059669"
+    }
+  }
+  admin: "Klinikadministrator\n(Web Browser)" {
+    shape: person
+    style: {
+      fill: "#F5F3FF"
+      stroke: "#7C3AED"
+    }
+  }
+}
+
+edujournal: "EduJournal Platform (Docker / GHCR Supply Chain)" {
+  style: {
+    fill: "#F0F9FF"
+    stroke: "#0284C7"
+    stroke-width: 2
+    border-radius: 14
+  }
+
+  edge: "Traefik Edge Proxy\n(TLS + strip-bff-identity)" {
+    style: {
+      fill: "#FFF7ED"
+      stroke: "#EA580C"
+      border-radius: 8
+    }
+  }
+
+  frontend: "Next.js 16 Dual-App & BFF\n(apps/landing + apps/dashboard\n+ NextAuth JWT Proxy)" {
+    style: {
+      fill: "#EFF6FF"
+      stroke: "#2563EB"
+      border-radius: 8
+    }
+  }
+
+  backend: "Spring Boot 3.3 API (Java 17)\n(2-Fils Core + 8 Vertical Slices\n+ Timefold AI + OpenAPI 3.1 SSOT)" {
+    style: {
+      fill: "#ECFDF5"
+      stroke: "#059669"
+      border-radius: 8
+    }
+  }
+
+  stores: "Polyglot Persistens & Messaging" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#CBD5E1"
+      border-radius: 10
+    }
+    postgres: "PostgreSQL\n(Klinik, Aftaler, Finans, PCL-5)" {
+      shape: cylinder
+      style: {
+        fill: "#EFF6FF"
+        stroke: "#1D4ED8"
+      }
+    }
+    mongodb: "MongoDB\n(i18n Sprogordbøger)" {
+      shape: cylinder
+      style: {
+        fill: "#ECFDF5"
+        stroke: "#047857"
+      }
+    }
+    jgit: "Eclipse JGit Volume\n(Revisionsspor & Journal)" {
+      shape: cylinder
+      style: {
+        fill: "#FEFCE8"
+        stroke: "#CA8A04"
+      }
+    }
+    redis: "Redis Cache\n(i18n & Opslagsdata)" {
+      shape: cylinder
+      style: {
+        fill: "#FEF2F2"
+        stroke: "#DC2626"
+      }
+    }
+    kafka: "Apache Kafka\n(Domæneevents)" {
+      shape: queue
+      style: {
+        fill: "#F5F3FF"
+        stroke: "#7C3AED"
+      }
+    }
+  }
+
+  edge -> frontend: "HTTPS / UI & BFF"
+  edge -> backend: "HTTPS /api (stripped X-Auth-*)"
+  frontend -> backend: "Internal BFF Proxy\n(Bearer JWT + Verified X-Auth-*)"
+  backend -> stores.postgres: "JPA / Hibernate"
+  backend -> stores.mongodb: "Spring Data Mongo"
+  backend -> stores.jgit: "Git Commits & Diffs"
+  backend -> stores.redis: "Cache Read/Evict"
+  backend -> stores.kafka: "Publish Events"
+}
+
+external: "Eksterne Systemer" {
+  style: {
+    fill: "#F8FAFC"
+    stroke: "#94A3B8"
+    border-radius: 12
+  }
+  keycloak: "Keycloak IAM\n(OIDC / OAuth2 / RBAC\nSanitized Prod Realm)" {
+    style: {
+      fill: "#FEF3C7"
+      stroke: "#D97706"
+      border-radius: 8
+    }
+  }
+  vipps: "Vipps / MobilePay\n(Betaling & Abonnement)" {
+    style: {
+      fill: "#FFEDD5"
+      stroke: "#EA580C"
+      border-radius: 8
+    }
+  }
+}
+
+actors.client -> edujournal.edge: "Booking, Dagbog, PCL-5"
+actors.therapist -> edujournal.edge: "Kalender, Klinik, Journal"
+actors.admin -> edujournal.edge: "Brugere, KPI, i18n"
+
+edujournal.edge -> external.keycloak: "/auth OIDC"
+edujournal.frontend -> external.keycloak: "Token Exchange & Refresh"
+edujournal.backend -> external.keycloak: "JWKS JWT Validering"
+edujournal.backend -> external.vipps: "Checkout & Aftaler"
