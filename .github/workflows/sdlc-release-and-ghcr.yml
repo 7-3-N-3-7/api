@@ -164,11 +164,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-<<<<<<< HEAD
           password: ${{ github.token }}
-=======
-          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
->>>>>>> 287a9684db0c9119cbe6229ab53ab1ecd8fb9c72
 
       - name: Build & Push Backend Staging Image (:dev)
         id: build-be
@@ -230,13 +226,8 @@ jobs:
           exit-code: "0"
 
       - name: Upload Backend Trivy SARIF
-<<<<<<< HEAD
         if: hashFiles('trivy-backend.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
-=======
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
->>>>>>> 287a9684db0c9119cbe6229ab53ab1ecd8fb9c72
         continue-on-error: true
         with:
           sarif_file: trivy-backend.sarif
@@ -252,13 +243,8 @@ jobs:
           exit-code: "0"
 
       - name: Upload Frontend Trivy SARIF
-<<<<<<< HEAD
         if: hashFiles('trivy-frontend.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
-=======
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
->>>>>>> 287a9684db0c9119cbe6229ab53ab1ecd8fb9c72
         continue-on-error: true
         with:
           sarif_file: trivy-frontend.sarif
@@ -389,11 +375,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-<<<<<<< HEAD
           password: ${{ github.token }}
-=======
-          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
->>>>>>> 287a9684db0c9119cbe6229ab53ab1ecd8fb9c72
 
       - name: Promote Verified Backend & Frontend Digests to :main and :${{ steps.prep.outputs.version }}
         run: |
@@ -513,11 +495,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-<<<<<<< HEAD
           password: ${{ github.token }}
-=======
-          password: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
->>>>>>> 287a9684db0c9119cbe6229ab53ab1ecd8fb9c72
 
       - name: Repoint :main to Target Verified Digests
         run: |
