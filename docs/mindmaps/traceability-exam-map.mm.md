@@ -56,7 +56,7 @@
 - **Delt Gherkin SSOT (`specs/features/`)**
   - Scenarier tagget med `@issue-N`, `@parent-N`, `@fullstack`
   - Afvikles ensartet i både Cucumber-JVM (backend) og Cucumber.js (frontend)
-- **OpenAPI 3.1 SSOT (`specs/openapi/openapi.json`)**
+- **OpenAPI 3.0.1 SSOT (`specs/openapi/openapi.json`)**
   - Deterministisk eksport i `OpenApiExportTest` (74 paths / 75 schemas)
   - SHA-256 kontraktvalidering mod `frontend/src/generated/api-types.ts`
 - **GitHub Projects v2 Tilstandsmaskine (`sdlc-domain.ts`)**

@@ -111,7 +111,7 @@ const MINDMAP_META = {
   },
   "generated-codebase-map": {
     title: "Live Codebase Map — Slices, REST, BDD & OpenAPI (Auto-genereret)",
-    note: "Auto-genereret interaktivt Markmap-træ bygget direkte fra live Java-slices, TypeScript-views, OpenAPI 3.1 SSOT og fælles Gherkin .feature-specifikationer.",
+    note: "Auto-genereret interaktivt Markmap-træ bygget direkte fra live Java-slices, TypeScript-views, OpenAPI 3.0.1 SSOT og fælles Gherkin .feature-specifikationer.",
   },
 };
 
@@ -198,7 +198,7 @@ const INFRA_META = {
 
 const KATALOG_NOTES = {
   "katalog-05-cicd-pipeline-bdd-tdd":
-    "Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over GitHub Actions commit-tag-synk og 100 % JaCoCo/Istanbul gates til GHCR-image-build og lokal Docker Compose-verifikation.",
+    "Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over GitHub Actions commit-tag-synk, 100 % JaCoCo/Istanbul gates og OpenAPI 3.0.1 SSOT til GHCR :dev staging (SLSA + Trivy SARIF), SHA-256 digest promotion til :main (Released) og Watchtower live-deployment på DigitalOcean VPS.",
   "katalog-06-er-diagram-polyglot":
     "Komplet Polyglot ER-diagram for PostgreSQL (business-db), MongoDB (i18n_dictionaries) og Eclipse JGit (journal-repo).",
   "katalog-07-state-samtykke-handshake":

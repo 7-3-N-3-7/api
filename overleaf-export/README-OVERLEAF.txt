@@ -3,7 +3,7 @@ OVERLEAF-EKSPORT — HOVEDOPGAVE (VEKTOR-PDF + LATEX)
 
 Indhold i denne mappe / dette arkiv (overleaf-export.zip):
 - hovedopgave.tex         : Hovedrapporten (starter med forsiden, inkl. 13 indlejrede vektor-PDF'er samt 2 Kanban-screenshots)
-- bilag-diagrammer.tex    : Modulært bilag med de øvrige 26 indlejrede vektor-PDF'er (samlet 39 vektor-PDF'er + 2 PNG'er i rapporten; alle 42 PDF'er i diagrams/ og 52 interaktive visninger på https://7-3-n-3-7.github.io/api/)
+- bilag-diagrammer.tex    : Modulært bilag med de øvrige 26 indlejrede vektor-PDF'er (samlet 39 vektor-PDF'er + 2 PNG'er i rapporten; alle 42 PDF'er i diagrams/ og 53 interaktive visninger på https://7-3-n-3-7.github.io/api/)
 - diagrams/*.pdf          : 42 beskårne enkelt-sides vektor-PDF'er (Mermaid, PlantUML & 2 D2-diagrammer) eksporteret med Chrome Skia PDF uden rasterfiltre
 - diagrams/*.png          : Kanban-screenshots (`taiga-kanban.png` og `kanban-board-ghp.png`)
 - diagrams-manifest.json  : Maskinlæsbar oversigt over kilder, orientering (portrait/landscape), dimensioner og filstørrelser

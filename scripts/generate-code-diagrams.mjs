@@ -530,6 +530,7 @@ function scanOpenApi() {
   const pathsCount = Object.keys(json.paths || {}).length;
   const schemasCount = Object.keys(json.components?.schemas || {}).length;
   return {
+    openapiVersion: json.openapi || "3.0.1",
     title: json.info?.title || "EduJournal API",
     version: json.info?.version || "1.0.0",
     pathsCount,
@@ -546,7 +547,7 @@ function buildCodebaseMarkmap(backendFiles, frontendFiles, featureSpecs, openApi
 
   if (openApi) {
     const verLabel = /^v/i.test(openApi.version) ? openApi.version : `v${openApi.version}`;
-    lines.push("## OpenAPI 3.1 Kontrakt (SSOT)");
+    lines.push(`## OpenAPI ${openApi.openapiVersion} Kontrakt (SSOT)`);
     lines.push(`- Spec: \`${openApi.title}\` (${verLabel})`);
     lines.push(`- Endpoints: **${openApi.pathsCount}** REST paths`);
     lines.push(`- Schemas: **${openApi.schemasCount}** DTO-kontrakter`);

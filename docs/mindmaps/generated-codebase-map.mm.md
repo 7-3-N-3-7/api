@@ -1,6 +1,6 @@
 # EduJournal Live Codebase Map (Auto-genereret)
 
-## OpenAPI 3.1 Kontrakt (SSOT)
+## OpenAPI 3.0.1 Kontrakt (SSOT)
 - Spec: `EduJournal Platform API` (v1)
 - Endpoints: **74** REST paths
 - Schemas: **75** DTO-kontrakter
