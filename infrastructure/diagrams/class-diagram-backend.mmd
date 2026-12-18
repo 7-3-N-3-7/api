@@ -3,10 +3,10 @@ flowchart TB
     subgraph ConfigTier ["1. Tværgående Infrastruktur (com.platform.config)"]
         direction LR
         SecurityCfg["SecurityConfig
-OAuth2 Resource Server JWT & RBAC
-(/api/v1/public/** vs. beskyttede endpoints)"]
+OAuth2 Resource Server JWT, RBAC
+& HMAC-SHA256 BFF Filter (401)"]
         CacheSvc["PlatformCacheService
-Distribueret L2 Cache (Redis)
+Redisson RMap (prod) / Map (test)
 put(), get(), evictByPrefix()"]
         EventSvc["PlatformEventService
 Domæne-events (Kafka)
@@ -26,33 +26,33 @@ publishEvent(topic, action, payloadId)"]
         WebCore -->|"1. Delegerer & mapper fejl"| DomainCore
     end
 
-    subgraph SliceTier ["3. Indkapslede Single-File Vertical Slices (com.platform.features.*)"]
+    subgraph SliceTier ["3. Indkapslede Vertical Slices (com.platform.features.*)"]
         direction TB
         subgraph ClinicalSlices ["Kliniske & Booking Slices"]
             direction LR
             SliceApp["AppointmentFeature
 /api/v1/appointments
-+ TimefoldBookingService
++ TimefoldBookingService & ReentrantLock
 + AppointmentPort"]
-            SliceClinic["ClinicPlatformFeature
+            SliceClinic["clinic/* (10 package-private filer)
 /api/v1/clinic & /api/public
-+ CVR, Ydelser & Handshakes
-+ ProviderProfilePort & HandshakePort"]
++ CVR, GDPR-filter & Handshakes
++ HandshakePort, ProviderProfilePort, ServiceLookupPort"]
             SliceJournal["JournalFeature
 /api/v1/journals
-+ JournalGitService (JGit)
++ JournalGitService (JGit + ReentrantLock)
 + INTERNAL_MEDICAL_NOTES & JournalPort"]
             SlicePsycho["PsychotraumatologyFeature
 /api/v1/psychotraumatology/tests
-+ PCL-5 Scoring (0-80, cutoff 33)
++ PCL-5 (0-80, cutoff 33) + HandshakePort
 + PsychotraumatologyPort"]
         end
 
         subgraph OpsSlices ["Identitet, Lokalisering & Ledelse Slices"]
             direction LR
             SliceUser["UserFeature
-/api/users & /api/v1/user/profile
-+ PublicHealth & SecureData Controllers"]
+/api/users (POST: ROLE_ADMIN) & /profile
++ 0 password-felter (Keycloak OIDC)"]
             SliceI18n["I18nFeature
 /api/v1/i18n
 + MongoDB @Document i18n_dictionaries
@@ -85,6 +85,7 @@ journal-repo (SHA-1)")]
 
     SliceApp -.->|"Port-kontrakt (ProviderProfilePort)"| SliceClinic
     SliceJournal -.->|"Port-kontrakt (HandshakePort)"| SliceClinic
+    SlicePsycho -.->|"Port-kontrakt (HandshakePort)"| SliceClinic
     SliceClinic -.->|"Port-kontrakt (PsychotraumatologyPort)"| SlicePsycho
 
     ConfigTier -.->|"JWT-beskyttelse, Cache & Events"| SliceTier

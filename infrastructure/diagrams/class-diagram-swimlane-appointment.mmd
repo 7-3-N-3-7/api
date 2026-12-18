@@ -37,6 +37,8 @@ classDiagram
         class AppointmentService {
             <<package-private Service>>
             -TimefoldBookingService timefoldBookingService
+            -ConcurrentHashMap~UUID, ReentrantLock~ therapistLocks
+            -TransactionTemplate requiresNewTx
             #validateBeforeCreate(AppointmentDto dto) void
             #validateBeforeUpdate(UUID id, AppointmentDto dto) void
             #toDto(Appointment entity) AppointmentDto

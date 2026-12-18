@@ -31,10 +31,16 @@ classDiagram
         class PsychotraumatologyService {
             <<package-private Service>>
             -PsychotraumatologyTestRepository testRepository
+            -HandshakePort handshakeRepository
             #toDto(PsychotraumatologyTest entity) PsychotraumatologyTestDto
             +toEntity(PsychotraumatologyTestDto dto) PsychotraumatologyTest
-            +submitTest(PsychotraumatologyTestDto dto) PsychotraumatologyTest
+            +submitTest(PsychotraumatologyTestDto dto, Authentication auth) PsychotraumatologyTest
             +getTestsByClient(UUID clientUuid, Authentication auth) List~PsychotraumatologyTest~
+        }
+
+        class HandshakePort {
+            <<external Port fra clinic>>
+            +findByClientUuidAndTherapistUuid(UUID c, UUID t) Optional
         }
 
         class PsychotraumatologyPort {
@@ -78,6 +84,7 @@ classDiagram
     PsychotraumatologyPort <|.. PsychotraumatologyTestRepository : implementerer
 
     PsychotraumatologyController --> PsychotraumatologyService : delegerer til
-    PsychotraumatologyService --> PsychotraumatologyTestRepository : persisterer & verificerer JWT sub
+    PsychotraumatologyService --> PsychotraumatologyTestRepository : persisterer & tjekker selvejerskab
+    PsychotraumatologyService --> HandshakePort : validerer ACTIVE samtykke (UC7)
     PsychotraumatologyService ..> PsychotraumatologyTestDto : returnerer DTO
     PsychotraumatologyTestRepository --> PsychotraumatologyTest : håndterer entitet

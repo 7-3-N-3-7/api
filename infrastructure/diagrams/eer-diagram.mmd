@@ -3,8 +3,7 @@ erDiagram
     app_users {
         UUID id PK "Identifiable UUID"
         VARCHAR username UK "NOT NULL"
-        VARCHAR password "NOT NULL (WRITE_ONLY; OIDC i Keycloak)"
-        VARCHAR role "CLIENT | THERAPIST | ADMIN"
+        VARCHAR role "CLIENT | THERAPIST | ADMIN (Keycloak OIDC)"
     }
 
     client_profiles {

@@ -18,7 +18,7 @@ flowchart TB
         subgraph BackendSlices ["Indkapslede Vertical Slices (com.platform.features.*)"]
             direction LR
             JavaSliceApp["AppointmentFeature.java
-ClinicPlatformFeature.java"]
+clinic/* (10 package-private filer)"]
             JavaSliceClin["JournalFeature.java
 PsychotraumatologyFeature.java"]
             JavaSliceOps["ManagementFeature.java
@@ -59,7 +59,7 @@ buildLoginUrl() & initiateLogin()"]
 
         subgraph FrontendSlices ["src/features/* (Rollebeskyttede Vertical Slices & modul-private ApiServices)"]
             direction LR
-            TsSliceBooking["AppointmentFeature.tsx
+            TsSliceBooking["appointment/* (14 modulære filer)
 BookingFeature.tsx
 ClinicPlatformFeature.tsx"]
             TsSliceClinical["JournalFeature.tsx

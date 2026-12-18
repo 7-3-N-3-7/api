@@ -20,6 +20,7 @@ classDiagram
     namespace JournalFeature_Slice {
         class JournalFeature {
             <<final>>
+            +sanitizeInternalNoteText(String text) String
             +filterInternalNotes(String rawMarkdown, boolean isTherapist) String
         }
 
@@ -43,6 +44,7 @@ classDiagram
 
         class JournalGitService {
             <<Service JGit>>
+            -ReentrantLock gitWriteLock
             +init() void
             +commitJournalEntryWithHash(String patientId, String content, String msg, String author, String branch) String
             +readJournalEntry(String patientId) String

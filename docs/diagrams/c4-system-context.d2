@@ -99,7 +99,7 @@ edujournal: "EduJournal Platform (Docker / GHCR Supply Chain)" {
         stroke: "#CA8A04"
       }
     }
-    redis: "Redis Cache\n(i18n & Opslagsdata)" {
+    redis: "Redis Cache (Redisson)\n(PlatformCacheService L2)" {
       shape: cylinder
       style: {
         fill: "#FEF2F2"
@@ -117,7 +117,7 @@ edujournal: "EduJournal Platform (Docker / GHCR Supply Chain)" {
 
   edge -> frontend: "HTTPS / UI & BFF"
   edge -> backend: "HTTPS /api (stripped X-Auth-*)"
-  frontend -> backend: "Internal BFF Proxy\n(Bearer JWT + Verified X-Auth-*)"
+  frontend -> backend: "Internal BFF Proxy\n(Bearer JWT + HMAC-SHA256 X-Auth-*)"
   backend -> stores.postgres: "JPA / Hibernate"
   backend -> stores.mongodb: "Spring Data Mongo"
   backend -> stores.jgit: "Git Commits & Diffs"

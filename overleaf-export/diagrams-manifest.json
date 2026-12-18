@@ -13,7 +13,7 @@
     "aspectRatio": 0.378,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 53194
+    "bytes": 52986
   },
   {
     "slug": "bdd-tdd-workflow",
@@ -29,7 +29,7 @@
     "aspectRatio": 0.284,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 49429
+    "bytes": 49221
   },
   {
     "slug": "class-diagram-backend",
@@ -38,14 +38,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-backend",
     "kind": "mermaid",
-    "rawWidth": 2553,
-    "rawHeight": 2088,
-    "pdfWidthPt": 1203.75,
-    "pdfHeightPt": 987.75,
-    "aspectRatio": 1.219,
+    "rawWidth": 2518,
+    "rawHeight": 2136,
+    "pdfWidthPt": 1203,
+    "pdfHeightPt": 1023.75,
+    "aspectRatio": 1.175,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 56807
+    "bytes": 61881
   },
   {
     "slug": "class-diagram-frontend",
@@ -61,7 +61,7 @@
     "aspectRatio": 0.684,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 47328
+    "bytes": 47405
   },
   {
     "slug": "class-diagram-swimlane-appointment",
@@ -70,14 +70,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-swimlane-appointment",
     "kind": "mermaid",
-    "rawWidth": 1561,
-    "rawHeight": 2917,
-    "pdfWidthPt": 651.75,
-    "pdfHeightPt": 1203,
-    "aspectRatio": 0.542,
+    "rawWidth": 1563,
+    "rawHeight": 2957,
+    "pdfWidthPt": 643.5,
+    "pdfHeightPt": 1203.75,
+    "aspectRatio": 0.535,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 83368
+    "bytes": 83749
   },
   {
     "slug": "class-diagram-swimlane-clinic-platform",
@@ -86,14 +86,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-swimlane-clinic-platform",
     "kind": "mermaid",
-    "rawWidth": 2168,
-    "rawHeight": 1818,
+    "rawWidth": 2372,
+    "rawHeight": 1519,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 1012.5,
-    "aspectRatio": 1.188,
-    "orientation": "portrait",
+    "pdfHeightPt": 777.75,
+    "aspectRatio": 1.547,
+    "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 75676
+    "bytes": 74489
   },
   {
     "slug": "class-diagram-swimlane-core",
@@ -109,7 +109,7 @@
     "aspectRatio": 0.747,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 114776
+    "bytes": 114598
   },
   {
     "slug": "class-diagram-swimlane-i18n",
@@ -125,7 +125,7 @@
     "aspectRatio": 0.695,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 81896
+    "bytes": 81687
   },
   {
     "slug": "class-diagram-swimlane-journal",
@@ -141,7 +141,7 @@
     "aspectRatio": 1.211,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 75884
+    "bytes": 76642
   },
   {
     "slug": "class-diagram-swimlane-psychotraumatology",
@@ -150,14 +150,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-swimlane-psychotraumatology",
     "kind": "mermaid",
-    "rawWidth": 1612,
-    "rawHeight": 1786,
-    "pdfWidthPt": 1088.25,
+    "rawWidth": 1651,
+    "rawHeight": 1842,
+    "pdfWidthPt": 1080.75,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.905,
+    "aspectRatio": 0.898,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 65209
+    "bytes": 69211
   },
   {
     "slug": "class-diagram-swimlane-user",
@@ -167,13 +167,13 @@
     "title": "class-diagram-swimlane-user",
     "kind": "mermaid",
     "rawWidth": 1659,
-    "rawHeight": 1753,
-    "pdfWidthPt": 1140,
+    "rawHeight": 1733,
+    "pdfWidthPt": 1152.75,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.948,
+    "aspectRatio": 0.958,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 80999
+    "bytes": 80685
   },
   {
     "slug": "deployment-diagram",
@@ -183,13 +183,13 @@
     "title": "deployment-diagram",
     "kind": "mermaid",
     "rawWidth": 1234,
-    "rawHeight": 1862,
-    "pdfWidthPt": 805.5,
-    "pdfHeightPt": 1203,
-    "aspectRatio": 0.67,
+    "rawHeight": 1888,
+    "pdfWidthPt": 803.25,
+    "pdfHeightPt": 1212,
+    "aspectRatio": 0.663,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 54204
+    "bytes": 56372
   },
   {
     "slug": "domain-model",
@@ -205,7 +205,7 @@
     "aspectRatio": 0.709,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 66769
+    "bytes": 66537
   },
   {
     "slug": "eer-diagram",
@@ -221,7 +221,7 @@
     "aspectRatio": 0.806,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 124184
+    "bytes": 122830
   },
   {
     "slug": "backend_class_diagram",
@@ -237,7 +237,7 @@
     "aspectRatio": 6.29,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 196570
+    "bytes": 196358
   },
   {
     "slug": "c4-system-context",
@@ -246,14 +246,14 @@
     "group": "docs/diagrams",
     "title": "c4-system-context",
     "kind": "d2",
-    "rawWidth": 3597,
+    "rawWidth": 3898,
     "rawHeight": 1804,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 616.5,
-    "aspectRatio": 1.951,
+    "pdfHeightPt": 571.5,
+    "aspectRatio": 2.105,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 32599
+    "bytes": 32580
   },
   {
     "slug": "core-and-slice-class-diagram",
@@ -269,7 +269,7 @@
     "aspectRatio": 0.767,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 115556
+    "bytes": 115362
   },
   {
     "slug": "double-loop-tdd",
@@ -285,7 +285,7 @@
     "aspectRatio": 0.869,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 37611
+    "bytes": 37403
   },
   {
     "slug": "fullstack-symmetry",
@@ -294,14 +294,14 @@
     "group": "docs/diagrams",
     "title": "fullstack-symmetry",
     "kind": "mermaid",
-    "rawWidth": 1992,
+    "rawWidth": 2040,
     "rawHeight": 2200,
-    "pdfWidthPt": 1091.25,
+    "pdfWidthPt": 1117.5,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.907,
+    "aspectRatio": 0.929,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 43973
+    "bytes": 43824
   },
   {
     "slug": "generic-sdlc-architecture",
@@ -317,7 +317,7 @@
     "aspectRatio": 0.512,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 43048
+    "bytes": 42840
   },
   {
     "slug": "zero-trust-deployment-supply-chain",
@@ -326,14 +326,14 @@
     "group": "docs/diagrams",
     "title": "zero-trust-deployment-supply-chain",
     "kind": "d2",
-    "rawWidth": 3390,
-    "rawHeight": 2303,
+    "rawWidth": 3510,
+    "rawHeight": 2319,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 825.75,
-    "aspectRatio": 1.457,
+    "pdfHeightPt": 804,
+    "aspectRatio": 1.496,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 43755
+    "bytes": 43539
   },
   {
     "slug": "katalog-05-cicd-pipeline-bdd-tdd",
@@ -342,14 +342,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "3. Flowchart / Pipeline – CI/CD, GitHub SDLC & Outside-In BDD/TDD",
     "kind": "mermaid",
-    "rawWidth": 1110,
-    "rawHeight": 2227,
-    "pdfWidthPt": 609.75,
+    "rawWidth": 1234,
+    "rawHeight": 2188,
+    "pdfWidthPt": 687.75,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.507,
+    "aspectRatio": 0.572,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 736150
+    "bytes": 49931
   },
   {
     "slug": "katalog-06-er-diagram-polyglot",
@@ -365,7 +365,7 @@
     "aspectRatio": 0.67,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 133938
+    "bytes": 132583
   },
   {
     "slug": "katalog-07-state-samtykke-handshake",
@@ -381,7 +381,7 @@
     "aspectRatio": 0.526,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 45743
+    "bytes": 45527
   },
   {
     "slug": "katalog-08-state-aftale-livscyklus",
@@ -397,7 +397,7 @@
     "aspectRatio": 1.004,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 48125
+    "bytes": 47924
   },
   {
     "slug": "katalog-09-class-fullstack-symmetry",
@@ -406,14 +406,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.1.0 Klassediagram – 1:1 Full-Stack Symmetri (`docs/diagrams/fullstack-symmetry.puml`)",
     "kind": "mermaid",
-    "rawWidth": 997,
+    "rawWidth": 1003,
     "rawHeight": 1820,
-    "pdfWidthPt": 669.75,
+    "pdfWidthPt": 674.25,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.557,
+    "aspectRatio": 0.56,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 70901
+    "bytes": 73386
   },
   {
     "slug": "katalog-10-activity-core",
@@ -429,7 +429,7 @@
     "aspectRatio": 0.362,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 72003
+    "bytes": 71832
   },
   {
     "slug": "katalog-11-sequence-core",
@@ -445,7 +445,7 @@
     "aspectRatio": 2.419,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 70242
+    "bytes": 70034
   },
   {
     "slug": "katalog-12-activity-appointment",
@@ -454,14 +454,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.2.1 Aktivitetsdiagram – `appointment`",
     "kind": "mermaid",
-    "rawWidth": 1338,
-    "rawHeight": 2596,
-    "pdfWidthPt": 629.25,
+    "rawWidth": 1373,
+    "rawHeight": 2636,
+    "pdfWidthPt": 635.25,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.523,
+    "aspectRatio": 0.528,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 68101
+    "bytes": 68372
   },
   {
     "slug": "katalog-13-sequence-appointment",
@@ -470,14 +470,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.2.2 Sekvensdiagram – `appointment`",
     "kind": "mermaid",
-    "rawWidth": 3960,
-    "rawHeight": 1513,
+    "rawWidth": 4109,
+    "rawHeight": 1577,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 468,
-    "aspectRatio": 2.571,
+    "pdfHeightPt": 469.5,
+    "aspectRatio": 2.562,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 61476
+    "bytes": 63310
   },
   {
     "slug": "katalog-14-activity-clinic-platform",
@@ -493,7 +493,7 @@
     "aspectRatio": 0.847,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 63320
+    "bytes": 62771
   },
   {
     "slug": "katalog-15-sequence-clinic-platform",
@@ -509,7 +509,7 @@
     "aspectRatio": 1.93,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 65001
+    "bytes": 64812
   },
   {
     "slug": "katalog-16-activity-i18n",
@@ -525,7 +525,7 @@
     "aspectRatio": 2.63,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 72771
+    "bytes": 72568
   },
   {
     "slug": "katalog-17-sequence-i18n",
@@ -541,7 +541,7 @@
     "aspectRatio": 1.292,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 56784
+    "bytes": 56576
   },
   {
     "slug": "katalog-18-activity-journal",
@@ -550,14 +550,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.5.1 Aktivitetsdiagram – `journal`",
     "kind": "mermaid",
-    "rawWidth": 1937,
+    "rawWidth": 1819,
     "rawHeight": 1947,
-    "pdfWidthPt": 1206,
+    "pdfWidthPt": 1134.75,
     "pdfHeightPt": 1212,
-    "aspectRatio": 0.995,
+    "aspectRatio": 0.936,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 59193
+    "bytes": 59078
   },
   {
     "slug": "katalog-19-sequence-journal",
@@ -566,14 +566,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.5.2 Sekvensdiagram – `journal`",
     "kind": "mermaid",
-    "rawWidth": 3301,
-    "rawHeight": 1690,
+    "rawWidth": 3287,
+    "rawHeight": 1707,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 623.25,
-    "aspectRatio": 1.93,
+    "pdfHeightPt": 632.25,
+    "aspectRatio": 1.903,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 65472
+    "bytes": 65709
   },
   {
     "slug": "katalog-20-activity-psychotraumatology",
@@ -582,14 +582,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.6.1 Aktivitetsdiagram – `psychotraumatology`",
     "kind": "mermaid",
-    "rawWidth": 1264,
-    "rawHeight": 2345,
-    "pdfWidthPt": 657.75,
+    "rawWidth": 1513,
+    "rawHeight": 2564,
+    "pdfWidthPt": 717.75,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.547,
+    "aspectRatio": 0.597,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 64565
+    "bytes": 65259
   },
   {
     "slug": "katalog-21-sequence-psychotraumatology",
@@ -598,14 +598,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.6.2 Sekvensdiagram – `psychotraumatology`",
     "kind": "mermaid",
-    "rawWidth": 3667,
-    "rawHeight": 1521,
+    "rawWidth": 3646,
+    "rawHeight": 1838,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 507,
-    "aspectRatio": 2.373,
+    "pdfHeightPt": 613.5,
+    "aspectRatio": 1.961,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 76725
+    "bytes": 102304
   },
   {
     "slug": "katalog-22-activity-user",
@@ -614,14 +614,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.7.1 Aktivitetsdiagram – `user`",
     "kind": "mermaid",
-    "rawWidth": 1171,
-    "rawHeight": 2962,
-    "pdfWidthPt": 485.25,
-    "pdfHeightPt": 1203.75,
-    "aspectRatio": 0.403,
+    "rawWidth": 1104,
+    "rawHeight": 3890,
+    "pdfWidthPt": 351,
+    "pdfHeightPt": 1203,
+    "aspectRatio": 0.292,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 68285
+    "bytes": 73248
   },
   {
     "slug": "katalog-23-sequence-user",
@@ -630,14 +630,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "6.7.2 Sekvensdiagram – `user`",
     "kind": "mermaid",
-    "rawWidth": 3354,
-    "rawHeight": 1635,
+    "rawWidth": 3502,
+    "rawHeight": 1853,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 594,
-    "aspectRatio": 2.025,
+    "pdfHeightPt": 643.5,
+    "aspectRatio": 1.869,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 58972
+    "bytes": 89577
   },
   {
     "slug": "katalog-24-architecture-dual-app-rbac",
@@ -646,14 +646,14 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "7.1 Arkitekturdiagram: Dual-App SoC (`apps/landing` vs. `apps/dashboard`) & RBAC (`RoleGuard`)",
     "kind": "mermaid",
-    "rawWidth": 1690,
+    "rawWidth": 1822,
     "rawHeight": 1946,
-    "pdfWidthPt": 1056.75,
+    "pdfWidthPt": 1137,
     "pdfHeightPt": 1212,
-    "aspectRatio": 0.872,
+    "aspectRatio": 0.938,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 46135
+    "bytes": 46021
   },
   {
     "slug": "katalog-25-sequence-landing-to-roleguard",
@@ -669,6 +669,6 @@
     "aspectRatio": 4.443,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 91422
+    "bytes": 90812
   }
 ]
