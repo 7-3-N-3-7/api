@@ -47,6 +47,7 @@ import {
   replaceSpawnSubIssueTag,
   resolveBranchPlan,
   resolveContractDeliveryPlan,
+  resolveOpenApiDocsUrl,
   resolveTargetRepositories,
   syncFeatureToIssueBody,
   validateReleaseManifest,
@@ -520,6 +521,7 @@ export async function bootstrapProject(
     { name: "Backend Digest", dataType: "TEXT" },
     { name: "Frontend Digest", dataType: "TEXT" },
     { name: "OpenAPI SHA", dataType: "TEXT" },
+    { name: "Docs & OpenAPI", dataType: "TEXT" },
   ];
 
   const operations: SdlcDryRunOperation[] = [
@@ -1170,7 +1172,8 @@ export async function recordContainerRelease(
     }
   }
 
-  const comment = buildIssueReleaseComment(options.manifest, releaseUrl);
+  const docsOpenApiUrl = resolveOpenApiDocsUrl(config);
+  const comment = buildIssueReleaseComment(options.manifest, releaseUrl, docsOpenApiUrl);
   for (const id of options.manifest.issueIds) {
     ctx.runGh([
       "issue",
@@ -1187,6 +1190,7 @@ export async function recordContainerRelease(
         "Backend Digest": options.manifest.backend.digest.slice(0, 19),
         "Frontend Digest": options.manifest.frontend.digest.slice(0, 19),
         "OpenAPI SHA": options.manifest.openApiSha256.slice(0, 12),
+        "Docs & OpenAPI": docsOpenApiUrl,
       });
     } catch (err) {
       ctx.log(`Project v2 release sync skipped for Issue #${id}: ${String(err)}`);
@@ -1382,6 +1386,7 @@ export async function verifyWorkspaceAndSync(
         "Sub-Issues": `${doneCount}/${subCount} Done`,
         "Linked Branch": options.branch,
         "OpenAPI SHA": contracts?.expectedSha256 ? contracts.expectedSha256.slice(0, 12) : "N/A",
+        "Docs & OpenAPI": resolveOpenApiDocsUrl(config),
       });
       for (const brokenId of evaluation.brokenIssueIds) {
         if (brokenId !== issueId) {
@@ -1611,6 +1616,7 @@ export async function seedExistingFeatures(
         hasFeatureFile,
         subIssueSummary: `Parent #${parentRef.number}`,
         linkedBranch: config.branches.release,
+        docsOpenApiUrl: resolveOpenApiDocsUrl(config, spec.slice),
       });
 
       operations.push(
@@ -1673,6 +1679,7 @@ export async function seedExistingFeatures(
       hasFeatureFile,
       subIssueSummary: `${spec.scenarios.length}/${spec.scenarios.length} Done`,
       linkedBranch: config.branches.release,
+      docsOpenApiUrl: resolveOpenApiDocsUrl(config, spec.slice),
     });
 
     operations.push({

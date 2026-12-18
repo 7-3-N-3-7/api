@@ -3,10 +3,10 @@
  * Validates the built Docs-as-Code portal (docs/diagrams/diagram-oversigt.html):
  *   1. Static checks: zero Git conflict markers, valid JS syntax across all
  *      <script> blocks via vm.Script, valid DIAGRAMS JSON payload, required
- *      slugs across all 5 engines (MMD, PUML, MARKMAP, D2, ASCII) + AUTO codegen,
+ *      slugs across all 6 engines (OPENAPI, MMD, PUML, MARKMAP, D2, ASCII) + AUTO codegen,
  *      and contextual relatedLinks on every diagram.
  *   2. Optional --browser smoke test: opens the built HTML in headless Chromium
- *      and verifies live rendering, Markmap interactivity, AsciiFlow viewer,
+ *      and verifies live rendering, OpenAPI explorer, Markmap interactivity, AsciiFlow viewer,
  *      related GitHub links dropdown, source drawer, and zero console/page errors.
  */
 
@@ -20,6 +20,7 @@ const HTML_PATH = path.join(DOCS_DIAGRAMS_DIR, "diagram-oversigt.html");
 const RUN_BROWSER_CHECK = process.argv.includes("--browser");
 
 const REQUIRED_SLUGS = [
+  "openapi-reference",
   "backend_class_diagram",
   "generic-sdlc-architecture",
   "autogen-backend-classes",
@@ -35,6 +36,7 @@ const REQUIRED_SLUGS = [
 ];
 
 const BROWSER_SMOKE_SLUGS = [
+  "openapi-reference",
   "backend_class_diagram",
   "generic-sdlc-architecture",
   "markmap-edujournal-architecture-map",
@@ -74,7 +76,7 @@ function validateStaticHtml() {
   }
 
   const slugSet = new Set();
-  const byType = { MMD: 0, PUML: 0, MARKMAP: 0, D2: 0, ASCII: 0 };
+  const byType = { OPENAPI: 0, MMD: 0, PUML: 0, MARKMAP: 0, D2: 0, ASCII: 0 };
   let autoCount = 0;
 
   for (const d of diagrams) {
@@ -96,7 +98,19 @@ function validateStaticHtml() {
         throw new Error(`Diagram '${d.slug}' has invalid relatedLink: ${JSON.stringify(rl)}`);
       }
     }
-    if (d.type === "MARKMAP") {
+    if (d.type === "OPENAPI") {
+      if (
+        !d.openApiSpec ||
+        !d.openApiSpec.paths ||
+        Object.keys(d.openApiSpec.paths).length < 10 ||
+        !d.openApiMeta?.sha256 ||
+        d.openApiMeta.operationsCount < 10 ||
+        d.openApiMeta.schemasCount < 10
+      ) {
+        throw new Error(`OpenAPI '${d.slug}' is missing valid OpenAPI spec or metadata`);
+      }
+      byType.OPENAPI += 1;
+    } else if (d.type === "MARKMAP") {
       if (!d.markmapRoot || !d.markmapRoot.content) {
         throw new Error(`Markmap '${d.slug}' is missing valid markmapRoot`);
       }
@@ -125,7 +139,7 @@ function validateStaticHtml() {
   }
 
   console.log(
-    `[validate] Static check PASS: ${diagrams.length} items (MMD=${byType.MMD}, PUML=${byType.PUML}, MARKMAP=${byType.MARKMAP}, D2=${byType.D2}, ASCII=${byType.ASCII}, AUTO=${autoCount}), ${scripts.length} scripts valid, 0 conflict markers.`
+    `[validate] Static check PASS: ${diagrams.length} items (OPENAPI=${byType.OPENAPI}, MMD=${byType.MMD}, PUML=${byType.PUML}, MARKMAP=${byType.MARKMAP}, D2=${byType.D2}, ASCII=${byType.ASCII}, AUTO=${autoCount}), ${scripts.length} scripts valid, 0 conflict markers.`
   );
   return diagrams;
 }
@@ -158,7 +172,36 @@ async function validateInBrowser(diagrams) {
         throw new Error(`Hash #${slug}: expected title '${expected.title}', got '${title}'`);
       }
 
-      if (expected.type === "MARKMAP") {
+      if (expected.type === "OPENAPI") {
+        const box = await page.locator("#openapi-viewport").boundingBox();
+        if (!box || box.width < 200 || box.height < 150) {
+          throw new Error(`Hash #${slug}: OpenAPI viewport has invalid bounding box ${JSON.stringify(box)}`);
+        }
+        const opCount = await page.locator("#openapi-viewport .oa-op-card").count();
+        if (opCount < 10) {
+          throw new Error(`Hash #${slug}: expected >= 10 OpenAPI endpoint cards, got ${opCount}`);
+        }
+        // Expand first endpoint and check body renders
+        await page.locator("#openapi-viewport .oa-op-summary").first().click();
+        const bodyCount = await page.locator("#openapi-viewport .oa-op-body").count();
+        if (bodyCount < 1) {
+          throw new Error(`Hash #${slug}: clicking endpoint did not expand .oa-op-body`);
+        }
+        // Switch to Schemas mode and verify DTO contracts render
+        await page.locator("#btn-oa-schemas").click();
+        const schemaCount = await page.locator("#openapi-viewport .oa-op-card").count();
+        if (schemaCount < 10) {
+          throw new Error(`Hash #${slug}: expected >= 10 OpenAPI DTO schemas, got ${schemaCount}`);
+        }
+        await page.locator("#btn-oa-endpoints").click();
+        // Verify deep-link tag filtering (#openapi-reference?tag=appointment-controller)
+        await page.goto(`${baseUrl}#openapi-reference?tag=appointment-controller`, { waitUntil: "domcontentloaded" });
+        await page.waitForTimeout(200);
+        const filteredSections = await page.locator("#openapi-viewport .oa-tag-section").count();
+        if (filteredSections !== 1) {
+          throw new Error(`Hash #openapi-reference?tag=appointment-controller: expected 1 filtered tag section, got ${filteredSections}`);
+        }
+      } else if (expected.type === "MARKMAP") {
         const box = await page.locator("#markmap-svg").boundingBox();
         if (!box || box.width < 100 || box.height < 100) {
           throw new Error(`Hash #${slug}: Markmap SVG has invalid bounding box ${JSON.stringify(box)}`);

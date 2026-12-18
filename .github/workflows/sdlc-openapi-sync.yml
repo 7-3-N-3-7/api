@@ -202,3 +202,12 @@ jobs:
               --title "chore(openapi): sync generated OpenAPI DTOs from backend ($TARGET_BRANCH)" \
               --body "Auto-generated from Spring Boot OpenAPI SSOT. [skip sdlc]" || true
           fi
+
+      - name: Trigger Docs-as-Code Portal Rebuild (GitHub Pages)
+        if: steps.branch-ctx.outputs.branch == 'main'
+        env:
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/dispatches" \
+            -f event_type=diagrams-rebuild \
+            -f "client_payload[source]=sdlc-openapi-sync" || true

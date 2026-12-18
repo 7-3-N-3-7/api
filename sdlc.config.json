@@ -52,7 +52,8 @@
       "headerPrefix": "// @openapi-sha256:",
       "skipSdlcTag": "[skip sdlc]",
       "directCommitBranchPrefixes": ["feature/"],
-      "prBranches": ["dev", "main"]
+      "prBranches": ["dev", "main"],
+      "docsPortalUrl": "https://7-3-n-3-7.github.io/api/"
     }
   },
   "containers": {
@@ -114,9 +115,9 @@
           "description": "FastAPI middleware in scripts/taiga-middleware/main.py translating Taiga user stories into GitHub BDD contracts."
         },
         {
-          "title": "Interactive offline Mermaid architecture diagram viewer and documentation",
+          "title": "Interactive Docs-as-Code portal with OpenAPI 3.0 SSOT explorer, Mermaid, PlantUML, Markmap, D2, and AsciiFlow",
           "target": "@ui-only",
-          "description": "Offline Pan & Zoom vector viewer in docs/diagrams/diagram-oversigt.html covering all 41 architecture, UML, C4, catalog, and workflow diagrams (published via GitHub Pages)."
+          "description": "Self-contained Docs-as-Code portal in docs/diagrams/diagram-oversigt.html integrating interactive OpenAPI 3.0 API reference (specs/openapi/openapi.json), architecture diagrams, mindmaps, and GitHub Projects v2 traceability (published via GitHub Pages at https://7-3-n-3-7.github.io/api/)."
         }
       ]
     }
