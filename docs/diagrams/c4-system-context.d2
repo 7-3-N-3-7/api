@@ -64,7 +64,15 @@ edujournal: "EduJournal Platform (Docker / GHCR Supply Chain)" {
     }
   }
 
+<<<<<<< HEAD
   backend: "Spring Boot 3.3 API (Java 17)\n(2-Fils Core + 7 Aktive Vertical Slices\n+ Timefold AI + OpenAPI 3.1 SSOT)" {
+=======
+<<<<<<< HEAD
+  backend: "Spring Boot 3.3 API (Java 17)\n(2-Fils Core + 7 Aktive Vertical Slices\n+ Timefold AI + OpenAPI 3.1 SSOT)" {
+=======
+  backend: "Spring Boot 3.3 API (Java 17)\n(2-Fils Core + 8 Vertical Slices\n+ Timefold AI + OpenAPI 3.1 SSOT)" {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
     style: {
       fill: "#ECFDF5"
       stroke: "#059669"
@@ -78,7 +86,15 @@ edujournal: "EduJournal Platform (Docker / GHCR Supply Chain)" {
       stroke: "#CBD5E1"
       border-radius: 10
     }
+<<<<<<< HEAD
     postgres: "PostgreSQL\n(Klinik, Aftaler, Journal, PCL-5)" {
+=======
+<<<<<<< HEAD
+    postgres: "PostgreSQL\n(Klinik, Aftaler, Journal, PCL-5)" {
+=======
+    postgres: "PostgreSQL\n(Klinik, Aftaler, Finans, PCL-5)" {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
       shape: cylinder
       style: {
         fill: "#EFF6FF"
@@ -138,6 +154,19 @@ external: "Eksterne Systemer" {
       border-radius: 8
     }
   }
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+  vipps: "Vipps / MobilePay\n(Betaling & Abonnement)" {
+    style: {
+      fill: "#FFEDD5"
+      stroke: "#EA580C"
+      border-radius: 8
+    }
+  }
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
 }
 
 actors.client -> edujournal.edge: "Booking, Dagbog, PCL-5"
@@ -147,3 +176,10 @@ actors.admin -> edujournal.edge: "Brugere, KPI, i18n"
 edujournal.edge -> external.keycloak: "/auth OIDC"
 edujournal.frontend -> external.keycloak: "Token Exchange & Refresh"
 edujournal.backend -> external.keycloak: "JWKS JWT Validering"
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+edujournal.backend -> external.vipps: "Checkout & Aftaler"
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
