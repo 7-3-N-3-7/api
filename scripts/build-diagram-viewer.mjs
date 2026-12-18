@@ -10,7 +10,10 @@
  *                      docs/diagrams/generated/backend-code-class-diagram.puml
  *   - Markmap (MARKMAP): docs/mindmaps/*.mm.md (interactive collapsible mindmaps)
  *   - D2 (D2): docs/diagrams/*.d2 (declarative C4 / container architecture diagrams)
+<<<<<<< HEAD
  *   - AsciiFlow (ASCII): docs/diagrams/*.ascii.txt (IDE-, terminal- & AI-readable diagrams)
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
  */
 
 import { spawnSync } from "node:child_process";
@@ -102,10 +105,13 @@ const MINDMAP_META = {
     title: "Vertical Feature Slices & Domæneoversigt (Markmap)",
     note: "Interaktivt Markmap-mindmap over Core-frameworket og alle 8 indkapslede Vertical Feature Slices med REST-ruter, persistens og frontend-spejling.",
   },
+<<<<<<< HEAD
   "traceability-exam-map": {
     title: "Krav → Slice → Test Gate → Release Sporbarhed (Markmap)",
     note: "Eksamens- og sporbarhedsmindmap der kobler samtlige funktionelle krav (FK-01–FK-07) og non-funktionelle krav (NFK-01–NFK-06) direkte til Vertical Slices, delte Gherkin-kontrakter, 100 % gates og GHCR digest-releases.",
   },
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   "generated-codebase-map": {
     title: "Live Codebase Map — Slices, REST, BDD & OpenAPI (Auto-genereret)",
     note: "Auto-genereret interaktivt Markmap-træ bygget direkte fra live Java-slices, TypeScript-views, OpenAPI 3.1 SSOT og fælles Gherkin .feature-specifikationer.",
@@ -115,6 +121,7 @@ const MINDMAP_META = {
 const D2_META = {
   "c4-system-context": {
     title: "C4 System Context & Container Arkitektur (D2)",
+<<<<<<< HEAD
     note: "Deklarativt D2 Diagrams-as-Code arkitekturdiagram over aktører, Traefik edge proxy, Next.js Dual-App/BFF, Spring Boot Vertical Slice API (7 aktive slices), Polyglot Persistens og Keycloak IAM.",
   },
   "zero-trust-deployment-supply-chain": {
@@ -131,6 +138,9 @@ const ASCII_META = {
   "git-ghcr-release-flow": {
     title: "SDLC Branch, CI Gate & GHCR Release Flow (AsciiFlow)",
     note: "Ren-tekst AsciiFlow-oversigt over udviklings- og leverancepipelinen fra GitHub Issue og træ-isomorf branch gennem 100 % full-stack CI-gates til GHCR :dev staging, digest-promotion til :main (v0.1.0) og Watchtower.",
+=======
+    note: "Deklarativt D2 Diagrams-as-Code arkitekturdiagram over aktører, Traefik edge proxy, Next.js Dual-App/BFF, Spring Boot Vertical Slice API, Polyglot Persistens, Keycloak IAM og Vipps/MobilePay.",
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   },
 };
 
@@ -246,12 +256,15 @@ function cleanCatalogTitle(heading) {
     .trim();
 }
 
+<<<<<<< HEAD
 const API_BLOB = `https://github.com/${GITHUB_REPO}/blob/${GITHUB_BRANCH}/`;
 const BE_BLOB = `https://github.com/7-3-N-3-7/backend/blob/${GITHUB_BRANCH}/`;
 const FE_BLOB = `https://github.com/7-3-N-3-7/frontend/blob/${GITHUB_BRANCH}/`;
 const API_RELEASES = `https://github.com/${GITHUB_REPO}/releases`;
 const API_ACTIONS = `https://github.com/${GITHUB_REPO}/actions`;
 
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
 function buildGithubUrls(relPath) {
   const fileOnly = relPath.split("#")[0];
   return {
@@ -260,6 +273,7 @@ function buildGithubUrls(relPath) {
   };
 }
 
+<<<<<<< HEAD
 function resolveRelatedGithubLinks(job) {
   const slug = (job.slug || "").toLowerCase();
   const links = [];
@@ -367,6 +381,8 @@ function resolveRelatedGithubLinks(job) {
   return links;
 }
 
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
 function escapeInlineScript(code) {
   return code
     .replace(/<\/script/gi, "<\\/script")
@@ -550,6 +566,7 @@ function collectViewerJobs() {
     }
   }
 
+<<<<<<< HEAD
   // 4b. docs/diagrams/*.ascii.txt (AsciiFlow Plain-Text Diagrams for IDE/Terminal/AI)
   const asciiFiles = fs
     .readdirSync(DOCS_DIAGRAMS_DIR)
@@ -582,6 +599,8 @@ function collectViewerJobs() {
     }
   }
 
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   // 5. infrastructure/diagrams/ — 14 Mermaid + 1 PlantUML (exact original 15 slugs!)
   const infraFiles = fs
     .readdirSync(INFRA_DIAGRAMS_DIR)
@@ -942,7 +961,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<<<<<<< HEAD
   <title>EduJournal Docs-as-Code — Mermaid, PlantUML, Markmap, D2 &amp; AsciiFlow (${total} visninger)</title>
+=======
+  <title>EduJournal Docs-as-Code — Diagrammer, PlantUML, Markmap &amp; D2 (${total} visninger)</title>
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   <style>
     :root {
       --bg-app: #f8fafc;
@@ -969,8 +992,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       --markmap-text: #c2410c;
       --d2-bg: #ecfeff;
       --d2-text: #0e7490;
+<<<<<<< HEAD
       --ascii-bg: #f1f5f9;
       --ascii-text: #334155;
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       --auto-bg: #eef2ff;
       --auto-text: #3730a3;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
@@ -1228,7 +1254,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     .type-PUML { background: var(--puml-bg); color: var(--puml-text); }
     .type-MARKMAP { background: var(--markmap-bg); color: var(--markmap-text); }
     .type-D2 { background: var(--d2-bg); color: var(--d2-text); }
+<<<<<<< HEAD
     .type-ASCII { background: var(--ascii-bg); color: var(--ascii-text); }
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     .badge-auto { background: var(--auto-bg); color: var(--auto-text); }
 
     .sidebar-footer {
@@ -1395,6 +1424,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       display: none !important;
     }
 
+<<<<<<< HEAD
     .dropdown-wrap {
       position: relative;
       display: inline-flex;
@@ -1471,6 +1501,8 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     .dropdown-repo-api { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
     .dropdown-repo-release { background: #fef3c7; color: #92400e; }
 
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     .zoom-readout {
       min-width: 56px;
       text-align: center;
@@ -1523,13 +1555,18 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     }
 
     #canvas-viewport,
+<<<<<<< HEAD
     #markmap-viewport,
     #ascii-viewport {
+=======
+    #markmap-viewport {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       width: 100%;
       height: 100%;
       overflow: hidden;
     }
 
+<<<<<<< HEAD
     #ascii-viewport {
       overflow: auto;
       padding: 28px;
@@ -1560,6 +1597,8 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       -webkit-user-select: text;
     }
 
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     #canvas-viewport {
       cursor: grab;
       user-select: none;
@@ -1731,7 +1770,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
           <div class="brand-title">EduJournal Docs-as-Code</div>
           <span class="count-pill" id="count-pill">${total} / ${total}</span>
         </div>
+<<<<<<< HEAD
         <div class="brand-sub">Mermaid • PlantUML • Markmap • D2 • AsciiFlow • Codegen</div>
+=======
+        <div class="brand-sub">Mermaid • PlantUML • Markmap • D2 • Live Codegen</div>
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         <div class="search-wrap">
           <input
             type="text"
@@ -1748,7 +1791,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
           <button type="button" class="filter-chip" data-filter="PUML">PUML</button>
           <button type="button" class="filter-chip" data-filter="MARKMAP">MARKMAP</button>
           <button type="button" class="filter-chip" data-filter="D2">D2</button>
+<<<<<<< HEAD
           <button type="button" class="filter-chip" data-filter="ASCII">ASCII</button>
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
           <button type="button" class="filter-chip" data-filter="AUTO">AUTO</button>
         </div>
       </div>
@@ -1792,23 +1838,29 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
               <button type="button" class="btn" id="btn-mm-collapse" title="Fold ind til niveau 2">Fold ind</button>
             </div>
 
+<<<<<<< HEAD
             <div class="btn-group hidden" id="ascii-controls">
               <button type="button" class="btn" id="btn-ascii-fit" title="Tilpas AsciiFlow-størrelse til skærm (0)">Tilpas skærm</button>
               <button type="button" class="btn" id="btn-ascii-100" title="Standard skriftstørrelse (1)">100%</button>
               <button type="button" class="btn" id="btn-ascii-copy" title="Kopiér hele AsciiFlow-diagrammet til udklipsholder">Kopiér ASCII</button>
             </div>
 
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             <div class="btn-group">
               <button type="button" class="btn" id="btn-zoom-out" title="Zoom ud (-)">−</button>
               <span class="zoom-readout" id="zoom-readout">100%</span>
               <button type="button" class="btn" id="btn-zoom-in" title="Zoom ind (+)">+</button>
             </div>
 
+<<<<<<< HEAD
             <div class="dropdown-wrap" id="related-dropdown">
               <button type="button" class="btn" id="btn-related-links" aria-haspopup="menu" aria-expanded="false" title="Åbn relateret kildekode, Gherkin-specs og workflows på GitHub">Relateret på GitHub ▾</button>
               <div class="dropdown-menu hidden" id="related-links-menu" role="menu"></div>
             </div>
 
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             <button type="button" class="btn" id="btn-toggle-source" title="Vis eller skjul rå kildekode (C)">Vis kildekode</button>
             <button type="button" class="btn" id="btn-copy-link" title="Kopiér direkte link til dette diagram">Kopiér link</button>
             <button type="button" class="btn btn-primary" id="btn-download" title="Download aktuelt diagram">Download .svg</button>
@@ -1827,11 +1879,14 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
           <div id="markmap-viewport" class="hidden" aria-label="Interaktivt Markmap mindmap">
             <svg id="markmap-svg" class="markmap"></svg>
           </div>
+<<<<<<< HEAD
           <div id="ascii-viewport" class="hidden" aria-label="AsciiFlow ren-tekst arkitekturdiagram">
             <div class="ascii-paper">
               <pre class="ascii-pre" id="ascii-pre"></pre>
             </div>
           </div>
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
           <div class="hint-pill" id="hint-pill">Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode</div>
         </div>
 
@@ -1876,7 +1931,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     const svgFitGroup = document.getElementById('svg-fit-group');
     const markmapControls = document.getElementById('markmap-controls');
+<<<<<<< HEAD
     const asciiControls = document.getElementById('ascii-controls');
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     const btnFitAll = document.getElementById('btn-fit-all');
     const btnFitWidth = document.getElementById('btn-fit-width');
     const btnFitHeight = document.getElementById('btn-fit-height');
@@ -1884,6 +1942,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const btnMmFit = document.getElementById('btn-mm-fit');
     const btnMmExpand = document.getElementById('btn-mm-expand');
     const btnMmCollapse = document.getElementById('btn-mm-collapse');
+<<<<<<< HEAD
     const btnAsciiFit = document.getElementById('btn-ascii-fit');
     const btnAscii100 = document.getElementById('btn-ascii-100');
     const btnAsciiCopy = document.getElementById('btn-ascii-copy');
@@ -1893,6 +1952,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const relatedDropdown = document.getElementById('related-dropdown');
     const btnRelatedLinks = document.getElementById('btn-related-links');
     const relatedLinksMenu = document.getElementById('related-links-menu');
+=======
+    const btnZoomOut = document.getElementById('btn-zoom-out');
+    const btnZoomIn = document.getElementById('btn-zoom-in');
+    const zoomReadout = document.getElementById('zoom-readout');
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     const btnToggleSource = document.getElementById('btn-toggle-source');
     const btnCopyLink = document.getElementById('btn-copy-link');
     const btnDownload = document.getElementById('btn-download');
@@ -1900,8 +1964,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const viewport = document.getElementById('canvas-viewport');
     const markmapViewport = document.getElementById('markmap-viewport');
     const markmapSvgEl = document.getElementById('markmap-svg');
+<<<<<<< HEAD
     const asciiViewport = document.getElementById('ascii-viewport');
     const asciiPre = document.getElementById('ascii-pre');
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     const hintPill = document.getElementById('hint-pill');
 
     const sourceDrawer = document.getElementById('source-drawer');
@@ -1917,7 +1984,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     let activeSvg = null;
     let activeMarkmap = null;
     let activeMarkmapRoot = null;
+<<<<<<< HEAD
     let asciiFontSize = 14;
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     let camX = 0;
     let camY = 0;
     let zoom = 1;
@@ -1935,6 +2005,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       if (type === 'PUML') return 'PlantUML Vektor';
       if (type === 'MARKMAP') return 'Markmap Interaktivt Mindmap';
       if (type === 'D2') return 'D2 Deklarativ Vektor';
+<<<<<<< HEAD
       if (type === 'ASCII') return 'AsciiFlow Ren-Tekst (IDE / Terminal / AI)';
       return 'Mermaid Vektor';
     }
@@ -1996,6 +2067,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       btnRelatedLinks.disabled = links.length === 0;
     }
 
+=======
+      return 'Mermaid Vektor';
+    }
+
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     function getFilteredDiagrams() {
       const q = searchInput.value.trim().toLowerCase();
       return DIAGRAMS.filter((d) => {
@@ -2069,9 +2145,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         sub.textContent =
           item.type === 'MARKMAP'
             ? item.relPath + ' (Interaktivt træ)'
+<<<<<<< HEAD
             : item.type === 'ASCII'
               ? item.relPath + ' (' + (item.lines || 0) + ' linjer)'
               : item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
+=======
+            : item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
 
         btn.appendChild(row);
         btn.appendChild(sub);
@@ -2107,10 +2187,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         zoomReadout.textContent = 'FIT';
         return;
       }
+<<<<<<< HEAD
       if (item && item.type === 'ASCII') {
         fitAscii();
         return;
       }
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpW = Math.max(1, viewport.clientWidth);
       const vpH = Math.max(1, viewport.clientHeight);
       const pad = 80;
@@ -2124,7 +2207,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     function fitHeight() {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
       if (!item || item.type === 'MARKMAP' || item.type === 'ASCII') return;
+=======
+      if (!item || item.type === 'MARKMAP') return;
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpH = Math.max(1, viewport.clientHeight);
       const availH = Math.max(40, vpH - 60);
       zoom = Math.max(0.02, Math.min(availH / item.origH, 4));
@@ -2135,7 +2222,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     function fitWidth() {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
       if (!item || item.type === 'MARKMAP' || item.type === 'ASCII') return;
+=======
+      if (!item || item.type === 'MARKMAP') return;
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpW = Math.max(1, viewport.clientWidth);
       const availW = Math.max(40, vpW - 60);
       zoom = Math.max(0.02, Math.min(availW / item.origW, 1.25));
@@ -2146,7 +2237,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     function fitReadable() {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
       if (!item || item.type === 'MARKMAP' || item.type === 'ASCII') return;
+=======
+      if (!item || item.type === 'MARKMAP') return;
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpW = Math.max(1, viewport.clientWidth);
       const vpH = Math.max(1, viewport.clientHeight);
       const allZoom = Math.min(Math.max(40, vpW - 80) / item.origW, Math.max(40, vpH - 80) / item.origH, 1.5);
@@ -2280,6 +2375,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       activeDimsEl.textContent =
         item.type === 'MARKMAP'
           ? engineDisplayName(item.type) + ' • Klik noder for at folde'
+<<<<<<< HEAD
           : item.type === 'ASCII'
             ? engineDisplayName(item.type) + ' • ' + (item.lines || 0) + ' linjer × ' + (item.cols || 0) + ' kolonner'
             : engineDisplayName(item.type) + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
@@ -2288,6 +2384,12 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
       toggleRelatedDropdown(false);
       renderRelatedLinksMenu(item);
+=======
+          : engineDisplayName(item.type) + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
+      activeNoteEl.textContent = item.note;
+      navIndexEl.textContent = (index + 1) + ' / ' + DIAGRAMS.length;
+
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       updateSourceDrawerContent(item);
       destroyActiveMarkmap();
 
@@ -2295,12 +2397,18 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         activeSvg = null;
         viewport.innerHTML = '';
         viewport.classList.add('hidden');
+<<<<<<< HEAD
         asciiViewport.classList.add('hidden');
         markmapViewport.classList.remove('hidden');
         svgFitGroup.classList.add('hidden');
         asciiControls.classList.add('hidden');
         markmapControls.classList.remove('hidden');
         btnDownload.textContent = 'Download .svg';
+=======
+        markmapViewport.classList.remove('hidden');
+        svgFitGroup.classList.add('hidden');
+        markmapControls.classList.remove('hidden');
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Klik node: Fold ind/ud • C: Kildekode';
 
         activeMarkmapRoot = deepClone(item.markmapRoot);
@@ -2314,6 +2422,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         requestAnimationFrame(() => {
           safeMarkmapFit();
         });
+<<<<<<< HEAD
       } else if (item.type === 'ASCII') {
         activeSvg = null;
         viewport.innerHTML = '';
@@ -2338,6 +2447,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         asciiControls.classList.add('hidden');
         svgFitGroup.classList.remove('hidden');
         btnDownload.textContent = 'Download .svg';
+=======
+      } else {
+        markmapViewport.classList.add('hidden');
+        viewport.classList.remove('hidden');
+        markmapControls.classList.add('hidden');
+        svgFitGroup.classList.remove('hidden');
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode';
 
         const svgStart = item.rawSvg.indexOf('<svg');
@@ -2553,6 +2669,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         requestAnimationFrame(safeMarkmapFit);
       }
     });
+<<<<<<< HEAD
     btnAsciiFit.addEventListener('click', fitAscii);
     btnAscii100.addEventListener('click', () => setAsciiFontSize(14));
     btnAsciiCopy.addEventListener('click', () => {
@@ -2573,6 +2690,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       if (item && item.type === 'ASCII') {
         setAsciiFontSize(asciiFontSize + 1.5);
       } else if (activeMarkmap) {
+=======
+    btnZoomIn.addEventListener('click', () => {
+      if (activeMarkmap) {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         activeMarkmap.rescale(1.25);
         zoomReadout.textContent = 'ZOOM';
       } else {
@@ -2580,10 +2701,14 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       }
     });
     btnZoomOut.addEventListener('click', () => {
+<<<<<<< HEAD
       const item = DIAGRAMS[activeIndex];
       if (item && item.type === 'ASCII') {
         setAsciiFontSize(asciiFontSize - 1.5);
       } else if (activeMarkmap) {
+=======
+      if (activeMarkmap) {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         activeMarkmap.rescale(0.8);
         zoomReadout.textContent = 'ZOOM';
       } else {
@@ -2601,6 +2726,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     btnDownload.addEventListener('click', () => {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
       if (item.type === 'ASCII') {
         const blob = new Blob([item.sourceCode || ''], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -2613,6 +2739,8 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         return;
       }
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       let svgContent = item.rawSvg || '';
       if (item.type === 'MARKMAP') {
         const clone = markmapSvgEl.cloneNode(true);
@@ -2647,9 +2775,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         return;
       }
 
+<<<<<<< HEAD
       if (e.key === 'Escape' && !relatedLinksMenu.classList.contains('hidden')) {
         toggleRelatedDropdown(false);
       } else if (e.key === 'Escape' && !sourceDrawer.classList.contains('hidden')) {
+=======
+      if (e.key === 'Escape' && !sourceDrawer.classList.contains('hidden')) {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         toggleSourceDrawer(false);
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -2783,7 +2915,10 @@ async function main() {
             sourceCode: job.sourceCode,
             githubBlobUrl: job.githubBlobUrl,
             githubEditUrl: job.githubEditUrl,
+<<<<<<< HEAD
             relatedLinks: job.relatedLinks || [],
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             origX: 0,
             origY: 0,
             origW: 1200,
@@ -2794,6 +2929,7 @@ async function main() {
           console.log(
             `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (MARKMAP, children=${(root.children || []).length})`
           );
+<<<<<<< HEAD
         } else if (job.type === "ASCII") {
           const linesArr = job.sourceCode.replace(/\r\n/g, "\n").trimEnd().split("\n");
           const lines = linesArr.length;
@@ -2824,6 +2960,8 @@ async function main() {
           console.log(
             `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (ASCII, ${lines} lines × ${cols} cols)`
           );
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         } else {
           let rendered;
           if (job.type === "PUML") {
@@ -2848,7 +2986,10 @@ async function main() {
             sourceCode: job.sourceCode,
             githubBlobUrl: job.githubBlobUrl,
             githubEditUrl: job.githubEditUrl,
+<<<<<<< HEAD
             relatedLinks: job.relatedLinks || [],
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             origX: rendered.origX,
             origY: rendered.origY,
             origW: rendered.origW,
