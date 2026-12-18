@@ -8,15 +8,10 @@
 % ============================================================================
 
 \newpage
-\subsection{Bilag 17.3: Vertical Slice-, Symmetri- og SDLC-diagrammer}
-Dette bilag supplerer Bilag~17.2 med det detaljerede Vertical Slice-klassediagram, 1:1 full-stack symmetrien, det generiske GitHub SDLC-framework, Double-Loop BDD/TDD-cyklussen samt det oprindelige samlede PlantUML-klassediagram i tværformat. Hver figur rummer desuden et direkte link til den interaktive Docs-as-Code-portal på GitHub Pages (\href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/}}).
+\subsection{Bilag 17.3: Symmetri-, BDD/TDD- og SDLC-diagrammer}
+Dette bilag supplerer hovedrapportens designklassediagram (Figur~\ref{fig:core_and_slice}) med 1:1 full-stack symmetrien, Double-Loop BDD/TDD-cyklussen og det generiske GitHub SDLC-framework. Hver figur rummer et direkte link til den interaktive Docs-as-Code-portal på GitHub Pages (\href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/}}).
 
-% --- core-and-slice-class-diagram ---
-<<<<<<< HEAD
-\portraitfigure{core-and-slice-class-diagram.pdf}{UML-klassediagram over 2-fils Core (BaseDomainCore og BaseWebCore) samt Vertical Slice-nedarvning i AppointmentFeature.}{Bilag: Konsolideret 2-fils Core (\codeid{BaseDomainCore} + \codeid{BaseWebCore}) og Vertical Slice-kontrakt i \codeid{AppointmentFeature}.}{fig:bilag_core_and_slice}
-=======
-\portraitfigure{core-and-slice-class-diagram.pdf}{UML-klassediagram over 2-fils kernen (BaseDomainCore og BaseWebCore) samt Vertical Slice-nedarvning i AppointmentFeature.}{Bilag: Konsolideret 2-fils kerne (\codeid{BaseDomainCore} + \codeid{BaseWebCore}) og Vertical Slice-kontrakt i \codeid{AppointmentFeature}.}{fig:bilag_core_and_slice}
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
+% --- core-and-slice-class-diagram flyttet til hovedrapporten (Kap. 7.2) ---
 
 % --- fullstack-symmetry ---
 \portraitfigure{fullstack-symmetry.pdf}{1:1 Full-Stack Symmetri mellem Spring Boot 3.3 Vertical Slices og Frontend Dual-App SoC.}{Bilag: 1:1 Full-Stack Arkitektonisk Symmetri mellem Spring Boot~3.3 backend og Dual-App React/TypeScript frontend.}{fig:bilag_fullstack_symmetry}
@@ -27,8 +22,9 @@ Dette bilag supplerer Bilag~17.2 med det detaljerede Vertical Slice-klassediagra
 % --- generic-sdlc-architecture ---
 \portraitfigure{generic-sdlc-architecture.pdf}{Arkitektur for det Generiske GitHub SDLC-Framework med tredobbelt 2-fils symmetri og 100 \% coverage gates.}{Bilag: Det Generiske GitHub SDLC-Framework (\netpath{sdlc/core/}, GitHub Projects~v2, delte \netpath{specs/features/} og 100\,\% coverage gates).}{fig:bilag_generic_sdlc}
 
-% --- backend_class_diagram ---
-\landscapefigure{backend_class_diagram.pdf}{Oprindeligt samlet PlantUML-klassediagram for backend-arkitekturen (historisk reference).}{Bilag: Oprindeligt samlet PlantUML-klassediagram (\codeid{backend\_class\_diagram.puml} -- historisk Package-by-Layer reference; brug det interaktive GitHub Pages-link for fuld zoom).}{fig:bilag_puml_backend}
+% --- backend_class_diagram (udeladt fra print-PDF af hensyn til læsbarhed) ---
+\paragraph{Historisk Package-by-Layer reference (GitHub Pages).}
+Det oprindelige samlede PlantUML-klassediagram (\codeid{backend\_class\_diagram.puml}, bredde/højde-forhold $>6{:}1$) fra projektets tidlige Package-by-Layer-fase (Sprint~1 til~4) er bevidst udeladt som indlejret printfigur af hensyn til skriftstørrelse og læsbarhed. Diagrammet kan i stedet udforskes med fuld Pan \& Zoom på Docs-as-Code-portalen: \href{\diagramviewerurl\#backend_class_diagram}{\nolinkurl{https://7-3-n-3-7.github.io/api/\#backend\_class\_diagram}}.
 
 \newpage
 \subsection{Bilag 17.4: CI/CD-Pipeline, Polyglot ER og State Machines}
@@ -40,8 +36,7 @@ Nedenstående diagrammer stammer fra projektets samlede diagramkatalog og dokume
 % --- katalog-06-er-diagram-polyglot ---
 \portraitfigure{katalog-06-er-diagram-polyglot.pdf}{Komplet ER-diagram for PostgreSQL, MongoDB og Eclipse JGit.}{Bilag: Komplet Polyglot ER-diagram for PostgreSQL (\netpath{business-db}), MongoDB (\netpath{i18n\_dictionaries}) og Eclipse JGit (\netpath{journal-repo}).}{fig:bilag_katalog_06_er}
 
-% --- katalog-07-state-samtykke-handshake ---
-\portraitfigure{katalog-07-state-samtykke-handshake.pdf}{Tilstandsmaskine for ClientTherapistHandshake og granulær JGit-filtrering.}{Bilag: Tilstandsmaskine (\codeid{stateDiagram-v2}) for \codeid{ClientTherapistHandshake} og de fire sekventielle JGit-privatlivsfiltre.}{fig:bilag_katalog_07_state_handshake}
+% --- katalog-07-state-samtykke-handshake flyttet til hovedrapporten (Kap. 7.3) ---
 
 % --- katalog-08-state-aftale-livscyklus ---
 \portraitfigure{katalog-08-state-aftale-livscyklus.pdf}{Tilstandsmaskine for aftale-livscyklus med Timefold Solver, Eclipse JGit og Kafka.}{Bilag: Tilstandsmaskine for aftale-livscyklus (\codeid{Appointment}) med Timefold Solver-validering, Eclipse JGit revisionsspor og Kafka-events.}{fig:bilag_katalog_08_state_appointment}
@@ -54,63 +49,46 @@ Dette afsnit samler detaljerede aktivitets- og sekvensdiagrammer for kernen, all
 \portraitfigure{katalog-09-class-fullstack-symmetry.pdf}{Klassediagram over 1:1 symmetri mellem Java BaseDomainCore/BaseWebCore og TypeScript baseDomainCore/baseUiCore.}{Bilag: Klassediagram over 1:1 kode-symmetri mellem backend-kerne (\codeid{BaseDomainCore}/\codeid{BaseWebCore}) og frontend-kerne (\codeid{baseDomainCore}/\codeid{baseUiCore}).}{fig:bilag_katalog_09_class_sym}
 
 % --- katalog-10-activity-core ---
-<<<<<<< HEAD
 \portraitfigure{katalog-10-activity-core.pdf}{Aktivitetsdiagram for core og RFC 7807/9457 ProblemDetail-håndtering.}{Bilag: Aktivitetsdiagram for \codeid{com.platform.core} og standardiseret RFC~7807/9457 \codeid{ProblemDetail}-fejlhåndtering.}{fig:bilag_katalog_10_act_core}
-=======
-\portraitfigure{katalog-10-activity-core.pdf}{Aktivitetsdiagram for core og RFC 7807 ProblemDetail-håndtering.}{Bilag: Aktivitetsdiagram for \codeid{com.platform.core} og standardiseret RFC~7807 \codeid{ProblemDetail}-fejlhåndtering.}{fig:bilag_katalog_10_act_core}
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
 
 % --- katalog-11-sequence-core ---
-\landscapefigure{katalog-11-sequence-core.pdf}{Sekvensdiagram for BaseController, BaseService, ErrorCode og GlobalExceptionHandler.}{Bilag: Sekvensdiagram for \codeid{BaseController} $\rightarrow$ \codeid{BaseService} $\rightarrow$ \codeid{ErrorCode.require()} / \codeid{ProblemDetail}.}{fig:bilag_katalog_11_seq_core}
+\landscapefigure{katalog-11-sequence-core.pdf}{Sekvensdiagram for BaseController, BaseService, ErrorCode og GlobalExceptionHandler.}{Bilag: Sekvensdiagram for \codeid{BaseController} $\rightarrow$ \codeid{BaseService} $\rightarrow$ \codeid{ErrorCode.require()} / \codeid{ProblemDetail} (generisk kerneeksempel på \codeid{validateBeforeCreate()}; i produktion udføres bookingkonflikttjek via \codeid{TimefoldBookingService}, jf.\ Figur~\ref{fig:bilag_katalog_12_act_app} og~\ref{fig:bilag_katalog_13_seq_app}).}{fig:bilag_katalog_11_seq_core}
 
 % --- katalog-12-activity-appointment ---
-\portraitfigure{katalog-12-activity-appointment.pdf}{Aktivitetsdiagram for appointment-domænet med Timefold Solver og JGit.}{Bilag: Aktivitetsdiagram for \codeid{AppointmentFeature} (booking, konflikttjek, Timefold Solver og JGit).}{fig:bilag_katalog_12_act_app}
+\portraitfigure{katalog-12-activity-appointment.pdf}{Aktivitetsdiagram for appointment-domænet med Timefold Solver, per-terapeut ReentrantLock, JGit og Redisson/Redis.}{Bilag: Aktivitetsdiagram for \codeid{AppointmentFeature} (per-terapeut \codeid{ReentrantLock}/\cmdtag{REQUIRES\_NEW} mod TOCTOU, Timefold Solver, JGit og Redisson/Redis).}{fig:bilag_katalog_12_act_app}
 
 % --- katalog-13-sequence-appointment ---
-<<<<<<< HEAD
-\landscapefigure{katalog-13-sequence-appointment.pdf}{Sekvensdiagram for appointment med Timefold slot-optimering, Redis og Kafka.}{Bilag: Sekvensdiagram for \codeid{AppointmentFeature} (Timefold Solver, JGit commit, Redis cache-invalidering og Kafka-event).}{fig:bilag_katalog_13_seq_app}
+\landscapefigure{katalog-13-sequence-appointment.pdf}{Sekvensdiagram for appointment med Timefold slot-optimering, ReentrantLock, Redisson/Redis og Kafka.}{Bilag: Sekvensdiagram for \codeid{AppointmentFeature} (per-terapeut \codeid{ReentrantLock}, Timefold Solver, JGit commit, Redisson/Redis-cache og Kafka-event).}{fig:bilag_katalog_13_seq_app}
 
 % --- katalog-14-activity-clinic-platform ---
-\portraitfigure{katalog-14-activity-clinic-platform.pdf}{Aktivitetsdiagram for clinic-platform med CVR/IBAN-onboarding og samtykke-handshakes.}{Bilag: Aktivitetsdiagram for \codeid{ClinicPlatformFeature} (CVR/IBAN-onboarding, ydelseskatalog og samtykke-handshakes).}{fig:bilag_katalog_14_act_clinic}
+\portraitfigure{katalog-14-activity-clinic-platform.pdf}{Aktivitetsdiagram for clinic-platform med CVR/IBAN-onboarding, GDPR-klientfiltrering og samtykke-handshakes.}{Bilag: Aktivitetsdiagram for \codeid{com.platform.features.clinic} (10-fils slice: CVR/IBAN-onboarding, ydelseskatalog, GDPR-klientfiltrering og samtykke-handshakes).}{fig:bilag_katalog_14_act_clinic}
 
 % --- katalog-15-sequence-clinic-platform ---
-\landscapefigure{katalog-15-sequence-clinic-platform.pdf}{Sekvensdiagram for clinic-platform og BFF Keycloak-rollesynkronisering.}{Bilag: Sekvensdiagram for \codeid{ClinicPlatformFeature} inkl.\ Next.js BFF Keycloak-rollesynkronisering.}{fig:bilag_katalog_15_seq_clinic}
+\landscapefigure{katalog-15-sequence-clinic-platform.pdf}{Sekvensdiagram for clinic-platform og BFF Keycloak-rollesynkronisering.}{Bilag: Sekvensdiagram for \codeid{com.platform.features.clinic} inkl.\ Next.js BFF Keycloak-rollesynkronisering.}{fig:bilag_katalog_15_seq_clinic}
 
 % --- katalog-16-activity-i18n ---
 \landscapefigure{katalog-16-activity-i18n.pdf}{Aktivitetsdiagram for flersproget i18n-modul med MongoDB og HTTP-caching.}{Bilag: Aktivitetsdiagram for \codeid{I18nFeature} (MongoDB i18n-ordbøger og HTTP/Redis-caching).}{fig:bilag_katalog_16_act_i18n}
-=======
-\landscapefigure{katalog-13-sequence-appointment.pdf}{Sekvensdiagram for appointment med Timefold slot-optimering, Redis og Kafka.}{Bilag: Sekvensdiagram for \codeid{AppointmentFeature} (Timefold AI Solver, JGit commit, Redis cache-invalidering og Kafka-event).}{fig:bilag_katalog_13_seq_app}
-
-% --- katalog-14-activity-clinic-platform ---
-\portraitfigure{katalog-14-activity-clinic-platform.pdf}{Aktivitetsdiagram for clinic-platform med CVR/IBAN-onboarding og handshakes.}{Bilag: Aktivitetsdiagram for \codeid{ClinicPlatformFeature} (CVR/IBAN-onboarding, ydelseskatalog og samtykke-handshakes).}{fig:bilag_katalog_14_act_clinic}
-
-% --- katalog-15-sequence-clinic-platform ---
-\landscapefigure{katalog-15-sequence-clinic-platform.pdf}{Sekvensdiagram for clinic-platform og BFF Keycloak rolle-synkronisering.}{Bilag: Sekvensdiagram for \codeid{ClinicPlatformFeature} inkl.\ Next.js BFF Keycloak rolle-synkronisering.}{fig:bilag_katalog_15_seq_clinic}
-
-% --- katalog-16-activity-i18n ---
-\landscapefigure{katalog-16-activity-i18n.pdf}{Aktivitetsdiagram for flersproget i18n-modul med MongoDB og HTTP-caching.}{Bilag: Aktivitetsdiagram for \codeid{I18nFeature} (MongoDB sprogordbøger og HTTP/Redis-caching).}{fig:bilag_katalog_16_act_i18n}
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
 
 % --- katalog-17-sequence-i18n ---
 \portraitfigure{katalog-17-sequence-i18n.pdf}{Sekvensdiagram for i18n-opslag og live ordbogsopdatering i MongoDB.}{Bilag: Sekvensdiagram for \codeid{I18nFeature} (opslag med fallback og opdatering af nøgle-værdi-træ i MongoDB).}{fig:bilag_katalog_17_seq_i18n}
 
 % --- katalog-18-activity-journal ---
-\portraitfigure{katalog-18-activity-journal.pdf}{Aktivitetsdiagram for journal-domænet med Eclipse JGit og privatlivsfiltre.}{Bilag: Aktivitetsdiagram for \codeid{JournalFeature} (klientjournal, fortrolige terapeutnoter og JGit privatlivsfiltrering).}{fig:bilag_katalog_18_act_journal}
+\portraitfigure{katalog-18-activity-journal.pdf}{Aktivitetsdiagram for journal-domænet med Eclipse JGit (ReentrantLock) og privatlivsfiltre.}{Bilag: Aktivitetsdiagram for \codeid{JournalFeature} (klientjournal, sanitiserede fortrolige terapeutnoter og trådsikret JGit-privatlivsfiltrering).}{fig:bilag_katalog_18_act_journal}
 
 % --- katalog-19-sequence-journal ---
-\landscapefigure{katalog-19-sequence-journal.pdf}{Sekvensdiagram for journaloprettelse, samtykkekontrol og JGit-læsning.}{Bilag: Sekvensdiagram for \codeid{JournalFeature} (samtykkevalidering via \codeid{HandshakePort} og rollebaseret JGit-læsning).}{fig:bilag_katalog_19_seq_journal}
+\landscapefigure{katalog-19-sequence-journal.pdf}{Sekvensdiagram for journaloprettelse, samtykkekontrol og trådsikret JGit-læsning.}{Bilag: Sekvensdiagram for \codeid{JournalFeature} (samtykkevalidering via \codeid{HandshakePort}, \codeid{gitWriteLock} og rollebaseret JGit-læsning).}{fig:bilag_katalog_19_seq_journal}
 
 % --- katalog-20-activity-psychotraumatology ---
-\portraitfigure{katalog-20-activity-psychotraumatology.pdf}{Aktivitetsdiagram for PCL-5 traumescreening og JWT sub-validering.}{Bilag: Aktivitetsdiagram for \codeid{PsychotraumatologyFeature} (DSM-5 PCL-5 scoring 0--80 og Zero-Trust ejerskabstjek).}{fig:bilag_katalog_20_act_psycho}
+\portraitfigure{katalog-20-activity-psychotraumatology.pdf}{Aktivitetsdiagram for PCL-5 traumescreening, selvejerskab på POST og HandshakePort-adgang (UC7).}{Bilag: Aktivitetsdiagram for \codeid{PsychotraumatologyFeature} (DSM-5 PCL-5 scoring 0 til 80, selvejerskabstjek på \cmdtag{POST} og terapeut-adgang via \codeid{HandshakePort} på \cmdtag{GET}).}{fig:bilag_katalog_20_act_psycho}
 
 % --- katalog-21-sequence-psychotraumatology ---
-\landscapefigure{katalog-21-sequence-psychotraumatology.pdf}{Sekvensdiagram for indsendelse og hentning af PCL-5 vurderinger.}{Bilag: Sekvensdiagram for \codeid{PsychotraumatologyFeature} (indsendelse og isoleret klientopslag af PCL-5 test).}{fig:bilag_katalog_21_seq_psycho}
+\landscapefigure{katalog-21-sequence-psychotraumatology.pdf}{Sekvensdiagram for indsendelse og samtykkestyret hentning af PCL-5 vurderinger.}{Bilag: Sekvensdiagram for \codeid{PsychotraumatologyFeature} (selvejerskab på \cmdtag{POST} og samtykkevalideret opslag via \codeid{HandshakePort}, UC7).}{fig:bilag_katalog_21_seq_psycho}
 
 % --- katalog-22-activity-user ---
-\portraitfigure{katalog-22-activity-user.pdf}{Aktivitetsdiagram for brugerstyring og Spring Security OAuth2 Resource Server.}{Bilag: Aktivitetsdiagram for \codeid{UserFeature} og \codeid{SecurityConfig} OAuth2 JWT FilterChain.}{fig:bilag_katalog_22_act_user}
+\portraitfigure{katalog-22-activity-user.pdf}{Aktivitetsdiagram for brugerstyring, ROLE\_ADMIN-lås og HMAC-SHA256 BFF-verifikation.}{Bilag: Aktivitetsdiagram for \codeid{UserFeature} (0 \codeid{password}-felter, \cmdtag{ROLE\_ADMIN}-lås på \cmdtag{POST}) og \codeid{SecurityConfig} (OAuth2 JWT + HMAC-SHA256 BFF-filter).}{fig:bilag_katalog_22_act_user}
 
 % --- katalog-23-sequence-user ---
-\landscapefigure{katalog-23-sequence-user.pdf}{Sekvensdiagram for brugerregistrering og profilopslag via Keycloak JWT.}{Bilag: Sekvensdiagram for \codeid{UserFeature} (brugeroprettelse med rollevalidering og JWT-profilopslag).}{fig:bilag_katalog_23_seq_user}
+\landscapefigure{katalog-23-sequence-user.pdf}{Sekvensdiagram for admin-brugeroprettelse, HMAC-SHA256 BFF og JWT-profilopslag.}{Bilag: Sekvensdiagram for \codeid{UserFeature} (\cmdtag{ROLE\_ADMIN}-beskyttet brugeroprettelse uden \codeid{password}-felt, HMAC-SHA256 BFF-verifikation og JWT-profilopslag).}{fig:bilag_katalog_23_seq_user}
 
 % --- katalog-24-architecture-dual-app-rbac ---
 \portraitfigure{katalog-24-architecture-dual-app-rbac.pdf}{Arkitekturdiagram for Dual-App Frontend (apps/landing vs. apps/dashboard) og RoleGuard RBAC.}{Bilag: Dual-App Frontend-arkitektur (\netpath{apps/landing} Port~5173 vs.\ \netpath{apps/dashboard} Port~5174) og RBAC via \codeid{<RoleGuard />}.}{fig:bilag_katalog_24_dual_app}

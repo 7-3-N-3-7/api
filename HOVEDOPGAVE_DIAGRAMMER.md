@@ -206,7 +206,7 @@ erDiagram
 
     I18N_DICTIONARIES_MONGODB {
         UUID _id PK "UUID identitet (Identifiable)"
-        STRING locale UK "da, en, de, es, fr, sv, no, nl, it, pl"
+        STRING locale UK "da, en, de, es, fr (5 sprog)"
         STRING display_name
         STRING flag
         BOOLEAN published
@@ -1072,7 +1072,7 @@ flowchart TB
 
     subgraph BackendZone["Spring Boot 3 Backend (:8080 / :8081)"]
         JavaWeb["BaseWebCore.java\nBaseController<Entity, DTO>\nGlobalExceptionHandler (RFC 7807)"]
-        JavaDomain["BaseDomainCore.java\nBaseService<Entity, DTO>\nDomainGuard & ErrorCode"]
+        JavaDomain["BaseDomainCore.java\nBaseService<Entity, DTO>\nErrorCode & DomainException"]
         JavaWeb --> JavaDomain
     end
 

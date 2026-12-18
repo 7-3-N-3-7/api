@@ -56,10 +56,39 @@ jobs:
       (github.event.pull_request.merged == true && github.base_ref == 'dev')
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve matching control-plane branch
+        id: cp-ref
+        env:
+          CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_MERGED_CLOSED: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true }}
+          PR_BASE_REF: ${{ github.base_ref }}
+          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || '' }}
+        run: |
+          if [ "$PR_MERGED_CLOSED" = "true" ]; then
+            echo "ref=$PR_BASE_REF" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$EVENT_NAME" = "push" ]; then
+            echo "ref=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/${{ github.repository }}.git"
+          RESOLVED="main"
+          for CANDIDATE in "$EFFECTIVE_BRANCH" "dev" "main"; do
+            if [ -n "$CANDIDATE" ] && git ls-remote --exit-code --heads "$REMOTE" "$CANDIDATE" >/dev/null 2>&1; then
+              RESOLVED="$CANDIDATE"
+              break
+            fi
+          done
+          echo "ref=$RESOLVED" >> "$GITHUB_OUTPUT"
+          echo "Resolved control-plane ref: $RESOLVED (requested: $EFFECTIVE_BRANCH)"
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
+          ref: ${{ steps.cp-ref.outputs.ref }}
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -85,10 +114,39 @@ jobs:
       (github.event.pull_request.merged == true && github.base_ref == 'dev')
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve matching control-plane branch
+        id: cp-ref
+        env:
+          CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_MERGED_CLOSED: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true }}
+          PR_BASE_REF: ${{ github.base_ref }}
+          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || '' }}
+        run: |
+          if [ "$PR_MERGED_CLOSED" = "true" ]; then
+            echo "ref=$PR_BASE_REF" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$EVENT_NAME" = "push" ]; then
+            echo "ref=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/${{ github.repository }}.git"
+          RESOLVED="main"
+          for CANDIDATE in "$EFFECTIVE_BRANCH" "dev" "main"; do
+            if [ -n "$CANDIDATE" ] && git ls-remote --exit-code --heads "$REMOTE" "$CANDIDATE" >/dev/null 2>&1; then
+              RESOLVED="$CANDIDATE"
+              break
+            fi
+          done
+          echo "ref=$RESOLVED" >> "$GITHUB_OUTPUT"
+          echo "Resolved control-plane ref: $RESOLVED (requested: $EFFECTIVE_BRANCH)"
+
       - name: Checkout control-plane repository (api & specs/features/)
         uses: actions/checkout@v4
         with:
-          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
+          ref: ${{ steps.cp-ref.outputs.ref }}
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
 
       - name: Resolve matching backend branch
         id: be-ref
@@ -160,10 +218,39 @@ jobs:
       (github.event.pull_request.merged == true && github.base_ref == 'dev'))
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve matching control-plane branch
+        id: cp-ref
+        env:
+          CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_MERGED_CLOSED: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true }}
+          PR_BASE_REF: ${{ github.base_ref }}
+          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || '' }}
+        run: |
+          if [ "$PR_MERGED_CLOSED" = "true" ]; then
+            echo "ref=$PR_BASE_REF" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$EVENT_NAME" = "push" ]; then
+            echo "ref=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/${{ github.repository }}.git"
+          RESOLVED="main"
+          for CANDIDATE in "$EFFECTIVE_BRANCH" "dev" "main"; do
+            if [ -n "$CANDIDATE" ] && git ls-remote --exit-code --heads "$REMOTE" "$CANDIDATE" >/dev/null 2>&1; then
+              RESOLVED="$CANDIDATE"
+              break
+            fi
+          done
+          echo "ref=$RESOLVED" >> "$GITHUB_OUTPUT"
+          echo "Resolved control-plane ref: $RESOLVED (requested: $EFFECTIVE_BRANCH)"
+
       - name: Checkout control-plane repository (api, sdlc/ & specs/features/)
         uses: actions/checkout@v4
         with:
-          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
+          ref: ${{ steps.cp-ref.outputs.ref }}
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
 
       - name: Resolve matching frontend branch
         id: fe-ref
@@ -255,10 +342,39 @@ jobs:
       (github.event.pull_request.merged == true && github.base_ref == 'dev'))
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve matching control-plane branch
+        id: cp-ref
+        env:
+          CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_MERGED_CLOSED: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true }}
+          PR_BASE_REF: ${{ github.base_ref }}
+          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || '' }}
+        run: |
+          if [ "$PR_MERGED_CLOSED" = "true" ]; then
+            echo "ref=$PR_BASE_REF" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$EVENT_NAME" = "push" ]; then
+            echo "ref=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/${{ github.repository }}.git"
+          RESOLVED="main"
+          for CANDIDATE in "$EFFECTIVE_BRANCH" "dev" "main"; do
+            if [ -n "$CANDIDATE" ] && git ls-remote --exit-code --heads "$REMOTE" "$CANDIDATE" >/dev/null 2>&1; then
+              RESOLVED="$CANDIDATE"
+              break
+            fi
+          done
+          echo "ref=$RESOLVED" >> "$GITHUB_OUTPUT"
+          echo "Resolved control-plane ref: $RESOLVED (requested: $EFFECTIVE_BRANCH)"
+
       - name: Checkout control-plane repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
+          ref: ${{ steps.cp-ref.outputs.ref }}
+          token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
