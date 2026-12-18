@@ -152,6 +152,7 @@ services:
       - "3000:3000"
     environment:
       - BACKEND_INTERNAL_URL=http://backend:8081
+      - BFF_HMAC_SECRET=${BFF_HMAC_SECRET:-local-dev-bff-hmac-secret-32-bytes-minimum}
     networks:
     - public-net
     depends_on:
@@ -189,6 +190,7 @@ services:
     environment:
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=${KEYCLOAK_ISSUER:-http://platform.localhost/auth/realms/EduJournal}
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=${KEYCLOAK_ISSUER:-http://platform.localhost/auth/realms/EduJournal}/protocol/openid-connect/certs
+      - BFF_HMAC_SECRET=${BFF_HMAC_SECRET:-local-dev-bff-hmac-secret-32-bytes-minimum}
     networks:
     - public-net
     - backend-net

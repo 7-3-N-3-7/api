@@ -2604,10 +2604,6 @@
             "format" : "uuid",
             "type" : "string"
           },
-          "password" : {
-            "type" : "string",
-            "writeOnly" : true
-          },
           "role" : {
             "enum" : [
               "CLIENT",
@@ -2622,7 +2618,6 @@
           }
         },
         "required" : [
-          "password",
           "role",
           "username"
         ],

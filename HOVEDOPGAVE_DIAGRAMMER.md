@@ -45,33 +45,33 @@ Dette flowchart viser den samlede udviklings-, SDLC- og CI/CD-pipeline på tvær
 ```mermaid
 flowchart TD
     subgraph LocalDev["1. Lokal Udvikling & Test-Loop"]
-        US["📋 Krav / GitHub Issue\n(Gherkin .feature & GitHub Projects v2)"] --> Branch["🌿 Træ-isomorf Branch\nfeature/<id>-<beskrivelse>"]
-        Branch --> Code["💻 Outside-In BDD/TDD Kodning\n(Next.js 16 BFF + Spring Boot 3.3)"]
-        Code --> LocalTest{"✅ Lokal Unit/TDD-test\n(JUnit 5 / Vitest)"}
+        US["Krav / GitHub Issue\n(Gherkin .feature & GitHub Projects v2)"] --> Branch["Træ-isomorf Branch\nfeature/<id>-<beskrivelse>"]
+        Branch --> Code["Outside-In BDD/TDD Kodning\n(Next.js 16 BFF + Spring Boot 3.3)"]
+        Code --> LocalTest{"Lokal Unit/TDD-test\n(JUnit 5 / Vitest)"}
         LocalTest -- "Fejl" --> Code
     end
 
     subgraph GitHubCI["2. GitHub Actions CI, SDLC & 100% Verification"]
-        LocalTest -- "Valid" --> Push["⬆️ git push origin feature/..."]
-        Push --> CommitSync["🔄 SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2)"]
-        Push --> BackendTest["☕ Backend Maven Test & Coverage\n• H2 In-Memory (MODE=PostgreSQL) & mocks\n• JUnit 5 + Cucumber Java + OpenAPI 3.0.1 Export"]
-        BackendTest --> JaCoCo{"📊 JaCoCo Coverage Gate\n6 tællere = 100% (sdlc:verify)\n/ >= 98% lokal Maven gate?"}
-        JaCoCo -- "Under tærskel" --> BuildFail["❌ Build / SDLC Gate Fejler\n(jacoco:check / sdlc:verify)"]
+        LocalTest -- "Valid" --> Push["git push origin feature/..."]
+        Push --> CommitSync["SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2)"]
+        Push --> BackendTest["Backend Maven Test & Coverage\n• H2 In-Memory + Testcontainers PostgreSQL 16\n• JUnit 5 + Cucumber Java + OpenAPI 3.0.1 SSOT Export"]
+        BackendTest --> JaCoCo{"JaCoCo Coverage Gate\n6 tællere = 100% (sdlc:verify)\n/ >= 98% lokal Maven gate?"}
+        JaCoCo -- "Under tærskel" --> BuildFail["Build / SDLC Gate Fejler\n(jacoco:check / sdlc:verify)"]
         BuildFail --> Code
 
-        Push --> FrontendTest["⚛️ Frontend & SDLC Test & E2E\n• ESLint + Vitest 100% Istanbul\n• Cucumber.js + Playwright E2E"]
+        Push --> FrontendTest["Frontend & SDLC Test & E2E\n• ESLint + Vitest 100% @vitest/coverage-istanbul\n• Cucumber.js + Playwright E2E"]
     end
 
     subgraph CDDeploy["3. GHCR Supply Chain, Digest Promotion & Live Release"]
-        JaCoCo -- "= 100% Bestået" --> PRMerge["🔀 Pull Request & sdlc:verify Valid Gate\n(Merge til dev -> Done)"]
+        JaCoCo -- "= 100% Bestået" --> PRMerge["Pull Request & sdlc:verify Valid Gate\n(Merge til dev -> Done)"]
         FrontendTest --> PRMerge
         CommitSync --> PRMerge
 
-        PRMerge --> SdlcVerify["🟢 SDLC Verify, OpenAPI & Docs-as-Code Sync\n(sdlc-verify-and-sync.yml + deploy-diagrams-pages.yml)"]
-        PRMerge --> GHCRStaging["🐳 GHCR Staging Build (:dev)\n• SLSA Build Provenance + Trivy SARIF\n• ghcr.io/7-3-n-3-7/{backend,frontend}:dev"]
-        GHCRStaging --> LocalRun["🐳 Lokal Docker Compose Verifikation\n(docker-compose.yml + Docker Secrets)"]
-        GHCRStaging --> DigestPromote["🚀 Digest Promotion (Merge til main -> Released)\n• Ingen rebuild • SHA-256 Digest -> :main\n• Semver Release"]
-        DigestPromote --> ProdDeploy["🌐 Live Production (DigitalOcean VPS + Watchtower)\n• https://164.90.233.226.nip.io (Traefik TLS)\n• 4 Docker-netværk & read-only Docker Secrets"]
+        PRMerge --> SdlcVerify["SDLC Verify, OpenAPI 3.0.1 SSOT & Docs-as-Code Sync\n(sdlc-verify-and-sync.yml + deploy-diagrams-pages.yml)"]
+        PRMerge --> GHCRStaging["GHCR Staging Build (:dev)\n• SLSA Build Provenance + Trivy SARIF\n• ghcr.io/7-3-n-3-7/{backend,frontend}:dev"]
+        GHCRStaging --> LocalRun["Lokal Docker Compose Verifikation\n(docker-compose.yml + Docker Secrets)"]
+        GHCRStaging --> DigestPromote["Digest Promotion (Merge til main -> Released)\n• Ingen rebuild • SHA-256 Digest -> :main\n• Semver Release"]
+        DigestPromote --> ProdDeploy["Live Production (DigitalOcean VPS + Watchtower)\n• https://164.90.233.226.nip.io (Traefik TLS)\n• 4 Docker-netværk & read-only Docker Secrets"]
     end
 ```
 
@@ -86,9 +86,7 @@ erDiagram
     APP_USERS {
         UUID id PK "Identifiable (UUID)"
         VARCHAR username UK "NOT NULL"
-        VARCHAR email UK "NOT NULL"
-        VARCHAR password "WRITE_ONLY (Keycloak OIDC auth)"
-        VARCHAR role "CLIENT | THERAPIST | ADMIN"
+        VARCHAR role "CLIENT | THERAPIST | ADMIN (Keycloak OIDC)"
     }
 
     CLIENT_PROFILES {
@@ -208,7 +206,7 @@ erDiagram
 
     I18N_DICTIONARIES_MONGODB {
         UUID _id PK "UUID identitet (Identifiable)"
-        STRING locale UK "da, en, de, es, fr, sv, no, nl, it, pl"
+        STRING locale UK "da, en, de, es, fr (5 sprog)"
         STRING display_name
         STRING flag
         BOOLEAN published
@@ -358,7 +356,7 @@ classDiagram
     direction TB
 
     namespace Backend_Java17 {
-        class BaseDomainCore_Java["BaseDomainCore.java (Pure Java)"] {
+        class BaseDomainCore_Java["BaseDomainCore.java (Zero-Web / Spring Data)"] {
             +interface HasId~ID~
             +enum ErrorCode
             +class DomainException
@@ -368,7 +366,7 @@ classDiagram
             +abstract BaseController~Entity, DTO~
             +class GlobalExceptionHandler
         }
-        class AppointmentFeature_Java["AppointmentFeature.java (Single-File Slice)"] {
+        class AppointmentFeature_Java["AppointmentFeature.java (Vertical Slice)"] {
             +record AppointmentDto
             +class Appointment (Entity)
             ~class AppointmentController (package-private)
@@ -391,11 +389,11 @@ classDiagram
             +ProblemAlert(error)
             +PortalWorkspaceShell()
         }
-        class AppointmentFeature_TSX["AppointmentFeature.tsx (Single-File Slice)"] {
+        class AppointmentFeature_TSX["appointment/* (14-Fils Modulær Slice)"] {
             +interface AppointmentDto
             +component AppointmentFeatureView
+            +hook useAppointmentController
             -class AppointmentApiService (module-private)
-            -const appointmentApi (module-private)
         }
     }
 
@@ -500,19 +498,19 @@ flowchart TD
 
         C2 --> S3{"Selv-booking afvist &\nendTime > startTime?"}
         S3 -- "Nej" --> Err400["Kast HTTP 400 Bad Request\n(ErrorCode.BAD_REQUEST)"]
-        S3 -- "Ja" --> S4["Hent terapeutens aftaler & ProviderProfile\nKald TimefoldBookingService.assertBookingAllowed()"]
+        S3 -- "Ja" --> S4["Erhverv per-terapeut ReentrantLock\nIndre TransactionTemplate (REQUIRES_NEW)\nHent aftaler & Timefold assertBookingAllowed()"]
         S4 --> S5{"Hard constraint brudt?\n(Overlap / uden for arbejdstid)"}
-        S5 -- "Ja (Konflikt)" --> Err409["Kast HTTP 409 Conflict\n(ErrorCode.CONFLICT)"]
-        S5 -- "Nej (Tilladt)" --> S6["Sæt status = 'CONFIRMED'\nog gem i AppointmentRepository"]
+        S5 -- "Ja (Konflikt)" --> Err409["Kast HTTP 409 Conflict\n(ErrorCode.CONFLICT) & unlock()"]
+        S5 -- "Nej (Tilladt)" --> S6["Sæt status = 'CONFIRMED', gem & commit\n(COMMIT før ReentrantLock.unlock() mod TOCTOU)"]
 
-        C3 --> S7["Valider fremtidig startTime & assertBookingAllowed() ved ombooking\nOpdater status ('CONFIRMED' eller 'CANCELLED')"]
+        C3 --> S7["Per-terapeut ReentrantLock + REQUIRES_NEW:\nValider fremtidig startTime & assertBookingAllowed()\nOpdater status ('CONFIRMED' eller 'CANCELLED')"]
     end
 
     subgraph InfraLane["4. Persistens, JGit, Redis Cache & Kafka Event Swimlane"]
         S6 --> I1[("PostgreSQL: appointments\nGemmer Appointment entitet")]
         S7 --> I1
-        I1 --> I2["JournalGitService.commitJournalEntryWithHash()\nSkriver '## Aftale: ... Refs-Appointment: #<id>' til <clientUuid>.md\nog gemmer gitCommitHash på Appointment"]
-        I2 --> I3["PlatformCacheService (Redisson/Redis):\n• evictByPrefix('appointments:client:' + clientUuid)\n• put('appointment:' + id, saved)"]
+        I1 --> I2["JournalGitService.commitJournalEntryWithHash()\n(ReentrantLock) Skriver 'Refs-Appointment' til <clientUuid>.md\nog gemmer gitCommitHash på Appointment"]
+        I2 --> I3["PlatformCacheService (Redisson/Redis i prod / ConcurrentHashMap i test):\n• evictByPrefix('appointments:client:' + clientUuid)\n• put('appointment:' + id, saved)"]
         I3 --> I4["PlatformEventService (Kafka):\npublishEvent('appointment-events', 'CREATED'/'UPDATED'/'CANCELLED')"]
     end
 
@@ -532,7 +530,7 @@ sequenceDiagram
     participant TF as TimefoldBookingService
     participant Repo as AppointmentRepository
     participant JGit as JournalGitService
-    participant Cache as PlatformCacheService (Redis)
+    participant Cache as PlatformCacheService (Redisson/Redis | Test Map)
     participant Kafka as PlatformEventService (Kafka)
 
     Client->>BFF: GET /api/backend/appointments/timefold-slots?therapistUuid=...&date=2027-11-10&durationMinutes=60
@@ -550,14 +548,15 @@ sequenceDiagram
     BFF->>Ctrl: POST /api/v1/appointments
     Ctrl->>Svc: createAppointment(appointment)
     activate Svc
+    Note over Svc: NOT_SUPPORTED ydre metode -> per-terapeut fair ReentrantLock\n+ TransactionTemplate(REQUIRES_NEW): COMMIT før unlock() (lukker TOCTOU)
     Svc->>Repo: findByTherapistUuid(therapistUuid)
     Repo-->>Svc: List<Appointment>
     Svc->>TF: assertBookingAllowed(therapistUuid, startTime, endTime, existing, profile, null, enforceWorkingHours)
     Note over TF: Evaluerer hard constraints (overlap & arbejdstid).\nKaster 409 Conflict (ProblemDetail) ved konflikt.
     TF-->>Svc: Tilladt (void)
-    Svc->>Repo: save(appointment med status="CONFIRMED")
+    Svc->>Repo: save(appointment med status="CONFIRMED") & COMMIT
     Repo-->>Svc: Appointment saved (id = UUID)
-    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "## Aftale: ... Refs-Appointment: #id", "Aftale oprettet...", author)
+    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "Aftale-Markdown", "Aftale oprettet", author) [gitWriteLock]
     JGit-->>Svc: 8-tegns SHA-1 gitCommitHash
     Svc->>Repo: save(saved med gitCommitHash)
     Svc->>Cache: evictByPrefix("appointments:client:" + clientUuid)
@@ -587,7 +586,7 @@ flowchart TD
         A2 -- "Opret/Opdater Handshake" --> C3["POST / PATCH /api/v1/clinic/handshakes\ncreateOrUpdateHandshake() / updateHandshakeStatus()"]
     end
 
-    subgraph Svc_Lane["3. Service Swimlane: ClinicPlatformService"]
+    subgraph Svc_Lane["3. Service Swimlane: ClinicCatalogService & ClinicPlatformService (10-fils slice)"]
         C1 --> S1{"Er cvrNumber udfyldt?"}
         S1 -- "Nej" --> E400_1["Kast HTTP 400: CVR number is required"]
         S1 -- "Ja" --> S2["Find eller opret Organisation(cvr, orgName)\nValider ISO-4217 currency & gem IBAN/adresse"]
@@ -598,7 +597,7 @@ flowchart TD
         S5 -- "Ja" --> E400_2["Kast HTTP 400 Bad Request:\n'Du kan ikke oprette en service før du har udfyldt: ...'"]
         S5 -- "Nej" --> S6["Opret eller deduplikér Service entitet\nmed varighed, pris, valuta og lokation"]
 
-        C3 --> S7["Berig Handshake med clientName, therapistName & organisationName\nSæt status (ACTIVE/PENDING/REVOKED), validFrom/To,\nhistoryStartDate/EndDate, allowedBranches & customRestrictions"]
+        C3 --> S7["Berig Handshake (status ACTIVE/PENDING/REVOKED, validFrom/To,\nallowedBranches, customRestrictions) + GDPR findVisibleClients()\n(terapeuter ser kun aktive handshake-klienter, aldrig behandlere)"]
     end
 
     subgraph DB_Keycloak["4. Repository, PostgreSQL & Keycloak Rolle-Sync"]
@@ -618,7 +617,7 @@ sequenceDiagram
     participant BFF as Next.js BFF (route.ts)
     participant KC as Keycloak Admin API
     participant Ctrl as ClinicPlatformController
-    participant Svc as ClinicPlatformService
+    participant Svc as ClinicPlatform / ClinicCatalogService
     participant OrgRepo as OrganisationRepository
     participant ProvRepo as ProviderProfileRepository
     participant SrvRepo as ServiceRepository
@@ -773,15 +772,15 @@ flowchart TD
 
         C2 --> S3{"Har brugeren ROLE_THERAPIST\nog gyldigt JWT?"}
         S3 -- "Nej" --> Err403["Kast HTTP 401 / 403 Forbidden"]
-        S3 -- "Ja" --> S4["Indpak notat i INTERNAL_MEDICAL_NOTES-markør\nog gem TherapistClinicalNote i PostgreSQL"]
+        S3 -- "Ja" --> S4["sanitizeInternalNoteText() mod -->/<!--/## injection\nIndpak i INTERNAL_MEDICAL_NOTES + /INTERNAL_MEDICAL_NOTES\nog gem TherapistClinicalNote i PostgreSQL"]
 
         C3 --> S5{"Er kalderen Klienten selv\neller en Terapeut?"}
         S5 -- "Terapeut" --> S6["Slå ClientTherapistHandshake op:\nValider status == ACTIVE, validFrom..validTo,\nallowedBranches & historyStartDate..historyEndDate"]
-        S5 -- "Klienten selv" --> S7["Fuld adgang til egne JournalEntries,\nmen strip INTERNAL_MEDICAL_NOTES-markør fra JGit-snapshots"]
+        S5 -- "Klienten selv" --> S7["Fuld adgang til egne JournalEntries,\nmen strip INTERNAL_MEDICAL_NOTES-blok fra JGit-snapshots"]
     end
 
-    subgraph JGit_DB_Lane["4. Eclipse JGit & PostgreSQL Persistens"]
-        S2 --> G1["JournalGitService.commitJournalEntryWithHash()\nAppend til ./journal-repo/<clientUuid>.md\ngit.add() + git.commit('[Branch: <branch>] ...' logisk tag)"]
+    subgraph JGit_DB_Lane["4. Eclipse JGit (ReentrantLock) & PostgreSQL Persistens"]
+        S2 --> G1["JournalGitService.commitJournalEntryWithHash()\ngitWriteLock.lock(): append til <clientUuid>.md\ngit.add() + git.commit('[Branch: <branch>] ...') -> unlock()"]
         S4 --> G1
         G1 --> G2[("PostgreSQL:\njournal_entries & therapist_clinical_notes\n+ link appointment.journalEntryId")]
 
@@ -811,7 +810,7 @@ sequenceDiagram
     Svc->>Svc: toEntity(dto) -> JournalEntry
     Svc->>JGit: commitJournalEntryWithHash(clientUuid, markdownContent, "Added journal entry: ...", clientName, "trauma-therapy")
     activate JGit
-    JGit->>JGit: Append til <clientUuid>.md\ngit.add() + git.commit("[Branch: trauma-therapy] Added journal entry...")
+    JGit->>JGit: gitWriteLock.lock() -> Append til <clientUuid>.md\ngit.add() + git.commit("[Branch: trauma-therapy] ...") -> unlock()
     JGit-->>Svc: commitHash (fx "9c0d1e2f")
     deactivate JGit
     Svc->>JRepo: save(entry med gitCommitHash="9c0d1e2f")
@@ -824,8 +823,8 @@ sequenceDiagram
     Therapist->>Ctrl: POST /api/v1/journals/therapist-notes (clientUuid, therapistNote, appointmentId)
     Ctrl->>Svc: createTherapistNote(payload, auth)
     activate Svc
-    Svc->>Svc: hasTherapistRole(auth) == true
-    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "<!-- INTERNAL_MEDICAL_NOTES -->\n" + note, "Clinical note...", therapistName, branch)
+    Svc->>Svc: hasTherapistRole(auth) & sanitizeInternalNoteText(note)
+    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "<!-- INTERNAL_MEDICAL_NOTES -->\n" + sanitized + "\n<!-- /INTERNAL_MEDICAL_NOTES -->", ...) [gitWriteLock]
     JGit-->>Svc: commitHash (fx "3f4a5b6c")
     Svc->>NoteRepo: save(TherapistClinicalNote med gitCommitHash="3f4a5b6c")
     Svc-->>Ctrl: TherapistClinicalNote
@@ -857,25 +856,27 @@ flowchart TD
     end
 
     subgraph Ctrl_Lane["2. Controller Swimlane: PsychotraumatologyController (/api/v1/psychotraumatology/tests)"]
-        A2 -- "Indsend PCL-5 Test" --> C1["POST /api/v1/psychotraumatology/tests\nsubmitTest(PsychotraumatologyTestDto)"]
+        A2 -- "Indsend PCL-5 Test" --> C1["POST /api/v1/psychotraumatology/tests\ncreate(@Valid PsychotraumatologyTestDto)\n-> submitTest(testDto)"]
         A2 -- "Hent Klientens Tests" --> C2["GET /api/v1/psychotraumatology/tests/client/{clientUuid}\ngetTestsByClient(clientUuid, authentication)"]
     end
 
-    subgraph Svc_Lane["3. Service Swimlane: PsychotraumatologyService (extends BaseService)"]
-        C1 --> S1["toEntity(dto):\n• Sæt testType = 'PCL-5' (default)\n• Sæt score, severity (LOW/MODERATE/HIGH/SEVERE)\n• Sæt answersJson & timestamp = LocalDateTime.now()"]
-        S1 --> S2["Kalder arvet BaseService.create(test)"]
+    subgraph Svc_Lane["3. Service Swimlane: PsychotraumatologyService & HandshakePort"]
+        C1 --> S0{"POST Selvejerskabstjek:\ncallerUuid == dto.clientUuid\n(eller ADMIN / Terapeut m. ACTIVE handshake)?"}
+        S0 -- "Nej (Klient A for B)" --> E403_P["Kast HTTP 403 Forbidden\n(ErrorCode.FORBIDDEN)"]
+        S0 -- "Ja" --> S1["submitTest(testDto, auth) -> toEntity():\n• testType = 'PCL-5', score (0-80), severity\n• answersJson, timestamp & setId(null)"]
+        S1 --> S2["testRepository.save(testEntity)\n(Controller mapper retur via toDto())"]
 
         C2 --> S3{"Findes gyldigt Jwt i Authentication?"}
         S3 -- "Nej" --> E401["Kast HTTP 401 Unauthorized"]
-        S3 -- "Ja" --> S4{"Er UUID.fromString(jwt.getSubject())\n== clientUuid?"}
-        S4 -- "Nej (Anden bruger)" --> E403["Kast HTTP 403 Forbidden\n'Forbidden access to other client's records'"]
-        S4 -- "Ja (Klienten selv)" --> S5["PsychotraumatologyTestRepository.findByClientUuid(clientUuid)"]
+        S3 -- "Ja" --> S4{"Ejer (sub == clientUuid), ADMIN,\neller Terapeut m. ACTIVE HandshakePort\nUDEN NO_PCL5_SCORES (UC7)?"}
+        S4 -- "Nej (Uautoriseret)" --> E403["Kast HTTP 403 Forbidden\n'Forbidden access to other client's records'"]
+        S4 -- "Ja (Autoriseret)" --> S5["PsychotraumatologyTestRepository.findByClientUuid(clientUuid)"]
     end
 
     subgraph DB_Lane["4. Repository & PostgreSQL Swimlane"]
         S2 --> D1[("PostgreSQL: psychotraumatology_tests\nGemmer PCL-5 resultat")]
         S5 --> D1
-        D1 --> R1(["Returner HTTP 201 Created / HTTP 200 OK"])
+        D1 --> R1(["Returner HTTP 200 OK (PsychotraumatologyTestDto / List)"])
     end
 ```
 
@@ -884,39 +885,47 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as Klient
+    actor Client as Klient / Terapeut
     participant BFF as Next.js BFF Proxy
     participant Ctrl as PsychotraumatologyController
     participant Svc as PsychotraumatologyService
-    participant Base as BaseService<PsychotraumatologyTest, PsychotraumatologyTestDto>
+    participant HsPort as HandshakePort (clinic)
     participant Repo as PsychotraumatologyTestRepository
     participant DB as PostgreSQL (psychotraumatology_tests)
 
-    Client->>BFF: POST /api/backend/psychotraumatology/tests (clientUuid, score=42, severity="HIGH", answersJson="[...]")
-    BFF->>Ctrl: POST /api/v1/psychotraumatology/tests (Bearer JWT)
-    Ctrl->>Svc: submitTest(dto)
+    Client->>BFF: POST /api/backend/psychotraumatology/tests (clientUuid, score=42, severity="HIGH", answersJson)
+    BFF->>Ctrl: POST /api/v1/psychotraumatology/tests (Bearer JWT / HMAC BFF)
+    Ctrl->>Svc: submitTest(testDto, authentication)
     activate Svc
-    Svc->>Svc: toEntity(dto) -> PsychotraumatologyTest (testType="PCL-5")
-    Svc->>Base: create(test)
-    Base->>Repo: save(test)
-    Repo->>DB: INSERT INTO psychotraumatology_tests ...
-    DB-->>Repo: PsychotraumatologyTest (id = UUID)
-    Repo-->>Base: PsychotraumatologyTest
-    Base-->>Svc: PsychotraumatologyTest
-    Svc-->>Ctrl: PsychotraumatologyTest
+    Svc->>Svc: Valider selvejerskab: callerUuid == dto.clientUuid (eller ADMIN / Terapeut m. ACTIVE handshake)
+    alt Klient A indsender for Klient B
+        Svc-->>Ctrl: Kast HTTP 403 Forbidden (RFC 7807 ProblemDetail)
+        Ctrl-->>BFF: HTTP 403 Forbidden
+    else Gyldigt ejerskab / samtykke
+        Svc->>Svc: toEntity(testDto) + setId(null)
+        Svc->>Repo: save(testEntity)
+        Repo->>DB: INSERT INTO psychotraumatology_tests ...
+        DB-->>Repo: PsychotraumatologyTest (id = UUID)
+        Repo-->>Svc: savedTest
+        Svc-->>Ctrl: savedTest -> toDto()
+        Ctrl-->>BFF: HTTP 200 OK (PsychotraumatologyTestDto)
+    end
     deactivate Svc
-    Ctrl-->>BFF: HTTP 201 Created
     BFF-->>Client: Viser gemt PCL-5 score og sværhedsgrad
 
     Client->>BFF: GET /api/backend/psychotraumatology/tests/client/{clientUuid}
-    BFF->>Ctrl: GET /api/v1/psychotraumatology/tests/client/{clientUuid} (Bearer JWT)
+    BFF->>Ctrl: GET /api/v1/psychotraumatology/tests/client/{clientUuid}
     Ctrl->>Svc: getTestsByClient(clientUuid, authentication)
     activate Svc
-    Svc->>Svc: callerUuid = UUID.fromString(jwt.getSubject())
-    alt callerUuid != clientUuid
+    Svc->>Svc: Tjek ejer (sub == clientUuid) eller ADMIN
+    opt Terapeut/Provider-rolle (UC7)
+        Svc->>HsPort: findByClientUuidAndTherapistUuid(clientUuid, callerUuid)
+        HsPort-->>Svc: ACTIVE & isCurrentlyValid() & !hasCustomRestriction("NO_PCL5_SCORES")
+    end
+    alt Ikke ejer, ikke ADMIN og intet gyldigt PCL-5 handshake
         Svc-->>Ctrl: Kast 403 Forbidden ("Forbidden access to other client's records")
         Ctrl-->>BFF: HTTP 403 Forbidden
-    else callerUuid == clientUuid
+    else Autoriseret (Klient, ADMIN eller Terapeut m. ACTIVE handshake)
         Svc->>Repo: findByClientUuid(clientUuid)
         Repo->>DB: SELECT * FROM psychotraumatology_tests WHERE client_uuid = ?
         DB-->>Repo: List<PsychotraumatologyTest>
@@ -936,18 +945,23 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    subgraph SecurityLane["1. Sikkerhedsfilter: SecurityConfig (Spring Security OAuth2 Resource Server)"]
+    subgraph SecurityLane["1. Sikkerhedsfilter: SecurityConfig (OAuth2 JWT + HMAC-SHA256 BFF Filter)"]
         R0(["Indgående HTTP Request"]) --> R1{"Offentligt endpoint\n(/api/v1/public/**, /actuator/health,\nGET /api/v1/i18n/**)?"}
-        R1 -- "Nej (Beskyttet, inkl. /api/users)" --> R2["Valider Bearer JWT mod Keycloak JWKS\neller verificerede BFF X-Auth-* headers"]
-        R2 --> R3["jwtAuthenticationConverter()\nUdtræk realm_access.roles -> ROLE_<rolle>"]
+        R1 -- "Nej (Beskyttet)" --> R2{"Bearer JWT (Keycloak JWKS)\neller BFF X-Auth-* headers?"}
+        R2 -- "X-Auth-* headers" --> R2H{"HMAC-SHA256 (X-Auth-Signature +\nX-Auth-Timestamp ±300s, bff_hmac_secret)\ngyldig via MessageDigest.isEqual?"}
+        R2H -- "Nej (Ugyldig/Udløbet)" --> E401_H["HTTP 401 Unauthorized\n(RFC 7807 application/problem+json)"]
+        R2H -- "Ja" --> R3["jwtAuthenticationConverter()\nUdtræk realm_access.roles -> ROLE_<rolle>"]
+        R2 -- "Bearer JWT" --> R3
         R1 -- "Ja (PermitAll)" --> R4["Videresend til Controller"]
         R3 --> R4
     end
 
-    subgraph CtrlLane["2. Controller Swimlane: UserController (/api/users, /api/v1/users) & ProfileController (/api/v1/user/profile)"]
+    subgraph CtrlLane["2. Controller Swimlane: UserController (/api/users, /api/v1/users) & ProfileController"]
         R4 --> C1{"Endpoint?"}
-        C1 -- "POST /api/users | /api/v1/users" --> C2["UserController.create(@Valid UserDto)\nValiderer @NotBlank username/password & role"]
-        C1 -- "GET /api/v1/user/profile" --> C3["ProfileController.getProfile(authentication)\nUdtrækker sub, preferred_username, email & roller fra Jwt"]
+        C1 -- "POST /api/users | /api/v1/users" --> C2A{"Har kalderen ROLE_ADMIN?\n(SecurityConfig + UserController)"}
+        C2A -- "Nej (CLIENT/PROVIDER)" --> E403_A["HTTP 403 Forbidden\n(ErrorCode.FORBIDDEN)"]
+        C2A -- "Ja (ROLE_ADMIN)" --> C2["UserController.create(@Valid UserDto)\nValiderer @NotBlank username & role (0 password-felter)"]
+        C1 -- "GET /api/v1/user/profile" --> C3["ProfileController.getUserProfile(authentication)\nUdtrækker sub, email, name & primaryRole fra Jwt"]
     end
 
     subgraph SvcLane["3. Service Swimlane: UserService (extends BaseService<UserEntity, UserDto>)"]
@@ -955,12 +969,12 @@ flowchart TD
         S1 -- "Nej" --> E400_Role["ErrorCode.BAD_REQUEST -> DomainException\nHTTP 400 RFC 7807 ProblemDetail"]
         S1 -- "Ja" --> S2{"Findes username allerede?\nuserRepository.existsByUsername()"}
         S2 -- "Ja" --> E400_Dup["ErrorCode.BAD_REQUEST -> DomainException\nHTTP 400 RFC 7807 ProblemDetail"]
-        S2 -- "Nej" --> S3["toEntity(dto) -> UserEntity\nuserRepository.save(user)"]
+        S2 -- "Nej" --> S3["toEntity(dto) -> UserEntity (id, username, role)\nuserRepository.save(user)"]
     end
 
     subgraph DBLane["4. Repository & PostgreSQL Swimlane"]
-        S3 --> D1[("PostgreSQL: app_users\nGemmer UserEntity med UUID")]
-        D1 --> D2["Map til UserDto (id, username, role)\n(@JsonProperty(WRITE_ONLY) udelader password)"]
+        S3 --> D1[("PostgreSQL: app_users\nGemmer UserEntity (UUID, username, role)")]
+        D1 --> D2["Map til UserDto (id, username, role)\n(0 password-felter — Keycloak IAM er SSOT)"]
         D2 --> Out(["Returner HTTP 201 Created / HTTP 200 OK"])
         C3 --> Out
     end
@@ -971,45 +985,50 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Ny Bruger / Klient
-    participant BFF as Next.js Auth / BFF
-    participant Sec as SecurityConfig (OAuth2 FilterChain)
+    actor User as Admin / Bruger
+    participant BFF as Next.js Auth / BFF (bffHmac.ts)
+    participant Sec as SecurityConfig (JWT + HMAC-SHA256)
     participant UCtrl as UserController (/api/users, /api/v1/users)
     participant PCtrl as ProfileController (/api/v1/user/profile)
     participant USvc as UserService
     participant URepo as UserRepository
     participant DB as PostgreSQL (app_users)
 
-    Note over User,DB: Del 1: Oprettelse af bruger med rolle- og dubletvalidering (beskyttet af SecurityConfig)
-    User->>BFF: Indsender registreringsformular (username, password, role="CLIENT")
-    BFF->>Sec: POST /api/v1/users (Bearer JWT + JSON UserDto)
-    Sec->>Sec: Valider Bearer JWT / verificerede BFF X-Auth-* headers
-    Sec->>UCtrl: create(@Valid UserDto)
-    activate UCtrl
-    UCtrl->>USvc: create(dto) -> validateBeforeCreate(dto)
-    activate USvc
-    USvc->>USvc: ErrorCode.BAD_REQUEST.require(role matcher CLIENT|ADMIN|THERAPIST)
-    USvc->>URepo: existsByUsername(dto.username())
-    URepo->>DB: SELECT COUNT(*) FROM app_users WHERE username = ?
-    DB-->>URepo: false (ledigt)
-    URepo-->>USvc: false
-    USvc->>USvc: toEntity(dto) -> UserEntity
-    USvc->>URepo: save(userEntity)
-    URepo->>DB: INSERT INTO app_users (id, username, password, role) VALUES (UUID, ...)
-    DB-->>URepo: UserEntity (savedUser)
-    URepo-->>USvc: savedUser
-    USvc->>USvc: toDto(savedUser) -> UserDto (@JsonProperty(WRITE_ONLY) skjuler password)
-    USvc-->>UCtrl: UserDto
-    deactivate USvc
-    UCtrl-->>BFF: HTTP 201 Created (UserDto uden password)
-    deactivate UCtrl
-    BFF-->>User: Bruger oprettet
+    Note over User,DB: Del 1: Admin-brugeroprettelse (POST låst til ROLE_ADMIN, 0 password-felter, HMAC-verificeret BFF)
+    User->>BFF: Indsender brugeroprettelse (username, role="CLIENT")
+    BFF->>Sec: POST /api/v1/users (Bearer JWT el. HMAC-SHA256 X-Auth-Signature + X-Auth-Timestamp)
+    alt Usignerede, forfalskede eller udløbne (> ±300s) X-Auth-* headers
+        Sec-->>BFF: HTTP 401 Unauthorized (RFC 7807 application/problem+json)
+    else Gyldig JWT eller HMAC-SHA256 signatur (bff_hmac_secret)
+        Sec->>Sec: Tjek ROLE_ADMIN på POST /api/v1/users (403 Forbidden for CLIENT/PROVIDER)
+        Sec->>UCtrl: create(@Valid UserDto(id, username, role))
+        activate UCtrl
+        UCtrl->>UCtrl: Defense-in-depth ROLE_ADMIN check
+        UCtrl->>USvc: create(dto) -> validateBeforeCreate(dto)
+        activate USvc
+        USvc->>USvc: ErrorCode.BAD_REQUEST.require(role matcher CLIENT|ADMIN|THERAPIST)
+        USvc->>URepo: existsByUsername(dto.username())
+        URepo->>DB: SELECT COUNT(*) FROM app_users WHERE username = ?
+        DB-->>URepo: false (ledigt)
+        URepo-->>USvc: false
+        USvc->>USvc: toEntity(dto) -> UserEntity (uden password)
+        USvc->>URepo: save(userEntity)
+        URepo->>DB: INSERT INTO app_users (id, username, role) VALUES (UUID, ...)
+        DB-->>URepo: UserEntity (savedUser)
+        URepo-->>USvc: savedUser
+        USvc->>USvc: toDto(savedUser) -> UserDto(id, username, role)
+        USvc-->>UCtrl: UserDto
+        deactivate USvc
+        UCtrl-->>BFF: HTTP 201 Created (UserDto uden password)
+        deactivate UCtrl
+        BFF-->>User: Bruger oprettet
+    end
 
-    Note over User,DB: Del 2: Hentning af autentificeret brugerprofil via JWT
+    Note over User,DB: Del 2: Hentning af autentificeret brugerprofil via JWT / HMAC-signeret BFF
     User->>BFF: GET /api/backend/user/profile (Med NextAuth HTTP-only Session Cookie)
-    BFF->>Sec: GET /api/v1/user/profile (Authorization: Bearer <Keycloak JWT>)
-    Sec->>Sec: Valider JWT signatur & udtræk GrantedAuthorities
-    Sec->>PCtrl: getProfile(Authentication)
+    BFF->>Sec: GET /api/v1/user/profile (Bearer JWT + HMAC-SHA256 X-Auth-*)
+    Sec->>Sec: Valider JWT (JWKS) eller HMAC-SHA256 signatur & udtræk GrantedAuthorities
+    Sec->>PCtrl: getUserProfile(Authentication)
     PCtrl->>PCtrl: Læs Jwt claims (sub, preferred_username, email, realm_access.roles)
     PCtrl-->>BFF: HTTP 200 OK (Profil-metadata JSON)
     BFF-->>User: Viser brugerprofil og aktiv rolle i UI
@@ -1039,8 +1058,8 @@ flowchart TB
         end
 
         subgraph Slices["Rolle-isolerede Vertical Feature Slices (src/features/*)"]
-            BookingSlice["BookingFeature.tsx & AppointmentFeature.tsx\n<RoleGuard allowed={['CLIENT', 'PROVIDER']}>\nModule-private AppointmentApiService"]
-            JournalSlice["JournalFeature.tsx\n<RoleGuard allowed={['PROVIDER']}>\nModule-private JournalApiService + JGit diff"]
+            BookingSlice["BookingFeature.tsx & appointment/* (14 modulære filer)\n<RoleGuard allowed={['CLIENT', 'PROVIDER']}>\nModule-private AppointmentApiService + custom hooks"]
+            JournalSlice["JournalFeature.tsx\n<RoleGuard allowed={['CLIENT']}> (portalMode='client')\n<RoleGuard allowed={['PROVIDER']}> (portalMode='provider' & tidslinje)\nModule-private JournalApiService + JGit diff"]
             MgmtSlice["ManagementFeature.tsx\n<RoleGuard allowed={['MANAGEMENT']}>\nModule-private ManagementApiService (KPI & Audit)"]
             DomainSlices["Øvrige 1:1 Domæne-Slices:\n• ClinicPlatformFeature.tsx\n• I18nFeature.tsx\n• PsychotraumatologyFeature.tsx\n• UserFeature.tsx"]
         end
@@ -1053,7 +1072,7 @@ flowchart TB
 
     subgraph BackendZone["Spring Boot 3 Backend (:8080 / :8081)"]
         JavaWeb["BaseWebCore.java\nBaseController<Entity, DTO>\nGlobalExceptionHandler (RFC 7807)"]
-        JavaDomain["BaseDomainCore.java\nBaseService<Entity, DTO>\nDomainGuard & ErrorCode"]
+        JavaDomain["BaseDomainCore.java\nBaseService<Entity, DTO>\nErrorCode & DomainException"]
         JavaWeb --> JavaDomain
     end
 
@@ -1082,13 +1101,13 @@ sequenceDiagram
     AG-->>Portal: window.location.assign(...) -> OIDC / Session-kontekst
     Portal->>Portal: AuthProvider initialiserer user.roles (synkroniserer PROVIDER<->THERAPIST, MANAGEMENT<->ADMIN)
     Portal->>RG: Render <RoleGuard allowed={["MANAGEMENT"]}> omkring <ManagementFeatureView />
-    alt matchesAnyRole(user.roles, allowed) == false (fx CLIENT forsøger adgang til Management/Journal)
+    alt matchesAnyRole(user.roles, allowed) == false (fx CLIENT forsøger adgang til Management)
         RG-->>Visitor: Viser <p data-testid="forbidden-notice">Adgang nægtet</p> (Zero data leakage)
     else matchesAnyRole(user.roles, allowed) == true
         RG->>Slice: Mount <ManagementFeatureView /> -> useBaseCrud(managementService)
         Slice->>Svc: create(dto) -> validateBeforeCreate(dto) via DomainGuard
         Svc->>BFF: POST /api/backend/management/kpis (HTTP-only NextAuth Session Cookie)
-        BFF->>API: POST /api/v1/management/kpis (Authorization: Bearer <JWT> + X-Auth-*)
+        BFF->>API: POST /api/v1/management/kpis (Bearer JWT + HMAC-SHA256 X-Auth-*)
         API-->>BFF: HTTP 201 Created (ManagementKpiDto) eller HTTP 4xx/5xx RFC 7807 ProblemDetail
         BFF-->>Svc: Proxyet JSON respons eller RFC 7807 ProblemDetail
         Svc-->>Slice: Opdaterer React state eller viser <ProblemAlert />

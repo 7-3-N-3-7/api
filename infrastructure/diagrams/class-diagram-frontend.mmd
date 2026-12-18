@@ -13,9 +13,9 @@ AuthGateway.initiateLogin(roleHint)"]
 
     subgraph BffTier ["2. Next.js 16 BFF & Middleware (Port 3000)"]
         direction LR
-        Middleware["proxy.ts & auth-cookies.ts
-Session/JWT cookie-håndtering
-& BFF proxy (/api/backend/[...path])"]
+        Middleware["proxy.ts, auth-cookies.ts & bffHmac.ts
+Session/JWT cookie + HMAC-SHA256
+BFF proxy (/api/backend/[...path])"]
         I18nRouting["src/i18n/routing.ts & request.ts
 Locale routing (da, en, de, es, fr)
 & NEXT_LOCALE cookie"]
@@ -40,8 +40,8 @@ Locale routing (da, en, de, es, fr)
         direction TB
         subgraph ClientProvider ["Klient & Behandler Slices"]
             direction LR
-            FApp["AppointmentFeature.tsx
-AppointmentApiService
+            FApp["appointment/* (14 modulære filer)
+AppointmentApiService + hooks
 Timefold slots & vagtplan"]
             FBook["BookingFeature.tsx
 BookingFeatureView

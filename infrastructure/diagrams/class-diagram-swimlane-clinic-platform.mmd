@@ -14,12 +14,7 @@ classDiagram
         }
     }
 
-    namespace ClinicPlatformFeature_Slice {
-        class ClinicPlatformFeature {
-            <<final>>
-            -ClinicPlatformFeature()
-        }
-
+    namespace Clinic_Slice_10_Filer {
         class ClinicPlatformController {
             <<package-private RestController /api/v1>>
             +getMe(Authentication auth) ResponseEntity
@@ -32,111 +27,78 @@ classDiagram
 
         class ClinicPlatformService {
             <<package-private Service>>
+            +findVisibleClients(Authentication auth) List~ClientProfileDto~
+            +findVisibleClientsPaged(Pageable p, Authentication auth) Page
+            +createOrUpdateHandshake(HandshakeRequestDto req) ClientTherapistHandshakeDto
+            +updateHandshakeStatus(UUID id, Map payload) ClientTherapistHandshakeDto
+        }
+
+        class ClinicCatalogService {
+            <<package-private Service>>
+            +onboardTherapist(OnboardingRequestDto req) ProviderProfileDto
+            +getDirectory() List~Map~
+            +createService(ServiceDto dto) ServiceDto
+            +updateWorkingHours(String workingHoursJson) ProviderProfileDto
+        }
+
+        class ClinicOverviewService {
+            <<package-private Service>>
             +getClientOverview(UUID clientUuid) Map
             +getTherapistOverview(UUID therapistUuid) Map
-            +onboardTherapist(OnboardingRequestDto req) ProviderProfileDto
-            +createOrUpdateHandshake(HandshakeRequestDto req) ClientTherapistHandshakeDto
+            +exportClientGdprBundle(UUID clientUuid) Map
         }
 
         class ProviderProfilePort {
-            <<interface>>
+            <<public interface>>
         }
         class HandshakePort {
-            <<interface>>
+            <<public interface>>
+        }
+        class ServiceLookupPort {
+            <<public interface>>
         }
 
-        class ClientProfileRepository {
-            <<package-private>>
-        }
-        class OrganisationRepository {
-            <<package-private>>
-        }
-        class ProviderProfileRepository {
-            <<package-private>>
-        }
-        class ServiceRepository {
-            <<package-private>>
-        }
-        class HandshakeRepository {
-            <<package-private>>
+        class ClinicRepositories {
+            <<package-private Spring Data>>
+            +ClientProfileRepository
+            +OrganisationRepository
+            +ProviderProfileRepository
+            +ServiceRepository
+            +HandshakeRepository
         }
 
-        class ClientProfile {
-            <<Entity client_profiles>>
-            -UUID id
-            -UUID userId
-            -String fullName
-            -String dateOfBirth
-            -String homeAddress
-            -String postalCode
-            -String phoneNumber
-            -String email
+        class ClinicDtos {
+            <<public Java 17 records>>
+            +ClientProfileDto
+            +OrganisationDto
+            +ProviderProfileDto
+            +ServiceDto
+            +ClientTherapistHandshakeDto
         }
 
-        class Organisation {
-            <<Entity organisations>>
-            -UUID id
-            -String cvrNumber
-            -String name
-            -String videoMeetingUrl
-            -String iban
-            -String currency
-        }
-
-        class ProviderProfile {
-            <<Entity provider_profiles>>
-            -UUID id
-            -UUID userUuid
-            -String displayName
-            -String workingHoursJson
-            -String currency
-        }
-
-        class Service {
-            <<Entity services>>
-            -UUID id
-            -String name
-            -Integer durationMinutes
-            -Double price
-            -String location
-            -Boolean isActive
-        }
-
-        class ClientTherapistHandshake {
-            <<Entity client_therapist_handshakes>>
-            -UUID id
-            -UUID clientUuid
-            -UUID therapistUuid
-            -String status
-            -LocalDateTime grantedAt
-            -LocalDateTime revokedAt
-            -LocalDate validFrom
-            -LocalDate validTo
+        class ClinicEntities {
+            <<public JPA Entities>>
+            +ClientProfile (client_profiles)
+            +Organisation (organisations, CVR/IBAN)
+            +ProviderProfile (provider_profiles)
+            +Service (services)
+            +ClientTherapistHandshake (handshakes)
         }
     }
 
-    ClinicPlatformFeature ..> ClinicPlatformController : indkapsler
     BaseController <|-- ClinicPlatformController : nedarver fra
     BaseService <|-- ClinicPlatformService : nedarver fra
+    BaseRepository <|-- ClinicRepositories : udvider (5 repos)
 
-    BaseRepository <|-- ClientProfileRepository : udvider
-    BaseRepository <|-- OrganisationRepository : udvider
-    BaseRepository <|-- ProviderProfileRepository : udvider
-    BaseRepository <|-- ServiceRepository : udvider
-    BaseRepository <|-- HandshakeRepository : udvider
+    ProviderProfilePort <|.. ClinicRepositories : implementerer
+    HandshakePort <|.. ClinicRepositories : implementerer
+    ServiceLookupPort <|.. ClinicRepositories : implementerer
 
-    ProviderProfilePort <|.. ProviderProfileRepository : implementerer
-    HandshakePort <|.. HandshakeRepository : implementerer
-
-    ClinicPlatformController --> ClinicPlatformService : delegerer til
-    ClinicPlatformService --> ClientProfileRepository : bruger
-    ClinicPlatformService --> OrganisationRepository : bruger
-    ClinicPlatformService --> ProviderProfileRepository : bruger
-    ClinicPlatformService --> ServiceRepository : bruger
-    ClinicPlatformService --> HandshakeRepository : bruger
-
-    Organisation "1" --> "0..*" ProviderProfile : tilknytter
-    Organisation "0..1" --> "0..*" Service : skabelon for
-    ProviderProfile "0..1" --> "0..*" Service : udbyder
-    ClientProfile "1" --> "0..*" ClientTherapistHandshake : giver samtykke
-    ProviderProfile "1" --> "0..*" ClientTherapistHandshake : modtager adgang
+    ClinicPlatformController --> ClinicPlatformService : klienter & handshakes (GDPR)
+    ClinicPlatformController --> ClinicCatalogService : onboarding & markedsplads
+    ClinicPlatformController --> ClinicOverviewService : overblik & GDPR-eksport
+    ClinicPlatformService --> ClinicRepositories : bruger
+    ClinicCatalogService --> ClinicRepositories : bruger
+    ClinicOverviewService --> ClinicRepositories : bruger
+    ClinicRepositories --> ClinicEntities : persisterer
+    ClinicPlatformService ..> ClinicDtos : mapper til/fra

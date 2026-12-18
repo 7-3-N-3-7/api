@@ -88,7 +88,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
       }
     }
 
-    frontend: "Next.js 16 BFF (:3000)\nghcr.io/7-3-n-3-7/frontend:main\nHTTP-only NextAuth Cookies\nProxy: /api/backend/[...path]" {
+    frontend: "Next.js 16 BFF (:3000)\nghcr.io/7-3-n-3-7/frontend:main\nHTTP-only NextAuth Cookies\nProxy + HMAC-SHA256 (bffHmac.ts)" {
       style: {
         fill: "#EFF6FF"
         stroke: "#2563EB"
@@ -96,7 +96,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
       }
     }
 
-    backend: "Spring Boot 3.3 API (:8081)\nghcr.io/7-3-n-3-7/backend:main\nJWT Resource Server + 7 Slices\nOpenAPI & Finance slået fra i prod" {
+    backend: "Spring Boot 3.3 API (:8081)\nghcr.io/7-3-n-3-7/backend:main\nJWT + HMAC-SHA256 BFF Filter (401)\n7 Slices (OpenAPI/Finance fra i prod)" {
       style: {
         fill: "#ECFDF5"
         stroke: "#059669"
@@ -106,7 +106,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
 
     traefik -> frontend: "UI & BFF"
     traefik -> backend: "/api/v1 (stripped X-Auth-*)"
-    frontend -> backend: "Internal HTTP + Bearer JWT"
+    frontend -> backend: "Internal HTTP + Bearer JWT\n+ HMAC-SHA256 X-Auth-*"
   }
 
   keycloak_net: "2. keycloak-net (IAM-Isolering)" {
@@ -168,7 +168,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
       }
     }
 
-    redis: "Redis 7 (L2-Cache)\n32 MB allkeys-lru\n(redis_data)" {
+    redis: "Redis 7 (L2-Cache)\nRedisson RMap (prod)\n32 MB allkeys-lru (redis_data)" {
       shape: cylinder
       style: {
         fill: "#FEF2F2"
@@ -192,7 +192,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
       border-radius: 10
     }
 
-    kafka: "Apache Kafka 7.6 & ZooKeeper\n(profiles: [streaming])\nAsynkrone domæneevents" {
+    kafka: "Confluent 7.6 (Kafka 3.6)\n& ZooKeeper (streaming)\nAsynkrone domæneevents" {
       shape: queue
       style: {
         fill: "#EDE9FE"
@@ -201,7 +201,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
     }
   }
 
-  secrets: "Docker Secrets (Read-Only)\n/run/secrets/* via entrypoint-secrets.sh\n(0 adgangskoder i Git/klartekst)" {
+  secrets: "Docker Secrets (Read-Only)\n/run/secrets/* via entrypoint-secrets.sh\n(inkl. bff_hmac_secret; 0 i Git)" {
     style: {
       fill: "#FEF2F2"
       stroke: "#B91C1C"
@@ -217,8 +217,8 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
   public_net.backend -> backend_net.redis: "Cache"
   public_net.backend -> backend_net.jgit_vol: "SHA-1 Commits"
   public_net.backend -> kafka_net.kafka: "Events (valgfri)"
-  secrets -> public_net.frontend: "NextAuth + OIDC"
-  secrets -> public_net.backend: "DB/API secrets"
+  secrets -> public_net.frontend: "NextAuth + OIDC + bff_hmac_secret"
+  secrets -> public_net.backend: "DB/API + bff_hmac_secret"
   secrets -> keycloak_net.keycloak_init: "Client secrets"
   secrets -> backend_net.business_db: "POSTGRES_*_FILE"
 }

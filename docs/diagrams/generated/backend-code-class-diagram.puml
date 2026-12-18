@@ -62,11 +62,11 @@ package "com.platform.features.clinic" #ECFDF5 {
   }
   class ClientTherapistHandshake <<Entity>> {
   }
-  interface ProviderProfilePort <<Port>> {
+  class ClinicPlatformController <<Controller>> {
+    route: /api/v1
+    dtos: 19 record contracts
   }
-  interface HandshakePort <<Port>> {
-  }
-  interface ServiceLookupPort <<Port>> {
+  class ClinicPlatformService <<Service>> {
   }
   interface ClientProfileRepository <<Repository>> {
   }
@@ -78,11 +78,11 @@ package "com.platform.features.clinic" #ECFDF5 {
   }
   interface HandshakeRepository <<Repository>> {
   }
-  class ClinicPlatformService <<Service>> {
+  interface HandshakePort <<Port>> {
   }
-  class ClinicPlatformController <<Controller>> {
-    route: /api/v1
-    dtos: 19 record contracts
+  interface ProviderProfilePort <<Port>> {
+  }
+  interface ServiceLookupPort <<Port>> {
   }
 }
 

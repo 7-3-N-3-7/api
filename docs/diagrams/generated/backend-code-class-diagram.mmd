@@ -84,14 +84,13 @@ classDiagram
     class ClientTherapistHandshake {
       <<Entity>>
     }
-    class ProviderProfilePort {
-      <<Port>>
+    class ClinicPlatformController {
+      <<Controller>>
+      +route /api/v1
+      +dtos 19 record contracts
     }
-    class HandshakePort {
-      <<Port>>
-    }
-    class ServiceLookupPort {
-      <<Port>>
+    class ClinicPlatformService {
+      <<Service>>
     }
     class ClientProfileRepository {
       <<Repository>>
@@ -108,13 +107,14 @@ classDiagram
     class HandshakeRepository {
       <<Repository>>
     }
-    class ClinicPlatformService {
-      <<Service>>
+    class HandshakePort {
+      <<Port>>
     }
-    class ClinicPlatformController {
-      <<Controller>>
-      +route /api/v1
-      +dtos 19 record contracts
+    class ProviderProfilePort {
+      <<Port>>
+    }
+    class ServiceLookupPort {
+      <<Port>>
     }
   }
 

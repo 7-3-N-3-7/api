@@ -27,6 +27,7 @@ classDiagram
             <<package-private RestController /api/users, /api/v1/users>>
             +getAll() ResponseEntity~List~UserDto~~
             +create(UserDto dto) ResponseEntity~UserDto~
+            +requireRoleAdminOnPost() void
         }
 
         class ProfileController {
@@ -63,7 +64,6 @@ classDiagram
             <<Entity app_users>>
             -UUID id
             -String username
-            -String password
             -String role
         }
 
@@ -71,7 +71,6 @@ classDiagram
             <<record>>
             +UUID id
             +String username
-            +String password
             +String role
         }
     }
@@ -85,5 +84,5 @@ classDiagram
 
     UserController --> UserService : delegerer CRUD til
     UserService --> UserRepository : persisterer via
-    UserService ..> UserDto : mapper (WRITE_ONLY password)
+    UserService ..> UserDto : mapper uden password (Keycloak OIDC)
     UserRepository --> UserEntity : håndterer entitet

@@ -7,7 +7,7 @@ Feature: User Account Management, Authentication, and Role-Based Access Control
   @fullstack @api @issue-81 @parent-80
   Scenario: Registering a new user succeeds without exposing secret credentials
     Given an authenticated administrator session
-    When registering a new user account with username "maja_terapeut", full name "Maja Lindholm", email "maja@klinik.dk", password "SecurePassword123!", and role "THERAPIST"
+    When registering a new user account with username "maja_terapeut", full name "Maja Lindholm", email "maja@klinik.dk", and role "THERAPIST"
     Then the user account registration should succeed
     And the user directory should include username "maja_terapeut" with role "THERAPIST"
     And no password hash or secret credential should be exposed in the account record
@@ -16,13 +16,13 @@ Feature: User Account Management, Authentication, and Role-Based Access Control
   Scenario: Registering a duplicate username is rejected
     Given an authenticated administrator session
     And a registered user account exists with username "anders_sand", full name "Anders Sand", email "anders@example.dk", and role "CLIENT"
-    When registering a new user account with username "anders_sand", full name "Anders Kopi", email "kopi@example.dk", password "SecurePassword123!", and role "CLIENT"
+    When registering a new user account with username "anders_sand", full name "Anders Kopi", email "kopi@example.dk", and role "CLIENT"
     Then the operation should be rejected with a validation error mentioning "already exists"
 
   @fullstack @api @issue-83 @parent-80
   Scenario: Registering an account with an unsupported role is rejected
     Given an authenticated administrator session
-    When registering a new user account with username "ugyldig_rolle", full name "Ugyldig Bruger", email "ugyldig@example.dk", password "SecurePassword123!", and role "SUPER_WIZARD"
+    When registering a new user account with username "ugyldig_rolle", full name "Ugyldig Bruger", email "ugyldig@example.dk", and role "SUPER_WIZARD"
     Then the operation should be rejected with a validation error mentioning "invalid role"
 
   @fullstack @api @issue-84 @parent-80

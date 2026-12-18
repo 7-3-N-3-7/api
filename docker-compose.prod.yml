@@ -220,6 +220,7 @@ services:
       - keycloak_issuer
       - keycloak_admin_client_id
       - keycloak_admin_client_secret
+      - bff_hmac_secret
 
   backend:
     image: ghcr.io/${GHCR_OWNER:-7-3-n-3-7}/backend:${BACKEND_TAG:-main}
@@ -264,6 +265,8 @@ services:
       - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Full-Name="
       - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Email="
       - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Roles="
+      - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Signature="
+      - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Timestamp="
       - "traefik.http.services.backend.loadbalancer.server.port=8081"
     secrets:
       - spring_datasource_url
@@ -287,6 +290,7 @@ services:
       - vipps_therapist_vipps_msn
       - vipps_management_payout_iban
       - vipps_management_vipps_msn
+      - bff_hmac_secret
 
   # ----------------------------------------------------
   # Stateful Data & Messaging Services (Internal Only)
@@ -463,3 +467,5 @@ secrets:
     environment: VIPPS_MANAGEMENT_PAYOUT_IBAN
   vipps_management_vipps_msn:
     environment: VIPPS_MANAGEMENT_VIPPS_MSN
+  bff_hmac_secret:
+    environment: BFF_HMAC_SECRET

@@ -31,12 +31,12 @@ Keycloak IAM Database")]
 apps/landing (:5173) + apps/dashboard (:5174)
 NextAuth + /api/backend/* (:3000)"]
             Backend["backend (Spring Boot 3.3 / Java 17)
-7 aktive Single-File Vertical Slices + 2-Fils Core
-OAuth2 Resource Server (:8081)"]
+7 aktive Vertical Slices + 2-Fils Core
+OAuth2 JWT + HMAC-SHA256 BFF (:8081)"]
             JGitRepo[("JGit Fil-Repository
 journal-repo
-Uforanderlig SHA-1 Audit Log")]
-            Frontend -->|"BFF Proxy + Bearer JWT"| Backend
+Versionsstyret revisionsspor (ReentrantLock)")]
+            Frontend -->|"BFF Proxy + Bearer JWT + HMAC-SHA256"| Backend
             Backend -->|"Read / Commit Markdown"| JGitRepo
         end
 
