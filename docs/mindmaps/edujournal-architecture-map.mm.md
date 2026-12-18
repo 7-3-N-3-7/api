@@ -12,7 +12,7 @@
   - `baseDomainCore.ts` (`BaseApiService`, `DomainGuard`, `ErrorCode`, `ProblemDetail`)
   - `baseUiCore.tsx` (`useBaseCrud`, `ConfirmActionDialog`, `ProblemAlert`, `WorkspaceShell`)
 - Kontraktsikkerhed
-  - `src/generated/api-types.ts` auto-genereret fra OpenAPI 3.1 SSOT
+  - `src/generated/api-types.ts` auto-genereret fra OpenAPI 3.0.1 SSOT
   - `npm run check:api-types` verificerer SHA-256 paritet i CI
 
 ## Backend (Spring Boot 3.3 / Java 17)
@@ -32,7 +32,7 @@
   - `SecurityConfig` — OAuth2 Resource Server JWT + rolle-mapping
   - `PlatformCacheService` — Redis caching & invalidering
   - `PlatformEventService` — Kafka domæneevents
-  - `OpenApiConfig` — deterministisk OpenAPI 3.1 eksport
+  - `OpenApiConfig` — deterministisk OpenAPI 3.0.1 eksport
 
 ## Polyglot Persistens & Runtime
 - PostgreSQL (`business-db`) — transaktionelle entiteter (brugere, klinikker, aftaler, handshakes, finans, PCL-5)

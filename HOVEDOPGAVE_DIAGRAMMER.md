@@ -40,7 +40,7 @@ Da udviklingsforløbet primært er drevet og dokumenteret gennem hyppige Git-com
 
 # 3. Flowchart / Pipeline – CI/CD, GitHub SDLC & Outside-In BDD/TDD
 
-Dette flowchart viser den samlede udviklings-, SDLC- og CI/CD-pipeline på tværs af [`.github/workflows/sdlc-commit-sync.yml`](file:///z:/home/work/projects/api/.github/workflows/sdlc-commit-sync.yml), [`.github/workflows/sdlc-verify-and-sync.yml`](file:///z:/home/work/projects/api/.github/workflows/sdlc-verify-and-sync.yml), [`pom.xml`](file:///z:/home/work/projects/api/backend/pom.xml) og [`docker-publish.yml`](file:///z:/home/work/projects/api/backend/.github/workflows/docker-publish.yml):
+Dette flowchart viser den samlede udviklings-, SDLC- og CI/CD-pipeline på tværs af [`.github/workflows/sdlc-commit-sync.yml`](file:///z:/home/work/projects/api/.github/workflows/sdlc-commit-sync.yml), [`.github/workflows/sdlc-verify-and-sync.yml`](file:///z:/home/work/projects/api/.github/workflows/sdlc-verify-and-sync.yml), [`.github/workflows/sdlc-openapi-sync.yml`](file:///z:/home/work/projects/api/.github/workflows/sdlc-openapi-sync.yml), [`.github/workflows/deploy-diagrams-pages.yml`](file:///z:/home/work/projects/api/.github/workflows/deploy-diagrams-pages.yml), [`pom.xml`](file:///z:/home/work/projects/api/backend/pom.xml) og [`docker-publish.yml`](file:///z:/home/work/projects/api/backend/.github/workflows/docker-publish.yml):
 
 ```mermaid
 flowchart TD
@@ -54,7 +54,7 @@ flowchart TD
     subgraph GitHubCI["2. GitHub Actions CI, SDLC & 100% Verification"]
         LocalTest -- "Valid" --> Push["⬆️ git push origin feature/..."]
         Push --> CommitSync["🔄 SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2)"]
-        Push --> BackendTest["☕ Backend Maven Test & Coverage\n• H2 In-Memory (MODE=PostgreSQL) & mocks\n• JUnit 5 + Cucumber Java"]
+        Push --> BackendTest["☕ Backend Maven Test & Coverage\n• H2 In-Memory (MODE=PostgreSQL) & mocks\n• JUnit 5 + Cucumber Java + OpenAPI 3.0.1 Export"]
         BackendTest --> JaCoCo{"📊 JaCoCo Coverage Gate\n6 tællere = 100% (sdlc:verify)\n/ >= 98% lokal Maven gate?"}
         JaCoCo -- "Under tærskel" --> BuildFail["❌ Build / SDLC Gate Fejler\n(jacoco:check / sdlc:verify)"]
         BuildFail --> Code
@@ -62,14 +62,16 @@ flowchart TD
         Push --> FrontendTest["⚛️ Frontend & SDLC Test & E2E\n• ESLint + Vitest 100% Istanbul\n• Cucumber.js + Playwright E2E"]
     end
 
-    subgraph CDDeploy["3. Container Build, GHCR Publish & CI Valid Gate"]
-        JaCoCo -- "= 100% Bestået" --> PRMerge["🔀 Pull Request & sdlc:verify Valid Gate\n(Merge til dev / main -> Done)"]
+    subgraph CDDeploy["3. GHCR Supply Chain, Digest Promotion & Live Release"]
+        JaCoCo -- "= 100% Bestået" --> PRMerge["🔀 Pull Request & sdlc:verify Valid Gate\n(Merge til dev -> Done)"]
         FrontendTest --> PRMerge
         CommitSync --> PRMerge
 
-        PRMerge --> SdlcVerify["🟢 SDLC Verify & Living Spec Sync\n(.github/workflows/sdlc-verify-and-sync.yml)"]
-        PRMerge --> GHCR["🐳 Docker Multi-Stage Build & Push\n• ghcr.io/7-3-n-3-7/backend:latest\n• ghcr.io/7-3-n-3-7/frontend:latest"]
-        GHCR --> LocalRun["🐳 Lokal Docker Compose + Traefik\nDocker Secrets & Lokal Verifikation"]
+        PRMerge --> SdlcVerify["🟢 SDLC Verify, OpenAPI & Docs-as-Code Sync\n(sdlc-verify-and-sync.yml + deploy-diagrams-pages.yml)"]
+        PRMerge --> GHCRStaging["🐳 GHCR Staging Build (:dev)\n• SLSA Build Provenance + Trivy SARIF\n• ghcr.io/7-3-n-3-7/{backend,frontend}:dev"]
+        GHCRStaging --> LocalRun["🐳 Lokal Docker Compose Verifikation\n(docker-compose.yml + Docker Secrets)"]
+        GHCRStaging --> DigestPromote["🚀 Digest Promotion (Merge til main -> Released)\n• Ingen rebuild • SHA-256 Digest -> :main\n• Semver Release"]
+        DigestPromote --> ProdDeploy["🌐 Live Production (DigitalOcean VPS + Watchtower)\n• https://164.90.233.226.nip.io (Traefik TLS)\n• 4 Docker-netværk & read-only Docker Secrets"]
     end
 ```
 

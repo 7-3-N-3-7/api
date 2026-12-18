@@ -4,7 +4,7 @@
 - `sdlc-domain.ts` — Ren, domæneuafhængig tilstandsmaskine
   - Branch-navngivning & hierarkisk sub-issue-evaluering
   - Parsere for Cucumber JSON, JaCoCo XML (6 tællere) og Istanbul JSON (4 tællere)
-  - OpenAPI 3.1 SSOT SHA-256 kontraktvalidering
+  - OpenAPI 3.0.1 SSOT SHA-256 kontraktvalidering
   - GHCR release-planlægning, digest-validering og rollback-kontrakt
 - `sdlc-github.ts` — GitHub CLI / GraphQL adapter
   - Synkroniserer GitHub Issues, Sub-Issues og Projects v2 felter
