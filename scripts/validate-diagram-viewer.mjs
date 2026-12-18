@@ -10,11 +10,19 @@
  *      and verifies live rendering, Markmap interactivity, AsciiFlow viewer,
  *      related GitHub links dropdown, source drawer, and zero console/page errors.
 =======
+<<<<<<< HEAD
+ *      slugs across all 5 engines (MMD, PUML, MARKMAP, D2, ASCII) + AUTO codegen,
+ *      and contextual relatedLinks on every diagram.
+ *   2. Optional --browser smoke test: opens the built HTML in headless Chromium
+ *      and verifies live rendering, Markmap interactivity, AsciiFlow viewer,
+ *      related GitHub links dropdown, source drawer, and zero console/page errors.
+=======
  *      slugs across all 4 engines (MMD, PUML, MARKMAP, D2) + AUTO codegen.
  *   2. Optional --browser smoke test: opens the built HTML in headless Chromium
  *      and verifies live rendering, Markmap interactivity, source drawer, and
  *      zero console/page errors across all engines.
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
  */
 
 import fs from "node:fs";
@@ -35,15 +43,25 @@ const REQUIRED_SLUGS = [
   "c4-system-context",
 <<<<<<< HEAD
   "zero-trust-deployment-supply-chain",
+=======
+<<<<<<< HEAD
+  "zero-trust-deployment-supply-chain",
   "markmap-edujournal-architecture-map",
   "markmap-traceability-exam-map",
   "markmap-generated-codebase-map",
   "ascii-zero-trust-request-flow",
   "ascii-git-ghcr-release-flow",
 =======
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
   "markmap-edujournal-architecture-map",
+  "markmap-traceability-exam-map",
   "markmap-generated-codebase-map",
+<<<<<<< HEAD
+  "ascii-zero-trust-request-flow",
+  "ascii-git-ghcr-release-flow",
+=======
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
 ];
 
 const BROWSER_SMOKE_SLUGS = [
@@ -51,13 +69,19 @@ const BROWSER_SMOKE_SLUGS = [
   "generic-sdlc-architecture",
   "markmap-edujournal-architecture-map",
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
   "markmap-traceability-exam-map",
   "c4-system-context",
   "zero-trust-deployment-supply-chain",
   "ascii-zero-trust-request-flow",
+<<<<<<< HEAD
+=======
 =======
   "c4-system-context",
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
   "autogen-backend-classes",
 ];
 
@@ -93,8 +117,12 @@ function validateStaticHtml() {
 <<<<<<< HEAD
   const byType = { MMD: 0, PUML: 0, MARKMAP: 0, D2: 0, ASCII: 0 };
 =======
+<<<<<<< HEAD
+  const byType = { MMD: 0, PUML: 0, MARKMAP: 0, D2: 0, ASCII: 0 };
+=======
   const byType = { MMD: 0, PUML: 0, MARKMAP: 0, D2: 0 };
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
   let autoCount = 0;
 
   for (const d of diagrams) {
@@ -109,6 +137,9 @@ function validateStaticHtml() {
       throw new Error(`Diagram '${d.slug}' is missing GitHub source links`);
     }
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
     if (!Array.isArray(d.relatedLinks) || d.relatedLinks.length < 2) {
       throw new Error(`Diagram '${d.slug}' is missing contextual relatedLinks`);
     }
@@ -117,21 +148,30 @@ function validateStaticHtml() {
         throw new Error(`Diagram '${d.slug}' has invalid relatedLink: ${JSON.stringify(rl)}`);
       }
     }
+<<<<<<< HEAD
+=======
 =======
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
     if (d.type === "MARKMAP") {
       if (!d.markmapRoot || !d.markmapRoot.content) {
         throw new Error(`Markmap '${d.slug}' is missing valid markmapRoot`);
       }
       byType.MARKMAP += 1;
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
     } else if (d.type === "ASCII") {
       if (!Number.isFinite(d.lines) || d.lines < 5 || !Number.isFinite(d.cols) || d.cols < 20) {
         throw new Error(`AsciiFlow '${d.slug}' has invalid line/col metadata (${d.lines}x${d.cols})`);
       }
       byType.ASCII += 1;
+<<<<<<< HEAD
+=======
 =======
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
     } else {
       if (!d.rawSvg || !d.rawSvg.includes("<svg")) {
         throw new Error(`Diagram '${d.slug}' (${d.type}) is missing valid <svg> payload`);
@@ -154,8 +194,12 @@ function validateStaticHtml() {
 <<<<<<< HEAD
     `[validate] Static check PASS: ${diagrams.length} items (MMD=${byType.MMD}, PUML=${byType.PUML}, MARKMAP=${byType.MARKMAP}, D2=${byType.D2}, ASCII=${byType.ASCII}, AUTO=${autoCount}), ${scripts.length} scripts valid, 0 conflict markers.`
 =======
+<<<<<<< HEAD
+    `[validate] Static check PASS: ${diagrams.length} items (MMD=${byType.MMD}, PUML=${byType.PUML}, MARKMAP=${byType.MARKMAP}, D2=${byType.D2}, ASCII=${byType.ASCII}, AUTO=${autoCount}), ${scripts.length} scripts valid, 0 conflict markers.`
+=======
     `[validate] Static check PASS: ${diagrams.length} items (MMD=${byType.MMD}, PUML=${byType.PUML}, MARKMAP=${byType.MARKMAP}, D2=${byType.D2}, AUTO=${autoCount}), ${scripts.length} scripts valid, 0 conflict markers.`
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
   );
   return diagrams;
 }
@@ -198,6 +242,9 @@ async function validateInBrowser(diagrams) {
           throw new Error(`Hash #${slug}: expected >= 3 rendered Markmap nodes, got ${nodeCount}`);
         }
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
       } else if (expected.type === "ASCII") {
         const box = await page.locator("#ascii-pre").boundingBox();
         if (!box || box.width < 200 || box.height < 150) {
@@ -207,8 +254,11 @@ async function validateInBrowser(diagrams) {
         if (!asciiText || asciiText.trim().length < 100) {
           throw new Error(`Hash #${slug}: AsciiFlow content is unexpectedly empty`);
         }
+<<<<<<< HEAD
+=======
 =======
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
       } else {
         const box = await page.locator("#canvas-viewport svg").first().boundingBox();
         if (!box || box.width < 100 || box.height < 100) {
@@ -217,6 +267,9 @@ async function validateInBrowser(diagrams) {
       }
 
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
       // Verify contextual "Relateret på GitHub" dropdown opens, lists valid links, and closes on Escape
       await page.locator("#btn-related-links").click();
       const relatedCount = await page.locator("#related-links-menu a.dropdown-item").count();
@@ -233,8 +286,11 @@ async function validateInBrowser(diagrams) {
         throw new Error(`Hash #${slug}: related GitHub dropdown did not close on Escape`);
       }
 
+<<<<<<< HEAD
+=======
 =======
 >>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
+>>>>>>> bb6864d4ff5e02b6da93a421f67c16cd0ca107d7
       // Verify source code drawer opens and shows non-empty source + GitHub edit link
       const drawerHiddenBefore = await page.locator("#source-drawer").evaluate((el) => el.classList.contains("hidden"));
       if (drawerHiddenBefore) {
