@@ -96,11 +96,7 @@
     linkcolor=primaryblue,
     citecolor=primaryblue,
     urlcolor=primaryblue,
-<<<<<<< HEAD
     pdftitle={Udvikling af et klinisk booking- og journaliseringssystem med revisionsspor},
-=======
-    pdftitle={Udvikling af et Klinisk Booking- \& Journaliseringssystem - Hovedopgave},
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
     pdfauthor={Jesper Oti Vase Kock}
 }
 \def\UrlBreaks{\do\/\do-\do.\do\_}
@@ -215,15 +211,7 @@
         \small
         Hovedopgaven dokumenterer arkitektur-, design- og udviklingsprocessen bag den containeriserede multi-repository platform EduJournal. Opgaven tager afsæt i en anonymiseret dansk sundheds- og psykoterapistartup, hvor jeg gennemførte mit 11-ugers praktikforløb og oplevede problemerne ved virksomhedens stærkt koblede Lovable-prototype. Grundet en underskrevet fortrolighedserklæring (NDA) er alle virksomhedsnavne og forretningsdata anonymiseret.
         \newline
-<<<<<<< HEAD
         For at løse udfordringerne bygger platformen videre på den teori og kodepraksis, jeg har tilegnet mig på datamatikeruddannelsen. Backenden benytter mit abstrakte Java CRUD-projekt (\codeid{BaseEntity}, \codeid{BaseDTO}, \codeid{BaseRepository}, \codeid{BaseService} og \codeid{BaseController}), som under hovedopgaven blev refaktoreret efter Vertical Slice Architecture \cite{bogard2018} og Information Hiding \cite{parnas1972} til en konsolideret 2-fils Core (\codeid{BaseDomainCore.java} og \codeid{BaseWebCore.java}) og indkapslede Vertical Slices, hvor \codeid{package-private} lagklasser skjules bag smalle \codeid{Port}-interfaces. Samme opbygning spejles 1:1 i en Dual-App TypeScript/React-frontend (\netpath{apps/landing} og \netpath{apps/dashboard}) og en \mbox{Next.js}~16 Backend-for-Frontend (BFF) proxy \cite{newman2021}. Platformen afvikles på Docker Compose, Traefik v3.1, Keycloak OIDC, PostgreSQL, MongoDB, Redis og Apache Kafka, udbygget med Eclipse JGit \cite{jgit2024} til versionsstyret revisionsspor med Git commit-historik og diff-sporbarhed for klientjournaler samt Timefold Solver til konfliktfri booking.
-=======
-<<<<<<< HEAD
-        For at løse udfordringerne bygger platformen videre på den teori og kodepraksis, jeg har tilegnet mig på datamatikeruddannelsen. Backenden benytter mit abstrakte Java CRUD-projekt (\codeid{BaseEntity}, \codeid{BaseDTO}, \codeid{BaseRepository}, \codeid{BaseService} og \codeid{BaseController}), som under hovedopgaven blev refaktoreret efter Vertical Slice Architecture \cite{bogard2018} og Information Hiding \cite{parnas1972} til en konsolideret 2-fils Core (\codeid{BaseDomainCore.java} og \codeid{BaseWebCore.java}) og indkapslede Vertical Slices, hvor \codeid{package-private} lagklasser skjules bag smalle \codeid{Port}-interfaces. Samme opbygning spejles 1:1 i en Dual-App TypeScript/React-frontend (\netpath{apps/landing} og \netpath{apps/dashboard}) og en \mbox{Next.js}~16 Backend-for-Frontend (BFF) proxy \cite{newman2021}. Platformen afvikles på Docker Compose, Traefik v3.1, Keycloak OIDC, PostgreSQL, MongoDB, Redis og Apache Kafka, udbygget med Eclipse JGit \cite{jgit2024} til uforanderlig revisionslogning af klientjournaler samt Timefold Solver til konfliktfri booking.
-=======
-        For at løse udfordringerne bygger platformen videre på den teori og kodepraksis, jeg har tilegnet mig på datamatikeruddannelsen. Backenden benytter mit eget abstrakte Java CRUD-studieprojekt (\codeid{BaseEntity}, \codeid{BaseDTO}, \codeid{BaseRepository}, \codeid{BaseService} og \codeid{BaseController}), som under hovedopgaven blev refaktoreret efter Vertical Slice Architecture \cite{bogard2018} og Information Hiding \cite{parnas1972} til en konsolideret 2-fils Core (\codeid{BaseDomainCore.java} og \codeid{BaseWebCore.java}) og indkapslede Vertical Feature Slices med \codeid{package-private} lagklasser bag smalle interfaces. Samme opbygning spejles 1:1 i en Dual-App TypeScript/React-frontend (\netpath{apps/landing} og \netpath{apps/dashboard}) og en Next.js~16 Backend-for-Frontend (BFF) proxy \cite{newman2021}. Platformen afvikles på Docker Compose, Traefik v3.1, Keycloak OIDC, PostgreSQL, MongoDB, Redis og Apache Kafka, udbygget med Eclipse JGit \cite{jgit2024} til uforanderlig revisionslogning af patientjournaler samt Timefold Solver til konfliktfri booking.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
         \newline
         I procesdelen (struktureret efter den reviderede Blooms taksonomi \cite{bloom1956, anderson2001}) anvendes en solo-tilpasning af Scrum (Scrum for One) med afsæt i The Scrum Guide \cite{schwaber2020} samt Extreme Programming (XP) \cite{beck2004}. Til at skabe tæt samarbejde mellem kodebasen og Software Development Life Cycle (SDLC) valgte jeg at kombinere GitHub Projects v2 og GitHub Issues med delte Gherkin-kontrakter i \netpath{specs/features/}, automatisk commit-tag-synkronisering og et Outside-In BDD/TDD-workflow med automatiserede 100\,\% coverage gates med JaCoCo (til Java) og Istanbul (til TypeScript).
     \end{minipage}
@@ -252,15 +240,7 @@ Case-virksomheden er en anonymiseret dansk sundheds- og psykoterapistartup (omta
 \begin{itemize}[noitemsep]
     \item Studerende: Jesper Oti Vase Kock (\netpath{cph-jk514@stud.ek.dk})
     \item Hovedopgavevejleder: Kim Melkane
-<<<<<<< HEAD
     \item Interaktiv Docs-as-Code-portal (GitHub Pages):\newline
-=======
-<<<<<<< HEAD
-    \item Interaktiv Docs-as-Code-portal (GitHub Pages):\newline
-=======
-    \item Interaktiv Docs-as-Code diagramportal (GitHub Pages):\newline
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
     \href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/}}
     \item Kodebase: 
     \newline {\nolinkurl{https://github.com/7-3-N-3-7/api}}
@@ -268,7 +248,6 @@ Case-virksomheden er en anonymiseret dansk sundheds- og psykoterapistartup (omta
     \newline {\nolinkurl{https://github.com/7-3-N-3-7/frontend}}
     \item Deployet kodebase:
     \newline \href{https://164.90.233.226.nip.io}{\nolinkurl{https://164.90.233.226.nip.io}}
-<<<<<<< HEAD
     \newline (testlogins til de tre brugerroller findes i Bilag~\ref{sec:bilag_test_logins}).
     \item Supplerende demo-video (ca.\ 6 min.\ end-to-end UI-gennemgang):
     \newline \href{https://www.youtube.com/watch?v=0pR2QtxPLCo}{\nolinkurl{https://www.youtube.com/watch?v=0pR2QtxPLCo}}
@@ -276,23 +255,6 @@ Case-virksomheden er en anonymiseret dansk sundheds- og psykoterapistartup (omta
 
 \subsection{Sammenhæng mellem læring fra studiet, praktik og hovedopgave}
 Hovedopgaven bygger bro mellem mit studiefundament, praktikopholdet og de fem udviklingssprints samt den afsluttende hærdningsfase (Tabel~\ref{tab:projektforloeb}). På studiet konstruerede jeg, ud over klassisk MVC og seksdelt lagdeling, et abstrakt Java CRUD-projekt med fokus på encapsulation for at minimere gentagen boilerplate. Under mit 11-ugers praktikophold oplevede jeg derefter bagsiden af case-virksomhedens AI-genererede Lovable-monolit i TypeScript: manglende lagdeling gav hyppige merge-konflikter, langsom fejlfinding og fravær af revisionssikkerhed. Fra uge~44 nyudviklede jeg derfor EduJournal med afsæt i mit abstrakte Java CRUD-projekt; da klassisk Package-by-Layer stadig spredte ændringer ud over flere lagpakker, konsoliderede jeg i Sprint~5 arkitekturen til en kompakt 2-fils Core kombineret med Vertical Slices (Package-by-Feature)\footnote{En arkitekturstil hvor al kode for én samlet forretningsfunktion (DTO, entitet, repository, service og controller) samles lodret i samme pakke/modul frem for at spredes på tværs af tekniske lagmapper.} og 1:1 full-stack symmetri.
-=======
-<<<<<<< HEAD
-    \newline (testlogins til de tre brugerroller findes i Bilag~\ref{sec:bilag_test_logins}).
-=======
-    \newline (testlogins til de tre brugerroller findes i Bilag~17.7, Afsnit~\ref{sec:bilag_test_logins}).
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\end{itemize}
-
-\subsection{Sammenhæng mellem læring fra studiet, praktik og hovedopgave}
-Fokus for hovedopgaven er at demonstrere, hvordan teoretisk og arkitektonisk viden opbygget gennem datamatikeruddannelsen omsættes direkte til at løse reelle, komplekse problemer for en virksomhed (Tabel~\ref{tab:projektforloeb}). 
-\newline
-I skoleundervisningen har jeg lært den klassiske arkitektoniske opdeling i MVC (Model, View, Controller) samt den finere ansvarsadskillelse gennem lagene Entity, DTO, DAO, Service, Controller og Route. I stedet for blot at gentage disse seks lag manuelt pr. forretningsdomæne valgte jeg allerede i mit studieprojekt bevidst at sætte encapsulation i centrum ved at konstruere en overordnet superklasse med abstrakte klasser til Entity, DTO, DAO, Service, Controller og Route, så gentagen CRUD- og HTTP-boilerplate i backenden blev minimeret. Fremover vil denne backend-kode blive kaldt mit abstrakte Java CRUD-projekt.
-\newline
-Under mit 11-ugers praktikophold i case-virksomheden arbejdede jeg i virksomhedens eksisterende, AI-genererede og monolitiske Lovable-prototype i TypeScript og oplevede her på nært hold, hvordan manglende lagdeling førte til hyppige merge-konflikter, langsom fejlfinding og fravær af revisionssikkerhed. Da hovedopgaveperioden startede i uge 44, valgte jeg derfor at bruge mit abstrakte Java CRUD-projekt, som jeg havde skrevet løbende gennem datamatikeruddannelsen, som inspiration og arkitektonisk afsæt til at nyudvikle hele EduJournal-platformen over fem 1-uges sprints. Undervejs i forløbet viste klassisk lagdeling på tværs af mapper (Package-by-Layer) dog stadig at sprede rettelser ud i flere lagpakker ved nye krav, hvilket førte til konsolideringen i Sprint~5: en kompakt 2-fils Core kombineret med Vertical Slices (Package-by-Feature)\footnote{En arkitekturstil hvor al kode for én samlet forretningsfunktion
-(DTO, entitet, repository, service og controller) samles lodret i samme pakke/modul frem for
-at spredes på tværs af tekniske lagmapper.} og 1:1 full-stack symmetri.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
@@ -305,15 +267,7 @@ Studiefundament\newline (Tidligere studiearbejde) & Skolepensum i MVC, seksdelt 
 \midrule
 Praktikperiode (11 uger)\newline (Aug.\ til okt.\ 2026) & Udvikling i virksomhedens Lovable-prototype i TypeScript; afdækning af tekniske smertepunkter (stærk kobling, merge-konflikter, manglende tests og revisionsspor) samt domæneviden om onboarding, samtykker, journal og traumescreening. \\
 \midrule
-<<<<<<< HEAD
 Hovedopgaveperiode\newline (Okt.\ 2026 til jan.\ 2027) & Nyudvikling over Sprint~1 til~5 og afsluttende hærdningsfase: refaktorering til 2-fils Core (\codeid{BaseDomainCore} og \codeid{BaseWebCore}) med RFC~7807/9457 \codeid{ProblemDetail}, \codeid{package-private} Vertical Slices bag \codeid{Port}-interfaces, 1:1 full-stack symmetri, Docker Compose, Keycloak OIDC, Eclipse JGit, Timefold Solver og GitHub SDLC-gates. \\
-=======
-<<<<<<< HEAD
-Hovedopgaveperiode\newline (Okt. 2026--jan. 2027) & Nyudvikling over Sprint~1--5: videreudvikling fra mit abstrakte Java CRUD-projekt til 2-fils Core (\codeid{BaseDomainCore} + \codeid{BaseWebCore}) med RFC~7807/9457 \codeid{ProblemDetail}, \codeid{package-private} Vertical Slices bag smalle \codeid{Port}-interfaces og 1:1 full-stack symmetri; Docker Compose, Keycloak OIDC, Eclipse JGit, Timefold Solver samt GitHub Projects/Issues SDLC-automatisering med 100\,\% testdækning. \\
-=======
-Hovedopgaveperiode\newline (Okt. 2026--jan. 2027) & Nyudvikling over Sprint~1--5: videreudvikling fra studieprojekt til 2-fils Core (\codeid{BaseDomainCore} + \codeid{BaseWebCore}) med RFC~7807 \codeid{ProblemDetail}, \codeid{package-private} Vertical Slices og 1:1 frontend-symmetri; Docker Compose, Keycloak OIDC, Eclipse JGit, Timefold Solver samt GitHub Projects/Issues SDLC-automatisering med 100\,\% testdækning. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Sammenhæng mellem det generiske Java-studiefundament, praktikopholdet og hovedopgaveforløbet.}
@@ -326,29 +280,16 @@ Hovedopgaveperiode\newline (Okt. 2026--jan. 2027) & Nyudvikling over Sprint~1--5
 \section{Indledning og Introduktion}
 
 \subsection{Introduktion til projektet og problemfeltet}
-<<<<<<< HEAD
 Generative AI-værktøjer som Lovable muliggør hurtige prototyper, men i sundhedssektoren skaber en sammenblandet TypeScript-monolit uden modulgrænser hyppige merge-konflikter, skrøbelige builds og lav fejlsporbarhed \cite{fowler2002, newman2021}. I case-virksomhedens prototype kunne en mindre UI-rettelse bryde autentificering eller databasekald, og uden automatiserede tests blev fejl først opdaget af brugerne. Samtidig kræver domænet GDPR-efterlevelse, rollebaseret adgangskontrol og et versionsstyret revisionsspor. Hovedopgaven dokumenterer derfor nykonstruktionen af EduJournal med adskilte repositories og Vertical Slices bygget oven på mit abstrakte Java CRUD-projekt.
 
 \clearpage
 \subsection{Problemformulering}
 Med afsæt i udfordringerne i case-virksomhedens Lovable-prototype undersøger hovedopgaven følgende problemstilling:
-=======
-Generative AI-værktøjer som Lovable gør det muligt hurtigt at skabe prototyper i TypeScript, men som produktionssystem i sundheds- og psykoterapisektoren skaber den resulterende monolit alvorlige strukturelle problemer. Når brugergrænseflade, forretningsregler og databaseadgang ligger sammenblandet i ét repository uden faste grænser, medfører parallel udvikling hyppige merge-konflikter, skrøbelige builds og lav fejlsporbarhed \cite{fowler2002, newman2021}. 
-\newline
-I case-virksomhedens prototype kunne en mindre UI-rettelse bryde autentificering eller databasekald, og uden automatiserede kontrakt- eller enhedstests blev fejl først opdaget af slutbrugerne. Samtidig stiller sundhedsdomænet skrappe krav til GDPR, rollebaseret adgangskontrol og uforanderlig revisionslogning af klientjournaler og fortrolige terapeutnoter. 
-\newline
-Hovedopgaven dokumenterer derfor nykonstruktionen af EduJournal med fysisk adskilte repositories samt logisk opdeling i Vertical Slices bygget oven på mit abstrakte Java CRUD-projekt.
-
-\clearpage
-\subsection{Problemformulering}
-Med afsæt i de strukturelle, sikkerhedsmæssige og procesmæssige udfordringer i case-virksomhedens oprindelige Lovable-prototype undersøger denne hovedopgave følgende problemstilling:
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{center}
 \setlength{\fboxsep}{10pt}
 \fcolorbox{primaryblue}{accentgray}{%
     \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
-<<<<<<< HEAD
         Hovedspørgsmål:\\[0.3em]
         Hvordan kan en stærkt koblet, AI-genereret sundhedsprototype transformeres til en sikker, vedligeholdelsesvenlig og revisionssikker klinisk booking- og journaliseringsplatform (EduJournal) gennem moderne softwarearkitektur og en automatiseret, AI-støttet udviklingsproces?
         \vspace{0.5em}
@@ -358,57 +299,17 @@ Med afsæt i de strukturelle, sikkerhedsmæssige og procesmæssige udfordringer 
             \item Arkitektur \& indkapsling (Del~I, Kap.~4 til~8): Hvordan omsættes Separation of Concerns \cite{dijkstra1974}, Information Hiding \cite{parnas1972}, Clean Architecture \cite{martin2017} og Vertical Slice Architecture \cite{bogard2018} til en 2-fils Core med 1:1 full-stack symmetri mellem Spring Boot~3.3 og \mbox{Next.js}~16/React~19, så tæt kobling og merge-konflikter elimineres?
             \item Sikkerhed, kliniske krav \& revisionsspor (Del~I, Kap.~5 til~9): Hvordan indbygges og verificeres GDPR-samtykkestyring (\codeid{ClientTherapistHandshake}), Zero-Trust netværksisolering og RBAC (Keycloak OIDC), konfliktfri kalenderoptimering (Timefold Solver) samt uforanderlig revisionslogning (Eclipse JGit) automatisk?
             \item Udviklingsproces, kvalitetssikring \& AI-styring (Del~II, Kap.~11 til~14): Hvordan udnytter en hybrid proces (Scrum for One \cite{schwaber2020}, XP \cite{beck2004}, GitHub SDLC-automatisering og Outside-In BDD/TDD med HITL) agentisk AI effektivt uden falsk testtryghed, over-engineering eller tab af kodeejerskab?
-=======
-        \textbf{Hovedspørgsmål:}\\[0.3em]
-        \textit{Hvordan kan en stærkt koblet, AI-genereret sundhedsprototype transformeres til en sikker, vedligeholdelsesvenlig og revisionssikker klinisk booking- og journaliseringsplatform (\textbf{EduJournal}) gennem moderne softwarearkitektur og en automatiseret, AI-støttet udviklingsproces?}
-        \vspace{0.5em}
-
-        \textbf{Arbejdsspørgsmål:}
-        \begin{enumerate}[leftmargin=1.4em, itemsep=3pt, topsep=3pt]
-            \item \textbf{Arkitektur \& indkapsling (Del~I, Kap.~4--8):} Hvordan kan principperne \textit{Separation of Concerns} \cite{fowler2002}, \textit{Information Hiding} \cite{parnas1972}, \textit{Clean Architecture} \cite{martin2017} og \textit{Vertical Slice Architecture} \cite{bogard2018} omsættes til en konsolideret 2-fils Core med 1:1 full-stack symmetri mellem Spring Boot~3.3 og \mbox{Next.js}~16/React~19, så tæt kobling og hyppige merge-konflikter elimineres?
-            \item \textbf{Sikkerhed, kliniske krav \& revisionsspor (Del~I, Kap.~5--9):} Hvordan kan GDPR-samtykkestyring (\codeid{ClientTherapistHandshake}), Zero-Trust netværksisolering og rollebaseret adgangskontrol (Keycloak OIDC), konfliktfri kalenderoptimering (Timefold Solver) samt uforanderlig revisionslogning (Eclipse JGit) indbygges og verificeres automatisk?
-            \item \textbf{Udviklingsproces, kvalitetssikring \& AI-styring (Del~II, Kap.~11--14):} Hvordan kan en hybrid udviklingsproces baseret på \textit{Scrum for One} \cite{schwaber2020}, \textit{Extreme Programming (XP)} \cite{beck2004}, automatiseret GitHub SDLC-governance og \textit{Outside-In BDD/TDD} med \textit{Human-in-the-Loop}-kontrolpunkter udnytte agentisk AI effektivt uden at skabe falsk testtryghed, over-engineering eller tab af kodeejerskab?
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
         \end{enumerate}
     }%
 }
 \end{center}
 
 \subsection{Formål, målgruppe og læsevejledning}
-<<<<<<< HEAD
 Opgaven har to formål: 
 \newline
 (1)~Produkt: at analysere, designe, implementere og verificere EduJournal efter SoC \cite{dijkstra1974}, Information Hiding \cite{parnas1972} og Vertical Slices \cite{bogard2018} oven på mit abstrakte Java CRUD-projekt med revisionsspor og 100\,\% testdækning; 
 \newline
 (2)~Proces: at anvende den reviderede Blooms taksonomi \cite{bloom1956, anderson2001} fra domæneforståelse til arkitekturanalyse og kritisk evaluering af teknisk gæld og SDLC-flowet. Primær målgruppe er eksaminator og censor ved EK \cite{ek_studieordning2024}, mens case-virksomheden er sekundær målgruppe. Rapporten består af Del~I: Produktdel (Kap.~1 til~10), Del~II: Procesdel (Kap.~11 til~14) og Del~III: Afslutning (Kap.~15 til~17). Tekniske artefakter markeres typografisk som fil-/klassenavne (\codeid{BaseDomainCore.java}), stier/netværk (\netpath{specs/features/}) og kommandoer/tilstande (\cmdtag{ACTIVE}).
-=======
-Hovedopgavens formål er todelt:
-\begin{enumerate}[noitemsep]
-    \item Produktmæssigt formål: At analysere, designe, implementere og verificere en containeriseret platform baseret på Separation of Concerns \cite{fowler2002}, Information Hiding \cite{parnas1972} og Vertical Slice Architecture \cite{bogard2018} med Spring Boot 3.3, Next.js 16, Keycloak OIDC og Eclipse JGit samt dokumentere, hvordan mit abstrakte Java CRUD-projekt blev videreudviklet til en 2-fils Core med 1:1 full-stack symmetri, revisionssporbarhed og 100\,\% testdækning, som kan løse de identificerede udfordringer.
-    \item Procesmæssigt formål: At bruge Blooms taksonomi \cite{bloom1956} som strukturerende ramme fra forståelse af virksomhedens domæne og anvendelse af designmønstre til systematisk analyse af arkitektur- og teknologivalg samt kritisk vurdering af teknisk gæld og den automatiserede GitHub SDLC-proces.
-\end{enumerate}
-Rapportens primære målgruppe er eksaminator og censor på datamatikeruddannelsen ved Erhvervsakademi København \cite{ek_studieordning2024}, mens case-virksomheden udgør den sekundære målgruppe. Rapporten er inddelt i Del~I: Produktdel (Kap.~1--10), Del~II: Procesdel (Kap.~11--14) samt Afslutning (Kap.~15--17), hvor samlet konklusion samt litteraturliste og bilag fremgår.
-
-For at øge læsbarheden og den direkte sporbarhed mod kodebasen anvender rapporten tre semantiske fastbredde-stilarter (Text Teletype), som både er adskilt via afdæmpet farve og skriftvariant (så skelnen bevares i sort/hvid print), jf.\ Tabel~\ref{tab:typografi}:
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{P{4.4cm} P{3.6cm} Y}
-\toprule
-\textbf{Semantisk kategori} & \textbf{Typografisk udtryk} & \textbf{Eksempler i rapporten} \\
-\midrule
-Fil- og klassenavne & Oprejst, normal (kodeblå) & \codeid{BaseDomainCore.java}, \codeid{AppointmentFeature}, \codeid{<RoleGuard />}, \codeid{validateBeforeCreate()} \\
-\midrule
-Stier, endpoints og netværk & Skråstillet (petrolgrøn) & \netpath{/run/secrets/}, \netpath{/api/backend/[...path]}, \netpath{backend-net}, \netpath{business-db}, \netpath{specs/features/} \\
-\midrule
-CLI-kommandoer, tags og tilstande & Fed (mørk blomme) & \cmdtag{npm run diagrams:pdf}, \cmdtag{jacoco:check}, \cmdtag{\#tdd}, \cmdtag{@fullstack}, \cmdtag{ACTIVE}, \cmdtag{main} \\
-\bottomrule
-\end{tabularx}
-\caption{Typografisk konvention: tre semantiske Text Teletype-stilarter (\codeid{\textbackslash codeid}, \netpath{\textbackslash netpath} og \cmdtag{\textbackslash cmdtag}) til entydig adskillelse af tekniske artefakter i brødteksten.}
-\label{tab:typografi}
-\end{table}
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \subsection{Anvendelse af Generativ AI}
 I overensstemmelse med EK's retningslinjer for generativ AI \cite{ek_ai_regler2024, ek_genai_rammer2024} er Google Antigravity \cite{google_antigravity2026} anvendt i en tilpasset XP Pair Programming-model. Jeg har varetaget rollen som Navigator (domæneanalyse, Gherkin-kontrakter, arkitekturgrænser, HITL~1 til~4, kodegennemgang, PR-godkendelse og alle faglige vurderinger), mens AI har fungeret som Driver til kode, refaktorering, test- og diagramgenerering samt sproglig korrektur. Selve rapportens brødtekst og konklusioner er selvskrevne uden afskrift af AI-tekst. AI-genereret dansk tekst-til-tale (TTS) er desuden anvendt i den supplerende demo-video.
@@ -423,29 +324,12 @@ Kapitlet introducerer case-virksomheden, analyserer flaskehalsene i den eksister
 Case-virksomheden er en 8 måneder gammel healthtech-startup stiftet af to psykoterapeuter (CEO og CTO) uden softwarearkitekturbaggrund. Det første Proof-of-Concept blev genereret i Lovable og videreudviklet af skiftende praktikanter og AI-agenter, hvor praktikanterne dækkede alle tekniske roller og stifterne fungerede som Product Owners. Fraværet af formelle User Stories og kodestandarder gav uensartet kvalitet og videnstab ved praktikantskifte.
 
 \subsection{Behovsanalyse og tekniske problemstillinger}
-<<<<<<< HEAD
 Platformen skal dække hele den kliniske værdikæde for klienter, terapeuter og ledelse: klinik-onboarding med lokal CVR- og IBAN-validering, søgbar ydelsesmarkedsplads, konfliktfri booking, samtykke-handshake (\codeid{ClientTherapistHandshake}), versionsstyret klientjournal med fortrolige terapeutnoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}), PCL-5 traumescreening (20 spørgsmål, 0 til 80 point) samt flersproget UI. Helbredsdata (GDPR art.~9 \cite{gdpr2016}) kræver streng rollefiltrering, tids- og emnebegrænset adgang samt fuld ændringshistorik. Analysen af Lovable-prototypen afdækkede fire flaskehalse:
 \begin{enumerate}[noitemsep]
     \item Stærk kobling: UI, validering og databasekald lå samlet uden modulgrænser, hvilket gjorde fejlfinding langsom.
     \item Hyppige merge-konflikter: Alle ændringer ramte de samme filer i ét repository og bremsede parallel udvikling.
     \item Manglende revisionsspor: Databaseopdateringer overskrev historik uden emneopdeling eller filtrering af fortrolige noter.
     \item Fravær af kodegenbrug og tests: Hvert domæne gentog CRUD-kode uden automatiserede tests, hvilket motiverede videreudviklingen af mit abstrakte Java CRUD-projekt.
-=======
-<<<<<<< HEAD
-Platformen er målrettet klienter, praktiserende psykoterapeuter, klinikejere og ledelse og skal dække hele den kliniske og administrative værdikæde: oprettelse af klinikker med lokal CVR- og IBAN-formatvalidering, publicering af ydelser i en søgbar markedsplads, konfliktfri aftalebooking, samtykkestyring via samtykke-handshake (\codeid{ClientTherapistHandshake}), versionsstyret klientjournal med fortrolige terapeutnoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}), PCL-5 traumescreening (20 spørgsmål scoret 0--4, samlet 0--80 point) samt en flersproget brugergrænseflade.
-=======
-Platformen er målrettet klienter, praktiserende psykoterapeuter, klinikejere og ledelse og skal dække hele den kliniske og administrative værdikæde: oprettelse af klinikker med lokal CVR- og IBAN-formatvalidering, publicering af ydelser i en søgbar markedsplads, konfliktfri aftalebooking, samtykkebaseret datadeling (\codeid{ClientTherapistHandshake}), versionsstyret klientjournal med fortrolige behandlernoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}), PCL-5 traumescreening (20 spørgsmål scoret 0--4, samlet 0--80 point) samt en flersproget brugergrænseflade.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\newline
-Netop kombinationen af følsomme helbredsoplysninger (GDPR artikel 9) og revisionsspor stiller skærpede krav sammenlignet med almindelige CRUD-systemer. En terapeut må kun tilgå præcis de journaldele og det tidsrum, som klienten aktivt har godkendt, mens klienten aldrig må se fortrolige terapeutnoter. Samtidig må en aftalebooking aldrig kunne dobbeltbooke en terapeut, og enhver ændring af klientjournaler skal kunne dokumenteres uforanderligt over tid.
-\newline
-Den tekniske analyse af Lovable-prototypen afdækkede fire grundlæggende flaskehalse:
-\begin{enumerate}[noitemsep]
-    \item Stærk kobling og langsom fejlfinding: UI-komponenter, forretningsvalidering og databasekald lå samlet i samme TypeScript-kodebase uden domænegrænser, så fejl tog flere dage at lokalisere.
-    \item Hyppige merge-konflikter: Alle ændringer ramte de samme delte filer i ét repository, hvilket bremsede parallel udvikling og skabte mange gentagelser for udviklerne.
-    \item Manglende revisionsspor: Databaseopdateringer overskrev historikken uden uforanderlig revisionslogning, branch-kontrol eller rollebaseret indholdsfiltrering af fortrolige noter.
-    \item Fravær af kodegenbrug og testautomatik: Hvert domæne gentog egen datahåndtering uden fælles abstraktioner eller automatiserede tests, præcis det behov, som motiverede videreudviklingen af mit abstrakte Java CRUD-projekt.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \end{enumerate}
 
 \subsection{Forretningsdomæne og forretningsmål}
@@ -462,15 +346,9 @@ Figur~\ref{fig:domain_model} modellerer domænet med \codeid{Bruger} specialiser
 \midrule
 Økonomiske mål & Reducere onboarding-tiden for nye praktikanter gennem klare modulgrænser, standardiseret kodegenbrug og automatiserede accepttests samt muliggøre international skalering på fem sprog (\cmdtag{da}, \cmdtag{en}, \cmdtag{de}, \cmdtag{es}, \cmdtag{fr}). \\
 \midrule
-<<<<<<< HEAD
 Operationelle mål & Eliminere blokerende merge-konflikter mellem brugerflade og forretningslogik samt sikre et komplet, versionsstyret revisionsspor med fuld ændringshistorik for alle klientjournaler og aftaleændringer. \\
 \midrule
 Kundemæssige mål & Sikre klienters ejerskab over egne sundhedsdata med granulær, tilbagekaldelig samtykkestyring samt give terapeuter og klinikledelse et overskueligt, rolleopdelt arbejdsområde med høj driftssikkerhed. \\
-=======
-Operationelle mål & Eliminere blokerende merge-konflikter mellem frontend og backend via adskilte repositories og indkapslede Vertical Slices; sikre uforanderlig SHA-1-revisionslogning via Eclipse JGit for alle klientjournaler og aftaleændringer. \\
-\midrule
-Kundemæssige mål & Sikre klienters fulde ejerskab over egne sundhedsdata og give klienten mulighed for at dele data individuelt med terapeuter og derved give terapeuter og klinikledelse et overskueligt, rolleopdelt arbejdsområde med høj driftssikkerhed. \\
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Økonomiske, operationelle og kundemæssige mål for EduJournal.}
@@ -517,29 +395,12 @@ Figur~\ref{fig:scope} afgrænser leverancerne i In Scope og Out of Scope med beg
     % Indhold: In Scope (venstre kort)
     \node[body] (inBody) at (inHead.south west) {%
         \begin{itemize}[leftmargin=1.1em, itemsep=4.5pt, topsep=2pt, parsep=0pt]
-<<<<<<< HEAD
             \item Booking: Konfliktfri tidsbestilling, flytning og aflysning med Timefold Solver.
             \item Journal \& revisionsspor: Klientjournaler og fortrolige noter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}) med versionsstyret Git commit-historik i Eclipse JGit.
             \item Samtykke, screening \& i18n: Tids-/branch-afgrænset \codeid{ClientTherapistHandshake}, PCL-5 screening og i18n-ordbøger (MongoDB/Redis).
             \item Klinik-onboarding: Klinikker, ydelser og markedsplads med lokal 8-cifret CVR- og IBAN-validering.
             \item Identitet \& RBAC: Keycloak OIDC, krypterede Next.js HTTP-only cookies og \codeid{<RoleGuard />}.
             \item Arkitektur, drift \& SDLC: 3 repos, 2-fils Core, 7 \codeid{package-private} Vertical Slices bag \codeid{Port}-interfaces (1:1 symmetri), Docker/Traefik og GitHub SDLC-gates.
-=======
-            \item \textbf{Klinisk booking- \& aftalesystem:} Konfliktfri tidsbestilling, flytning og aflysning valideret med Timefold Solver.
-<<<<<<< HEAD
-            \item \textbf{Journalisering \& revisionsspor:} Klientjournaler og fortrolige terapeutnoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}) med uforanderligt SHA-1-revisionsspor i Eclipse JGit.
-            \item \textbf{Samtykke, screening \& i18n:} Tids- og branch-afgrænset samtykke-handshake (\codeid{ClientTherapistHandshake}), PCL-5 traumescreening samt flersprogede i18n-ordbøger (MongoDB/Redis).
-            \item \textbf{Klinik-onboarding (lokal validering):} Oprettelse af klinikker, ydelser og markedsplads med lokal 8-cifret CVR- og IBAN-formatvalidering.
-            \item \textbf{Identitet \& RBAC-sikkerhed:} Login og rollebaseret adgang via Keycloak OIDC, krypterede Next.js HTTP-only cookies og deklarativ \codeid{<RoleGuard />}.
-            \item \textbf{Arkitektur, drift \& SDLC:} Tre adskilte repositories, 2-fils Core med syv aktive \codeid{package-private} Vertical Slices bag smalle \codeid{Port}-interfaces i 1:1 full-stack symmetri, Docker/Traefik samt BDD/TDD-gates i GitHub SDLC.
-=======
-            \item \textbf{Journalisering \& revisionsspor:} Klientjournaler og fortrolige behandlernoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}) med uforanderlig SHA-1 historik i Eclipse JGit.
-            \item \textbf{Samtykke, screening \& i18n:} Tids- og branch-afgrænset \codeid{ClientTherapistHandshake}, PCL-5 traumescreening samt flersproget ordbog (MongoDB/Redis).
-            \item \textbf{Klinik-onboarding (lokal validering):} Oprettelse af klinikker, ydelser og markedsplads med lokal 8-cifret CVR- og IBAN-formatvalidering.
-            \item \textbf{Identitet \& RBAC-sikkerhed:} Login og rollebaseret adgang via Keycloak OIDC, krypterede Next.js HTTP-only cookies og deklarativ \codeid{<RoleGuard />}.
-            \item \textbf{Arkitektur, drift \& SDLC:} Tre adskilte repositories, 2-fils Core med syv aktive \codeid{package-private} Vertical Slices i 1:1 frontend-symmetri, Docker/Traefik samt BDD/TDD-gates i GitHub SDLC.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
         \end{itemize}%
     };
 
@@ -602,21 +463,9 @@ FK-03 & Markedsplads & Oprettelse af kliniske ydelser, arbejdstider og søgbar k
 \midrule
 FK-04 & Booking & Konfliktfri booking, visning, flytning og aflysning med regelvalidering, tidsforslag og samtidighedslås pr.\ terapeut. & UC3, US-04 til~07 \\
 \midrule
-<<<<<<< HEAD
 FK-05 & Samtykke & Tids- og emneafgrænset handshake (\cmdtag{ACTIVE}/\cmdtag{REVOKED}) og serverside GDPR-filtrering af klientlister. & UC4, US-08 \\
 \midrule
 FK-06 & Journal & Versionsstyret klientjournal og fortrolige terapeutnoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}) med diff-historik og rollefiltrering. & UC5, UC6, US-09 \\
-=======
-<<<<<<< HEAD
-FK-05 & Samtykke & Tids- og branch-afgrænset samtykke-handshake (\codeid{ClientTherapistHandshake}, \cmdtag{ACTIVE}/\cmdtag{REVOKED}). & UC4, US-08 \\
-\midrule
-FK-06 & Journal \& Audit & Versionsstyret klientjournal og fortrolige terapeutnoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}) i Eclipse JGit. & UC5--UC6, US-09 \\
-=======
-FK-05 & Samtykke & Tids- og branch-afgrænset \codeid{ClientTherapistHandshake}-samtykke (\cmdtag{ACTIVE}/\cmdtag{REVOKED}). & UC4, US-08 \\
-\midrule
-FK-06 & Journal \& Audit & Versionsstyret klientjournal og fortrolige behandlernoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}) i Eclipse JGit. & UC5--UC6, US-09 \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 FK-07 & Screening & PCL-5 traumescreening (20 spørgsmål, 0 til 80 point, cut-off $\ge 33$) med selvejerskab og samtykkestyret terapeutindsigt. & UC7, US-10 \\
 \midrule
@@ -637,45 +486,21 @@ Tabel~\ref{tab:nfr} fastlægger de otte målbare non-funktionelle krav (NFK-01 t
 \toprule
 \textbf{ID} & \textbf{Kategori} & \textbf{Målbart krav (Tærskel)} & \textbf{Verifikation} \\
 \midrule
-<<<<<<< HEAD
 NFK-01 & Decoupling & Fysisk adskilte repos og \codeid{package-private} Vertical Slices bag smalle \codeid{Port}-interfaces og REST/JSON. & \codeid{GenericBase\allowbreak ArchitectureTest}, REST Assured \\
-=======
-<<<<<<< HEAD
-NFK-01 & Decoupling & Fysisk adskilte repos og Information Hiding via \codeid{package-private} Vertical Slices bag smalle \codeid{Port}-interfaces samt REST/JSON. & \codeid{GenericBase\allowbreak ArchitectureTest}, REST Assured \& Cucumber.js \\
-=======
-NFK-01 & Decoupling & Fysisk adskilte repos og \codeid{package-private} Vertical Slices med smalle interfaces og REST/JSON. & \codeid{GenericBase\allowbreak ArchitectureTest}, REST Assured \& Cucumber.js \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 NFK-02 & Maintainability & 100\,\% på 6 JaCoCo- og 4 Istanbul-tællere i CI/SDLC samt $\ge 98\,\%$ lokal Maven-tærskel. & \cmdtag{jacoco:check}, Vitest \& \cmdtag{sdlc:verify} \\
 \midrule
 NFK-03 & Security/GDPR & 100\,\% JWT-/HMAC-SHA256 BFF-validering, \codeid{<RoleGuard />}, \cmdtag{ROLE\_ADMIN}-lås, GDPR-filtrering og 0\,\% læk. & \codeid{SecurityConfig}-, GDPR- \& JGit-tests \\
 \midrule
-<<<<<<< HEAD
 NFK-04 & Secrets & 0 adgangskoder i Git/klartekst; read-only Docker Secrets under \netpath{/run/secrets/}. & \codeid{entrypoint-\allowbreak secrets.sh} \& GH Secrets \\
-=======
-<<<<<<< HEAD
-NFK-04 & Secrets & 0 adgangskoder i Git eller klartekst-env; read-only Docker Secrets under \netpath{/run/secrets/}. & \codeid{entrypoint-\allowbreak secrets.sh} \& GitHub Actions Secrets \\
-\midrule
-NFK-05 & Auditability & Enhver journal- og aftaleændring lagrer 8-/40-tegns SHA-1 hash, forfatter, tidsstempel og branch-tag. & \codeid{JournalGitService} \& \codeid{AppointmentService} \\
-\midrule
-NFK-06 & Architecture & Generisk 2-fils Core (\codeid{BaseDomainCore} og \codeid{BaseWebCore}) med RFC~7807/9457 \codeid{ProblemDetail} og 1:1 full-stack symmetri. & \codeid{GenericBase\allowbreak ArchitectureTest} \& Vitest \codeid{baseDomainCore} \\
-=======
-NFK-04 & Secrets & 0 adgangskoder i Git eller klartekst-env; read-only Docker Secrets under \netpath{/run/secrets/}. & \codeid{entrypoint-secrets.sh} \& GitHub Actions Secrets \\
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 NFK-05 & Auditability & Journal- og aftaleændringer lagrer 8-/40-tegns commit-hash, forfatter, tid og emnetag trådsikkert. & \codeid{JournalGitService} (16 tråde) \\
 \midrule
-<<<<<<< HEAD
 NFK-06 & Architecture & Generisk 2-fils Core med RFC~7807/9457 \codeid{ProblemDetail} og 1:1 full-stack symmetri. & \codeid{GenericBase\allowbreak ArchitectureTest} \& Vitest \\
 \midrule
 NFK-07 & Performance & Tidsforslagsberegning $\le 120\,\mathrm{ms}$; klientinteraktioner sigter mod $< 400\,\mathrm{ms}$ (Doherty). & \codeid{Appointment\allowbreak ServiceTest} \& live måling \\
 \midrule
 NFK-08 & Usability & Live audit mod 30 Laws of UX \cite{yablonski2020} og udbedring af kritiske GDPR- og dropdown-brud. & Browser-/kode-audit (\netpath{docs/UI\_UX\_...md}) \\
-=======
-NFK-06 & Architecture & Generisk 2-fils Base-CRUD (\codeid{BaseDomainCore} og \codeid{BaseWebCore}) med RFC~7807 \codeid{ProblemDetail} og 1:1 frontend-spejling. & \codeid{GenericBase\allowbreak ArchitectureTest} \& Vitest \codeid{baseDomainCore} \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Målbare non-funktionelle krav (NFK-01 til NFK-08) og verifikationsmetoder.}
@@ -734,26 +559,7 @@ De funktionelle krav i Tabel~\ref{tab:fk} omsættes til otte centrale Use Cases.
 \label{fig:use_case_diagram}
 \end{figure}
 
-<<<<<<< HEAD
 Aktørfordelingen i Figur~\ref{fig:use_case_diagram} afspejler platformens rolleisolering: Klienten registrerer profil, booker aftaler, styrer tids- og emneafgrænsede \codeid{ClientTherapistHandshake}-samtykker, fører journal, udfylder PCL-5-screening og skifter sprog (UC1 samt UC3 til UC8); Terapeuten onboarder klinik (CVR/IBAN), udbyder ydelser, håndterer bookinger, gennemgår PCL-5, skifter sprog og skriver fortrolige noter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}) ved aktivt samtykke (UC1 til UC4 samt UC6 til UC8); Ledelse/Admin administrerer brugere og flersprogede i18n-ordbøger (UC1, UC8), mens Keycloak varetager OIDC-autentificering og rollesynkronisering (UC1, UC2).
-=======
-De syv Use Cases fordeler sig som følger:
-\begin{itemize}[noitemsep]
-    \item \textbf{UC1 (Autentificering):} Klient, terapeut og admin logger ind via den offentlige gateway (\netpath{apps/landing}) og autentificeres med Keycloak OIDC/NextAuth, hvorefter UUID-bundne profiler håndteres af \codeid{UserFeature} og \codeid{ClinicPlatformFeature}.
-    \item \textbf{UC2 (Klinik-onboarding):} Terapeuten opretter organisation med lokal CVR- og IBAN-formatvalidering samt kliniske ydelser, hvorefter Next.js synkroniserer rollen \cmdtag{therapist} i Keycloak.
-<<<<<<< HEAD
-    \item \textbf{UC3--UC4 (Booking \& Samtykke):} Timefold Solver sikrer konfliktfri aftaler med privat JGit-logning, mens klienten styrer tids- og branch-afgrænsede samtykke-handshakes (\cmdtag{ACTIVE}/\cmdtag{REVOKED}).
-    \item \textbf{UC5--UC6 (Journal \& Fortrolige terapeutnoter):} Klientens journalindlæg på grene som \cmdtag{main} eller \cmdtag{trauma-therapy} versionsstyres med SHA-1-hashes, og terapeuten kan læse godkendte indlæg med automatisk filtrering af klientens private booking-commits.
-    \item \textbf{UC7 (PCL-5 traumescreening \& i18n):} Klienten udfylder og gemmer scorede PCL-5 traumescreeninger, mens flersprogede i18n-ordbøger administreres og serveres fra MongoDB/Redis.
-=======
-    \item \textbf{UC3--UC4 (Booking \& Samtykke):} Timefold Solver sikrer konfliktfri aftaler med privat JGit-logning, mens klienten styrer tids- og branch-afgrænsede handshakes (\cmdtag{ACTIVE}/\cmdtag{REVOKED}).
-    \item \textbf{UC5--UC6 (Journal \& Fortrolige noter):} Klientens journalindlæg på grene som \cmdtag{main} eller \cmdtag{trauma-therapy} versionsstyres med SHA-1 hashes, og terapeuten kan læse godkendte indlæg med automatisk filtrering af klientens private booking-commits.
-    \item \textbf{UC7 (PCL-5 traumescreening \& i18n):} Klienten udfylder og gemmer scorede PCL-5 traumescreeninger, mens flersprogede ordbøger administreres og serveres fra MongoDB/Redis.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\end{itemize}
-
-For at sikre entydige og eksekverbare acceptkriterier er de syv Use Cases yderligere nedbrudt i 10 funktionelle User Stories (\cmdtag{US-01} til \cmdtag{US-10}) med formelle Gherkin-scenarier (\cmdtag{Given/When/Then}), som er samlet i Bilag~17.1 og udgør grundlaget for den delte Cucumber BDD-testsuite i \netpath{specs/features/}.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \newline
 De otte Use Cases er nedbrudt i 11 funktionelle User Stories (\cmdtag{US-01} til \cmdtag{US-11}) med eksekverbare Gherkin-scenarier i \netpath{specs/features/} (samlet katalog i Bilag~17.1). Som repræsentativt eksempel på formidlingen viser nedenstående uddrag \cmdtag{US-08} (Samtykkestyring, FK-05), hvor kravet gøres direkte testbart på tværs af backend og frontend:
 
@@ -778,25 +584,11 @@ Scenario: Client grants branch-restricted handshake and later revokes access
 \section{Valg af Teknologier}
 Kapitlet afvejer virksomhedens driftsbehov mod egne læringsmål og begrunder teknologivalgene på tværs af Services, Infrastruktur, Frontend og Backend.
 
-<<<<<<< HEAD
 \subsection{Råderum, virksomhedsfit, læringsmål og AI-udviklingsværktøjer}
 Inden for case-virksomhedens domæne- og NDA-krav havde jeg fuldt teknisk råderum. Her opstod en bevidst spænding: en 2-personers startup med skiftende praktikanter har behov for enkel drift, mens jeg samtidig valgte personlige læringsmål i Eclipse JGit, Timefold Solver, Next.js BFF, polyglot persistens og SDLC-gates oven på mit abstrakte Java CRUD-projekt. Stakken blev valgt bevidst for at opfylde alle krav og muliggøre kritisk evaluering af virksomhedsfit. Til AI-sparring valgtes Google Antigravity \cite{google_antigravity2026} over Lovable og GitHub Copilot pga.\ fuld kontekst på tværs af alle tre repos, mod øget tokenforbrug og review-disciplin.
 
 \subsection{Services og Infrastruktur}
 GitHub Projects~v2 \& Issues styrer krav, feature-branches, Gherkin-kontrakter og CI-gates via \netpath{sdlc/core/} og \codeid{sdlc.config.json}. Taiga (afprøvet i Sprint~1 til~2, Figur~\ref{fig:taiga-kanban}) og Jira blev fravalgt pga.\ tilstandsdrift mod kodebasen, mod binding til GitHub og script-vedligehold (Figur~\ref{fig:GitHubProject}).
-=======
-\subsection{Råderum, læringsmål og valg af AI-udviklingsværktøjer}
-Inden for virksomhedens domæne- og NDA-krav havde jeg fuldt teknisk råderum og valgte stakken efter mit abstrakte Java CRUD-projekt samt læringsmål i JGit, Timefold Solver, Next.js og kvalitets-gates. Agentisk IDE- og LLM-sparring blev valgt over Lovable, da AI-kode først bør godkendes efter review, BDD-tests og 100\,\% JaCoCo/Istanbul coverage gates.
-
-\subsection{Services}
-
-\subsubsection*{GitHub Projects v2 \& GitHub Issues}
-<<<<<<< HEAD
-Til projektstyring og automatisering af udviklingsflowet anvendes GitHub Projects (v2) i samspil med GitHub Issues som samlet Software Development Life Cycle-motor (SDLC). Fordelen ved valget er en direkte kobling mellem krav, kodebase og CI gennem projektets Generiske GitHub SDLC-Framework (\netpath{sdlc/core/sdlc-domain.ts} og \codeid{sdlc-github.ts}, konfigureret deklarativt i \codeid{sdlc.config.json}). Når et issue eller sub-issue oprettes, etablerer \codeid{sdlc-issue-sync.yml} automatisk en feature-branch fra \cmdtag{dev} og en tilhørende \codeid{.feature}-kontrakt i \netpath{specs/features/}, hvorefter daglige commits på tværs af \netpath{api}, \netpath{backend} og \netpath{frontend} opdaterer board-kolonnerne via \codeid{sdlc-commit-sync.yml}, og kun valid CI ved merge til \cmdtag{dev} via \codeid{sdlc-verify-and-sync.yml} kan flytte et kort til \cmdtag{Done}, mens kontrolleret digest-promovering til \cmdtag{main} markerer opgaven som \cmdtag{Released}. Som alternativer blev Taiga (afprøvet i Sprint~1--2 med en FastAPI-webhook til GitHub) samt Jira overvejet, men begge blev fravalgt, da vedligeholdelsen af et eksternt board skabte tilstandsdrift mellem krav og kode. Den væsentligste ulempe ved løsningen er en stærkere binding til GitHubs økosystem samt løbende vedligeholdelse af de brugerdefinerede workflows og SDLC-scripts.
-=======
-Til projektstyring og automatisering af udviklingsflowet anvendes GitHub Projects (v2) i samspil med GitHub Issues som samlet Software Development Life Cycle-motor (SDLC). Fordelen ved valget er en direkte kobling mellem krav, kodebase og CI gennem projektets Generiske GitHub SDLC-Framework (\netpath{sdlc/core/sdlc-domain.ts} og \codeid{sdlc-github.ts}, konfigureret deklarativt i \codeid{sdlc.config.json}). Når et issue eller sub-issue oprettes, etablerer \codeid{sdlc-issue-sync.yml} automatisk en feature-branch fra \cmdtag{dev} og en tilhørende \codeid{.feature}-kontrakt i \netpath{specs/features/}, hvorefter daglige commits på tværs af \netpath{api}, \netpath{backend} og \netpath{frontend} opdaterer board-kolonnerne via \codeid{sdlc-commit-sync.yml}, og kun valid CI ved merge til \cmdtag{main} via \codeid{sdlc-verify-and-sync.yml} kan flytte et kort til Done. Som alternativer blev Taiga (afprøvet i Sprint~1--2 med en FastAPI-webhook til GitHub) samt Jira overvejet, men begge blev fravalgt, da vedligeholdelsen af et eksternt board skabte tilstandsdrift mellem krav og kode. Den væsentligste ulempe ved løsningen er en stærkere binding til GitHubs økosystem samt løbende vedligeholdelse af de brugerdefinerede workflows og SDLC-scripts.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{figure}[H]
     \centering
@@ -807,11 +599,7 @@ Til projektstyring og automatisering af udviklingsflowet anvendes GitHub Project
 \begin{figure}[H]
     \centering
     \safeinclude{width=1\linewidth}{kanban-board-ghp.png}{GitHub Projects v2 Kanban-board}
-<<<<<<< HEAD
     \caption{GitHub Projects v2 Kanban-board (kolonnerne \cmdtag{Red (Outer BDD)} og \cmdtag{Green Gate} blev efterfølgende omdøbt til \cmdtag{Invalid (Outer BDD)} og \cmdtag{Valid Gate}).}
-=======
-    \caption{GitHub Projects v2 Kanban-board}
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
     \label{fig:GitHubProject}
 \end{figure}
 
@@ -846,69 +634,7 @@ Auth-grænse (NFK-03) & Next.js 16 BFF + HMAC-SHA256 & Ren SPA m.\ browser-JWT &
 \label{tab:tech_matrix}
 \end{table}
 
-<<<<<<< HEAD
 \paragraph{Delkonklusion.} Teknologistakken er valgt for at indfri samtlige sikkerheds-, booking- og revisionskrav på et kendt Java/React-fundament samt opfylde centrale læringsmål. Afvejningen i Tabel~\ref{tab:tech_matrix} viser samtidig, at særligt polyglot persistens og Kafka øger driftsbyrden, hvilket vurderes kritisk i evalueringen.
-=======
-\subsubsection*{MongoDB \& Redis}
-PostgreSQL suppleres i en polyglot databasestrategi af MongoDB 7.0 og Redis 7 på \netpath{backend-net}. Fordelen ved MongoDB er fleksibel lagring af flersprogede JSON-ordbøger (\netpath{i18n\_dictionaries}) uden rigide skemamigreringer, mens Redis fungerer som hurtig in-memory L2-cache (\codeid{PlatformCacheService}), der aflaster databaserne ved gentagne opslag. Alternativet var udelukkende at anvende PostgreSQL (f.eks.\ med \codeid{JSONB}-kolonner) og en lokal in-process cache i applikationen, hvilket ville gøre arkitekturen simplere, men på bekostning af specialiseret dokumentlagring og delt caching. Den primære ulempe ved den polyglotte tilgang er, at driften af flere separate databasemotorer øger det samlede RAM-forbrug og driftskompleksiteten i Docker Compose.
-
-\subsubsection*{Apache Kafka}
-Til asynkron event-streaming på tværs af systemet anvendes Apache Kafka 7.6.0 (\codeid{Platform\allowbreak EventService}) på et dedikeret \netpath{kafka-net}. Fordelen ved Kafka er høj gennemstrømning og løs kobling mellem komponenter, hvilket gør infrastrukturen klar til skalérbar hændelsesdrevet kommunikation og fremtidige mønstre som et Transactional Outbox-flow. Som alternativer blev RabbitMQ, som er lettere til klassiske beskedkøer samt ren synkron HTTP/REST-kommunikation overvejet, hvor sidstnævnte er simplere at drifte, men giver stærkere kobling mellem services. Ulempen ved Kafka er et højt hukommelsesforbrug og betydelig driftskompleksitet, som i et tidligt startup-stadie kan virke tungt i forhold til den aktuelle datamængde.
-
-Figur~\ref{fig:zero_trust_supply_chain} samler den valgte produktionsinfrastruktur og release-sikkerhed i ét samlet D2-overblik: øverst den automatiserede GHCR supply-chain med 100\,\% full-stack CI-gates, SLSA build provenance, Trivy SARIF-scanning, digest-baseret promotion fra \cmdtag{:dev} til \cmdtag{:main} uden rebuild samt Watchtower; nederst Zero-Trust-isoleringen i \codeid{docker-compose.\allowbreak prod.yml} på tværs af de fire bridge-netværk (\netpath{public-net}, \netpath{keycloak-net}, \netpath{backend-net} og \netpath{kafka-net}), Traefiks \netpath{strip-bff-\allowbreak identity}-middleware, det rensede Keycloak produktions-realm (\codeid{EduJournal-realm.\allowbreak prod.json}) og read-only Docker Secrets under \netpath{/run/secrets/}.
-
-\bodyfigure{zero-trust-deployment-supply-chain.pdf}{Zero-Trust netværksisolering med 4 isolerede Docker bridge-netværk, Traefik strip-bff-identity, Docker Secrets, Keycloak prod-realm samt GHCR digest-baseret supply-chain-pipeline med SLSA, Trivy SARIF og Watchtower (D2).}{Zero-Trust netværksisolering (4 Docker-netværk) og GHCR digest-baseret release- og supply-chain-pipeline (D2).}{fig:zero_trust_supply_chain}
-
-\subsection{Frontend}
-
-\subsubsection*{Next.js}
-Til server-side routing og sikker API-kommunikation anvendes Next.js 16.3 som Backend-for-Frontend (BFF)\footnote{Et mellemlag (proxy) dedikeret til én specifik frontend,
-som her beskytter OAuth2/JWT-tokens i krypterede HTTP-only server-cookies i stedet for at
-eksponere dem i browseren.} \cite{newman2021}. Fordelen ved Next.js som BFF-lag er, at brugerens OAuth2-tokens beskyttes i krypterede HTTP-only server-cookies i stedet for at blive eksponeret i browseren, mens proxy-ruten \netpath{/api/backend/[...path]} påhæfter \netpath{Bearer}-JWT og brugerheaders ved kald til Spring Boot-backenden. Som alternativer blev en ren client-side SPA uden BFF samt Remix overvejet; en ren SPA mangler dog det server-side sikkerhedslag til cookie- og token-håndtering, mens Next.js gav den mest modne integration med React~19 og NextAuth. Den primære ulempe er et ekstra proxy-lag og højere driftskompleksitet sammenlignet med en rent statisk frontend.
-
-\subsubsection*{React \& TypeScript}
-<<<<<<< HEAD
-Selve brugergrænsefladen og domænelogikken på klientsiden er opbygget i React 19.2 og TypeScript 5. Fordelen ved kombinationen er stærk statisk typesikkerhed og en 1:1 full-stack symmetri med Java-backenden gennem frontendens 2-fils Core: \codeid{baseDomainCore.ts} (domænekernen i ren TypeScript uden React-imports til DTO-kontrakter, \codeid{DomainGuard} og \codeid{BaseApiService}) samt \codeid{baseUiCore.tsx} (UI-kernen med \codeid{useBaseCrud()}, \codeid{<AuthProvider />}, \codeid{<RoleGuard />} og \codeid{<ProblemAlert />}). Som alternativer overvejede jeg Angular og Vue.js, men Angular ville introducere en tungere ramme uden tilsvarende gevinst, mens React og TypeScript byggede direkte videre på domænekendskabet fra praktikperioden. Ulempen ved valget er den løbende vedligeholdelse af det delte kerne- og DTO-lag i \netpath{src/core/}, som skal holdes synkront med backenden.
-
-\subsubsection*{Vite}
-For at håndhæve og verificere Zero-Trust Separation of Concerns på bundle-niveau anvendes Vite 8.3 i et npm workspace-setup med to fysisk adskilte frontend-applikationer, der deler \netpath{src/core/} og \netpath{src/features/} med Next.js~16 BFF-applikationen (som udgør selve Docker-produktionsruntime på port 3000): den offentlige indgangsside \netpath{apps/landing} (port 5173) og det rollebeskyttede dashboard \netpath{apps/dashboard} (port 5174). Fordelen er, at den offentlige landingsside ikke indeholder klient- eller journalkode i sit produktionsbundle, samtidig med at Vite leverer meget hurtige builds og deler konfiguration direkte med Vitest. Alternativet var én samlet monolitisk SPA-bundle eller et traditionelt Webpack-setup, hvilket henholdsvis giver svagere kodeisolering og langsommere udviklings- og byggetider. Den medfølgende ulempe er ekstra vedligeholdelse af to separate workspace-konfigurationer ved siden af Next.js-applikationen.
-
-\subsubsection*{NextAuth \& next-intl}
-Til håndtering af brugersessioner og flersprogethed anvendes henholdsvis NextAuth 4.24 og \codeid{next-intl} 4.14. Fordelen ved NextAuth er en gennemprøvet OIDC-integration mod Keycloak, som håndterer login, sessioner og token-fornyelse på serversiden uden egen kryptografisk implementering, mens \codeid{next-intl} sikrer sprogbaseret routing (\netpath{/[locale]}) på tværs af platformens fem sprog i samspil med de flersprogede i18n-ordbøger i MongoDB. Som alternativ overvejede jeg at udvikle OAuth2-middleware og \codeid{react-i18next}, men det ville øge sikkerhedsrisikoen, mens \codeid{next-intl} passer mere direkte ind i Next.js App Router. Ulempen er en stærkere binding til Next.js-økosystemet samt behovet for at synkronisere sessionsroller mod Keycloak ved klinik-onboarding.
-=======
-Selve brugergrænsefladen og domænelogikken på klientsiden er opbygget i React 19.2 og TypeScript 5. Fordelen ved kombinationen er stærk statisk typesikkerhed og en 1:1 arkitektonisk symmetri med Java-backenden gennem frontendens 2-fils kerne: \codeid{baseDomainCore.ts} (ren TypeScript uden React-imports til DTO-kontrakter, \codeid{DomainGuard} og \codeid{BaseApiService}) samt \codeid{baseUiCore.tsx} (med \codeid{useBaseCrud()}, \codeid{<AuthProvider />}, \codeid{<RoleGuard />} og \codeid{<ProblemAlert />}). Som alternativer overvejede jeg Angular og Vue.js, men Angular ville introducere en tungere ramme uden tilsvarende gevinst, mens React og TypeScript byggede direkte videre på domænekendskabet fra praktikperioden. Ulempen ved valget er den løbende vedligeholdelse af det delte kerne- og DTO-lag i \netpath{src/core/}, som skal holdes synkront med backenden.
-
-\subsubsection*{Vite}
-For at håndhæve og verificere Zero-Trust Separation of Concerns på bundle-niveau anvendes Vite 8.3 i et npm workspace-setup med to fysisk adskilte frontend-applikationer, der deler \netpath{src/core/} og \netpath{src/features/} med Next.js~16 BFF-applikationen (som udgør selve Docker-produktionsruntime på port 3000): den offentlige indgangsside \netpath{apps/landing} (port 5173) og det rollebeskyttede dashboard \netpath{apps/dashboard} (port 5174). Fordelen er, at den offentlige landingsside ikke indeholder patient- eller journalkode i sit produktionsbundle, samtidig med at Vite leverer meget hurtige builds og deler konfiguration direkte med Vitest. Alternativet var én samlet monolitisk SPA-bundle eller et traditionelt Webpack-setup, hvilket henholdsvis giver svagere kodeisolering og langsommere udviklings- og byggetider. Den medfølgende ulempe er ekstra vedligeholdelse af to separate workspace-konfigurationer ved siden af Next.js-applikationen.
-
-\subsubsection*{NextAuth \& next-intl}
-Til håndtering af brugersessioner og flersprogethed anvendes henholdsvis NextAuth 4.24 og \codeid{next-intl} 4.14. Fordelen ved NextAuth er en gennemprøvet OIDC-integration mod Keycloak, som håndterer login, sessioner og token-fornyelse på serversiden uden egen kryptografisk implementering, mens \codeid{next-intl} sikrer sprogbaseret routing (\netpath{/[locale]}) på tværs af platformens fem sprog i samspil med MongoDB-ordbøgerne. Som alternativ overvejede jeg at udvikle OAuth2-middleware og \codeid{react-i18next}, men det ville øge sikkerhedsrisikoen, mens \codeid{next-intl} passer mere direkte ind i Next.js App Router. Ulempen er en stærkere binding til Next.js-økosystemet samt behovet for at synkronisere sessionsroller mod Keycloak ved klinik-onboarding.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-
-\subsection{Backend}
-
-\subsubsection*{Spring Boot}
-<<<<<<< HEAD
-Til backend-laget er Spring Boot 3.3 med Java 17 valgt som rammeværk \cite{springboot2024}. Valget bygger videre på mit abstrakte Java CRUD-projekt og udnytter Javas \codeid{package-private}\footnote{\codeid{package-private} er Javas standard-synlighedsniveau
-=======
-Til backend-laget er Spring Boot 3.3 med Java 17 valgt som rammeværk \cite{springboot2024}. Valget bygger videre på projektets eksisterende fundament og udnytter Javas \codeid{package-private}\footnote{\codeid{package-private} er Javas standard-synlighedsniveau
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-(når \codeid{public}, \codeid{protected} og \codeid{private} udelades). Klasser og interfaces
-med dette adgangsniveau kan kun tilgås inden for samme Java-pakke og er skjult for alle øvrige
-slices i systemet.}-synlighed til at håndhæve Information Hiding i de enkelte Vertical Slices, så koblingen mellem features holdes lav. Derudover giver JVM-platformen direkte Java-integration til centrale biblioteker i løsningen såsom Eclipse JGit og Timefold Solver. Som alternativer blev NestJS (TypeScript) og .NET 8 overvejet, men fravalgt for at bevare den tætte integration til Java-økosystemet. Den primære ulempe ved valget er JVM'ens højere hukommelsesforbrug, hvilket dog er håndteret gennem brug af eksplicitte container-limits samt en kompakt kodebase på 14 aktive Java-filer i opgavens scope.
-
-\subsubsection*{Eclipse JGit}
-<<<<<<< HEAD
-Til versionsstyring og sporbarhed i klientjournaler er Eclipse JGit valgt \cite{jgit2024}. Biblioteket giver kryptografisk SHA-1-integritet, understøttelse af logiske emnegrene (\cmdtag{[Branch: ...]} i commit-metadata), Markdown-snapshots samt komplet diff-historik direkte i Java-applikationen. Alternativer som en traditionel SQL audit-log eller EventStoreDB kunne have løst behovet for historik, men ville kræve mere brugerdefineret logik for at opnå samme versions- og diff-funktionalitet. Ulempen ved JGit er, at det filbaserede \netpath{.git}-lager kræver en persistent Docker-volumen for at sikre, at journalhistorikken bevares ved genstart af containeren.
-=======
-Til versionsstyring og sporbarhed i patientjournaler er Eclipse JGit valgt \cite{jgit2024}. Biblioteket giver kryptografisk SHA-1-integritet, understøttelse af logiske emnegrene (\cmdtag{[Branch: ...]} i commit-metadata), Markdown-snapshots samt komplet diff-historik direkte i Java-applikationen. Alternativer som en traditionel SQL audit-log eller EventStoreDB kunne have løst behovet for historik, men ville kræve mere brugerdefineret logik for at opnå samme versions- og diff-funktionalitet. Ulempen ved JGit er, at det filbaserede \netpath{.git}-lager kræver en persistent Docker-volumen for at sikre, at journalhistorikken bevares ved genstart af containeren.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-
-\subsubsection*{Timefold Solver}
-Til aftalebooking og kalenderoptimering anvendes Timefold Solver 1.16 \cite{timefold2024}. Fordelen ved Timefold Solver er en deklarativ constraint-motor (\codeid{HardSoftScore}), som direkte i Java garanterer konfliktfri tidsbestilling uden dobbeltbookinger, håndhæver terapeutens arbejdstider og pauser og samtidig prioriterer sammenhængende kalenderblokke. Som alternativer blev håndskreven kollisionsvalidering i Java/SQL overvejet; håndskrevne regler bliver dog hurtigt uoverskuelige ved sammensatte planlægningskrav, mens Timefold er den aktivt vedligeholdte efterfølger til OptaPlanner. Den primære ulempe er en højere indlæringskurve omkring constraint-modellering samt ekstra CPU-forbrug ved større planlægningsvinduer.
-\newline
-Den valgte teknologistak danner grundlag for systemarkitekturen i Kapitel~6.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 % ----------------------------------------------------------------------------
 % KAPITEL 6: VALG AF ARKITEKTUR – SYSTEMDESIGN
@@ -930,15 +656,7 @@ Tabel~\ref{tab:arch_alternatives} vurderer tre realistiske arkitekturalternative
 \midrule
 2. Monorepo Modulær Monolit m.\ BFF og én DB & Lavt RAM-forbrug, enkel lokal opstart og stadig server-side cookie-sikkerhed via BFF. & Fælles release-cyklus mellem UI og API samt risiko for kode- og branch-sammenblanding ved praktikantskifte. & Fravalgt: Svagere fysisk adskillelse mod NFK-01 og læringsmål. \\
 \midrule
-<<<<<<< HEAD
 3. Containeriseret Multi-Repo Modulær Monolit (Vertical Slices \& Dual-App) & Fysisk adskilte repos (\netpath{api}, \netpath{backend}, \netpath{frontend}), \codeid{package-private} Vertical Slices oven på 2-fils Core, 1:1 symmetri og 4 Docker-netværk. & Kræver stram disciplin om Information Hiding, smalle \codeid{Port}-interfaces og synkronisering på tværs af tre repos. & Valgt: Kombinerer samlet backend-drift med maksimal modulær indkapsling. \\
-=======
-<<<<<<< HEAD
-3. Containeriseret Modulær Monolit (2-fils Core, Vertical Slices \& Dual-App) & Adskilte repos for Frontend, Backend og Infra kombineret med \codeid{package-private} Vertical Slices oven på en 2-fils Core, 1:1 full-stack symmetri og 4 Docker-netværk. & Kræver konsekvent disciplin omkring Information Hiding og smalle \codeid{Port}-interfaces mellem domæner. & Valgt årsag: Kombinerer enkel drift med maksimal modulær indkapsling. \\
-=======
-3. Containeriseret Modulær Monolit (2-fils Core, Vertical Slices \& Dual-App) & Adskilte repos for Frontend, Backend og Infra kombineret med \codeid{package-private} Vertical Slices oven på en 2-fils Core, 1:1 frontend-symmetri og 4 Docker-netværk. & Kræver konsekvent disciplin omkring smalle \codeid{Port}-kontrakter mellem domæner. & Valgt årsag: Kombinerer enkel drift med maksimal modulær indkapsling. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Sammenligning af overordnede systemarkitekturalternativer.}
@@ -951,7 +669,6 @@ Figur~\ref{fig:c4_system_context} viser den valgte modulære monolit i C4 System
 
 \subsection{Modulstruktur}
 \subsubsection{Package-by-Layer vs. Package-by-Feature (Vertical Slices)}
-<<<<<<< HEAD
 Da strukturen fra mit abstrakte Java CRUD-projekt skulle skaleres til syv aktive forretningsdomæner, afslørede Package-by-Layer tre klare svagheder:
 \begin{enumerate}[noitemsep]
     \item Shotgun Surgery \cite{fowler2018}\footnote{En kendt code smell, hvor én enkelt funktionel ændring tvinger udvikleren til at foretage mange små rettelser spredt ud over adskillige filer og pakker.}: Tilføjelsen af blot ét nyt felt krævede rettelser i fire til fem adskilte lagmapper.
@@ -959,48 +676,6 @@ Da strukturen fra mit abstrakte Java CRUD-projekt skulle skaleres til syv aktive
     \item Asymmetri mod frontenden: Backenden var opdelt i tekniske lag, mens frontenden var opdelt efter brugerflade-views.
 \end{enumerate}
 Jeg valgte derfor at kombinere den konsoliderede 2-fils Core med Vertical Slices (Package-by-Feature) \cite{bogard2018}, David Parnas' Information Hiding \cite{parnas1972} samt en pragmatisk tilgang inspireret af Robert C.\ Martins Clean Architecture \cite{martin2017} (Zero-Web-grænse oven på Spring Data JPA; sammenlignet side om side i Figur~\ref{fig:layer_vs_slice}). I EduJournal realiseres Information Hiding gennem to gensidigt afhængige mekanismer: (1)~interne lagklasser i hver feature-pakke (\codeid{com.platform.features.<slice>}) erklæres \codeid{package-private} (uanset om slicen ligger i én samlet fil eller som i \codeid{com.platform.features.clinic} er opdelt i flere fokuserede \codeid{package-private} filer i samme pakke), så repositories og datastrukturer skjules for resten af systemet, og (2)~tværgående kald mellem Vertical Slices må udelukkende gå gennem smalle offentlige \codeid{Port}-interfaces\footnote{Et Port-interface (\codeid{public interface <Name>Port}) er den offentlige grænseflade i en Vertical Slice, som gør Information Hiding mulig på tværs af domæner: kontrakten udstiller kun de specifikke metoder, andre domæner har brug for, og skjuler slicens \codeid{package-private} repositories og interne implementering (Dependency Inversion).} (bl.a.\ \codeid{ProviderProfilePort}, \codeid{ServiceLookupPort}, \codeid{HandshakePort} og \codeid{AppointmentPort}) samt uforanderlige \codeid{record}-DTO'er. \codeid{Port}-interfaces er dermed selve forudsætningen for Information Hiding på tværs af domæner (Dependency Inversion), mens den Clean Architecture-inspirerede afhængighedsregel sikrer, at \codeid{BaseWebCore}\footnote{\codeid{BaseWebCore} (\codeid{BaseWebCore.java}) er backendens generiske web-kernefil i \codeid{com.platform.core}. Den indeholder den abstrakte \codeid{BaseController} med standard REST-endpoints samt \codeid{GlobalExceptionHandler}, der oversætter fejl til RFC~7807/9457 \codeid{ProblemDetail}-svar.} og hver slice afhænger af \codeid{BaseDomainCore}\footnote{\codeid{BaseDomainCore} (\codeid{BaseDomainCore.java}) er backendens domænekernefil i \codeid{com.platform.core} uden Spring Web- eller Servlet-imports (mens transaktionel persistens fortsat bygger på Spring Data JPA og \codeid{@Transactional}). Den samler de generiske abstraktioner \codeid{Identifiable}, \codeid{HasId}, \codeid{BaseRepository}, \codeid{BaseService}, \codeid{ErrorCode} og \codeid{DomainException}.}, som har nul web-imports.
-=======
-<<<<<<< HEAD
-Da strukturen fra mit abstrakte Java CRUD-projekt (\netpath{controller/}, \netpath{service/}, \netpath{repository/}, \netpath{entity/}, \netpath{dto/}) skulle skaleres til syv aktive forretningsdomæner (Vertical Slices), afsløredes der tre klare svagheder ved anvendelse af Package-by-Layer:
-=======
-Da strukturen fra mit oprindelige abstrakte Java CRUD-skoleprojekt (\netpath{controller/}, \netpath{service/}, \netpath{repository/}, \netpath{entity/}, \netpath{dto/}) skulle skaleres til syv aktive forretningsdomæner (features), afsløredes der tre klare svagheder ved anvendelse af Package-by-Layer:
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\begin{enumerate}[noitemsep]
-    \item Spredt ændringspåvirkning (Shotgun Surgery\footnote{En kendt \emph{code smell}, hvor én enkelt funktionel ændring
-tvinger udvikleren til at foretage mange små rettelser spredt ud over adskillige filer og
-pakker.}): Tilføjelsen af blot ét nyt felt krævede rettelser i fire til fem adskilte mapper.
-<<<<<<< HEAD
-    \item Tvungen \codeid{public}-eksponering: Fordi controller-, service- og repository-klasser lå i forskellige pakker, måtte de være \codeid{public}, hvilket brød med Information Hiding og gjorde det muligt for services utilsigtet at forurene andre domæners JPA-repositories direkte.
-    \item Asymmetri mod frontenden: Backenden var organiseret efter tekniske lag, mens frontenden var opdelt efter brugerflade-views.
-\end{enumerate}
-Jeg valgte derfor at kombinere den konsoliderede 2-fils Core med Vertical Slices (Package-by-Feature) \cite{bogard2018}, David Parnas' princip om Information Hiding \cite{parnas1972} samt Robert C. Martins Clean Architecture \cite{martin2017} (Figur~\ref{fig:layer_vs_slice}). I EduJournal realiseres \textbf{Information Hiding} gennem samspillet mellem to gensidigt afhængige mekanismer: (1)~interne lagklasser i hver feature-pakke (\codeid{com.platform.features.<slice>.<Name>Feature}) -- Entity, Repository, Service og Controller -- erklæres \codeid{package-private} (uden \codeid{public}), så interne datastrukturer og JPA-repositories er skjult for resten af systemet, og (2)~tværgående kald mellem Vertical Slices må udelukkende gå gennem smalle, offentlige \codeid{Port}-interfaces\footnote{Et \emph{Port-interface} (\codeid{public interface <Name>Port}) er den offentlige grænseflade i en Vertical Slice, som gør Information Hiding mulig på tværs af domæner: kontrakten udstiller kun de specifikke metoder, andre domæner har brug for, og skjuler slicens \codeid{package-private} repositories og interne implementering (Dependency Inversion).} (f.eks.\ \codeid{ProviderProfilePort}, \codeid{ServiceLookupPort}, \codeid{HandshakePort} og \codeid{AppointmentPort}) samt uforanderlige \codeid{record}-DTO'er. \codeid{Port}-interfaces er dermed selve forudsætningen for Information Hiding på tværs af domæner, fordi de adskiller en slices stabile, minimale kontrakt fra dens udskiftelige interne implementering (Dependency Inversion). Samtidig håndhæves Clean Architectures indadrettede afhængighedsregel: \codeid{BaseWebCore}\footnote{\codeid{BaseWebCore} (\codeid{BaseWebCore.java})
-er backendens generiske web-kernefil i \codeid{com.platform.core}. Den indeholder den abstrakte
-\codeid{BaseController} med standard REST-endpoints samt \codeid{GlobalExceptionHandler}, der
-oversætter fejl til RFC~7807/9457 \codeid{ProblemDetail}-svar.} og de enkelte Vertical Slices afhænger af \codeid{BaseDomainCore}\footnote{\codeid{BaseDomainCore} (\codeid{BaseDomainCore.java}) er
-backendens domænekernefil i \codeid{com.platform.core} uden Spring Web- eller Servlet-imports
-(mens transaktionel persistens fortsat bygger på Spring Data JPA og \codeid{@Transactional}).
-Den samler de generiske abstraktioner \codeid{Identifiable}, \codeid{HasId},
-\codeid{BaseRepository}, \codeid{BaseService}, \codeid{ErrorCode} og \codeid{DomainException}.}, mens \codeid{BaseDomainCore} har nul imports fra web-laget. 
-=======
-    \item Tvungen \codeid{public}-eksponering: Fordi controller-, service- og repository-klasser lå i forskellige pakker, måtte de være \codeid{public}, hvilket gjorde det muligt for services utilsigtet at forurene andre domæners JPA-repositories direkte.
-    \item Asymmetri mod frontenden: Backenden var organiseret efter tekniske lag, mens frontenden var opdelt efter brugerflade-views.
-\end{enumerate}
-Jeg valgte derfor at kombinere den konsoliderede 2-fils Core med Package-by-Feature / Vertical Slice Architecture \cite{bogard2018} og David Parnas' princip om Information Hiding \cite{parnas1972} samt Robert C. Martins Clean Architecture \cite{martin2017} (Figur~\ref{fig:layer_vs_slice}). Ved at samle hvert forretningsdomænes DTO, Entity, Repository, Service og Controller som indlejrede klasser i én feature-pakke (\codeid{com.platform.features.<slice>.<Name>Feature}) erklæres Repository, Service og Controller \codeid{package-private} (uden \codeid{public}). Dermed tvinges alle afhængigheder til at følge Clean Architectures indadrettede afhængighedsregel: \codeid{BaseWebCore}\footnote{\codeid{BaseWebCore} (\codeid{BaseWebCore.java})
-er backendens generiske web-kernefil i \codeid{com.platform.core}. Den indeholder den abstrakte
-\codeid{BaseController} med standard REST-endpoints samt \codeid{GlobalExceptionHandler}, der
-oversætter fejl til RFC~7807 \codeid{ProblemDetail}-svar.} og slices afhænger af \codeid{BaseDomainCore}\footnote{\codeid{BaseDomainCore} (\codeid{BaseDomainCore.java}) er
-backendens domænekernefil i \codeid{com.platform.core} uden Spring Web- eller Servlet-imports
-(mens transaktionel persistens fortsat bygger på Spring Data JPA og \codeid{@Transactional}).
-Den samler de generiske abstraktioner \codeid{Identifiable}, \codeid{HasId},
-\codeid{BaseRepository}, \codeid{BaseService}, \codeid{ErrorCode} og \codeid{DomainException}.}, mens \codeid{BaseDomainCore} har nul imports fra web-laget, og tværgående kald mellem domæner kun må gå gennem smalle \codeid{public interface <Name>Port}-kontrakter\footnote{En
-\emph{Port} (port-interface) er et smalt, offentligt Java-interface i en Vertical Slice, som
-fungerer som den eneste tilladte indgang til slicen fra andre domæner. Kontrakten udstiller kun
-de specifikke metoder, andre domæner har brug for, og skjuler slicens \codeid{package-private}
-repositories og interne implementering (Dependency Inversion).} (\codeid{ProviderProfilePort}, \codeid{ServiceLookupPort}, \codeid{HandshakePort} og \codeid{AppointmentPort}). 
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\newline
-Samme struktur spejles 1:1 i frontenden med modul-private \codeid{<Name>ApiService}-klasser og fysisk adskillelse mellem den offentlige \netpath{apps/landing} og den rollebeskyttede portal \netpath{apps/dashboard}.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{figure}[H]
 \centering
@@ -1042,24 +717,11 @@ Samme struktur spejles 1:1 i frontenden med modul-private \codeid{<Name>ApiServi
     % Indhold: Package-by-Feature / Vertical Slices (højre kort)
     \node[body] (rightBody) at (rightHead.south west) {%
         \begin{itemize}[leftmargin=1.1em, itemsep=4.5pt, topsep=2pt, parsep=0pt]
-<<<<<<< HEAD
             \item Organisation: Én forretningskapacitet samlet lodret pr.\ feature-pakke (backend + frontend).
             \item Indkapsling: \codeid{package-private} lag (JUnit-tjekket); frontend \codeid{ApiService} modul-privat.
             \item Tværgående kald: Kun via smalle \codeid{Port}-interfaces (Dependency Inversion) og Spring IoC.
             \item Clean Architecture-inspireret \cite{martin2017}: 2-fils Core: \codeid{BaseDomainCore} (pragmatisk Zero-Web m.\ Spring Data JPA) + \codeid{BaseWebCore}, spejlet i \codeid{baseDomainCore.ts} + \codeid{baseUiCore.tsx}.
             \item Frontend Zero-Trust: Dual-App: \netpath{apps/landing} (:5173) vs.\ \codeid{<RoleGuard />}-beskyttet \netpath{apps/dashboard} (:5174) og Next.js BFF (:3000).
-=======
-            \item \textbf{Kodeorganisation:} Alt for én forretningskapacitet er samlet lodret i én feature-fil/pakke i både backend og frontend.
-<<<<<<< HEAD
-            \item \textbf{Indkapsling (Information Hiding):} Repository, Service og Controller er \codeid{package-private} (verificeret af JUnit); frontend \codeid{ApiService} er modul-privat (ingen \codeid{export}).
-            \item \textbf{Tværgående kobling:} Udelukkende via smalle \codeid{Port}-interfaces (Information Hiding \& Dependency Inversion) og Spring IoC.
-=======
-            \item \textbf{Indkapsling:} Repository, Service og Controller er \codeid{package-private} (verificeret af JUnit); frontend \codeid{ApiService} er modul-privat (ingen \codeid{export}).
-            \item \textbf{Tværgående kobling:} Udelukkende via smalle interfaces (Dependency Inversion) og Spring IoC.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-            \item \textbf{Clean Architecture \cite{martin2017}:} Streng 2-fils Core: \codeid{BaseDomainCore} (0 Spring Web-imports) og \codeid{BaseWebCore} spejlet af \codeid{baseDomainCore.ts} og \codeid{baseUiCore.tsx}.
-            \item \textbf{Frontend Zero-Trust:} Dual-App: offentlig \netpath{apps/landing} (:5173) vs.\ \codeid{<RoleGuard />}-beskyttet \netpath{apps/dashboard} (:5174) og Next.js~16 BFF (:3000).
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
         \end{itemize}%
     };
 
@@ -1102,25 +764,9 @@ Package-by-Feature / Vertical Slice Architecture.}
 Kapitlet formidler løsningens kodedesign, Design Patterns, centrale UML-diagrammer, samtykke-tilstandsmaskine, databasedesign samt brugergrænsefladedesign og UX-audit.
 
 \subsection{Superklassedesign, Vertical Slices og Design Patterns}
-<<<<<<< HEAD
 Med udgangspunkt i mit abstrakte Java CRUD-projekt omstrukturerede jeg superklasserne til en 2-fils Core inspireret af Clean Architecture \cite{martin2017}: \codeid{BaseDomainCore.java} (283 linjer, Zero-Web oven på Spring Data JPA) og \codeid{BaseWebCore.java} (183 linjer). \codeid{BaseService<Entity, DTO>} og \codeid{BaseController<Entity, DTO>} forbliver abstrakte superklasser, mens \codeid{Identifiable}, \codeid{HasId} (Java~17 \codeid{record}-DTO'er) og \codeid{BaseRepository<Entity>} er rene interfaces, spejlet 1:1 i \codeid{baseDomainCore.ts} og \codeid{baseUiCore.tsx}.
 
 \paragraph{Kritisk refleksion: Composition over Inheritance.} Gang of Four anbefaler ``Favor Composition over Inheritance'' \cite{gamma1994}, da dybe hierarkier binder subklasser til intern tilstand. Nedarvning begrænses derfor til ét fladt niveau til CRUD via Template Method, mens alt samarbejde på tværs af domæner sker ved komposition over smalle \codeid{Port}-interfaces \cite{parnas1972}. Under hærdningen blev \codeid{com.platform.features.clinic} opdelt i 10 filer ($\le 674$ linjer) og \netpath{src/features/appointment/} i 14 filer ($\le 644$ linjer); \codeid{FinanceFeature}-udkastet holdes uden for scope. Tabel~\ref{tab:design_patterns} opsummerer de anvendte Design Patterns.
-=======
-<<<<<<< HEAD
-Med udgangspunkt i mit abstrakte Java CRUD-projekt (Package-by-Layer) omstrukturerede jeg superklasse-arkitekturen i EduJournal til en 2-fils Core: \codeid{BaseDomainCore.java} (283 linjer uden Spring Web-imports jf.\ Clean Architecture \cite{martin2017}) og \codeid{BaseWebCore.java} (183 linjer). Her forbliver \codeid{BaseService<Entity, DTO>} og \codeid{BaseController<Entity, DTO>} (som indkapsler alle seks standard-REST-ruter) abstrakte superklasser, mens entitet (\codeid{Identifiable}), DTO (\codeid{HasId}, som muliggør uforanderlige Java~17 \codeid{record}-DTO'er) og DAO (\codeid{BaseRepository<Entity>}) blev løftet til rene interfaces. Samme opbygning spejles 1:1 i frontenden via \codeid{baseDomainCore.ts} (\codeid{BaseApiService<DTO, ID>}), \codeid{baseUiCore.tsx} (\codeid{useBaseCrud<DTO, ID>()}) og Next.js BFF-ruten \netpath{/api/backend/[...path]/route.ts}.
-=======
-Med udgangspunkt i mit oprindelige 6-lags Java CRUD-studieprojekt (Package-by-Layer), omstrukturede jeg superklasse-arkitekturen i EduJournal til to kernefiler: \codeid{BaseDomainCore.java} (283 linjer uden Spring Web-imports jf.\ Clean Architecture \cite{martin2017}) og \codeid{BaseWebCore.java} (183 linjer). Her forbliver \codeid{BaseService<Entity, DTO>} og \codeid{BaseController<Entity, DTO>} (som indkapsler alle seks standard-REST-ruter) abstrakte superklasser, mens entitet (\codeid{Identifiable}), DTO (\codeid{HasId}, som muliggør uforanderlige Java~17 \codeid{record}-DTO'er) og DAO (\codeid{BaseRepository<Entity>}) blev løftet til rene interfaces. Samme opbygning spejles 1:1 i frontenden via \codeid{baseDomainCore.ts} (\codeid{BaseApiService<DTO, ID>}), \codeid{baseUiCore.tsx} (\codeid{useBaseCrud<DTO, ID>()}) og Next.js BFF-ruten \netpath{/api/backend/[...path]/route.ts}.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-
-\paragraph{Kritisk refleksion: Composition over Inheritance.} Gang of Four anbefaler ``Favor Composition over Inheritance'' \cite{gamma1994}, fordi dybe nedarvningshierarkier binder subklasser til intern tilstand over flere niveauer. I EduJournal begrænses nedarvning derfor strengt til ét fladt niveau udelukkende til CRUD-håndtering via ``Template Method Pattern''. Alt samarbejde mellem lag og på tværs af domæner foregår ved komposition af smalle \codeid{Port}-interfaces (jf.\ Information Hiding \cite{parnas1972}), så boilerplate minimeres uden risiciene ved dyb nedarvning.
-
-<<<<<<< HEAD
-Selve backenden rummer 14 aktive Java-filer i opgavens scope: \codeid{BackendApplication.java}, de 2 kernefiler, 4 tværgående konfigurationsfiler i \codeid{com.platform.config} (\codeid{SecurityConfig}, \codeid{PlatformCacheService}, \codeid{PlatformEventService} og \codeid{OpenApiConfig}) samt de 7 aktive Vertical Slices (\codeid{Appointment}, \codeid{ClinicPlatform}, \codeid{I18n}, \codeid{Journal}, \codeid{Management}, \codeid{Psychotraumatology} og \codeid{User}; et eksperimentelt \codeid{FinanceFeature}-udkast i kodebasen holdes uden for opgavens scope). Tabel~\ref{tab:design_patterns} opsummerer de centrale Design Patterns i løsningen.
-=======
-Selve backenden rummer blot 13 aktive Java-filer i opgavens scope: \codeid{BackendApplication.java}, de 2 kernefiler, 3 tværgående konfigurationsfiler i \codeid{com.platform.config} (\codeid{SecurityConfig}, \codeid{PlatformCacheService} og \codeid{PlatformEventService}) samt de 7 aktive Vertical Feature Slices (\codeid{Appointment}, \codeid{ClinicPlatform}, \codeid{I18n}, \codeid{Journal}, \codeid{Management}, \codeid{Psychotraumatology} og \codeid{User}; et eksperimentelt \codeid{FinanceFeature}-udkast i kodebasen holdes uden for opgavens scope). Tabel~\ref{tab:design_patterns} opsummerer de centrale Design Patterns i løsningen.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
@@ -1133,15 +779,7 @@ Template Method & GoF Behavioral & \codeid{BaseService} og \codeid{BaseApiServic
 \midrule
 Exception Factory \& Guard & Functional / DbC & \codeid{BaseDomainCore.ErrorCode} binder HTTP-status og fejltekst til \codeid{require(cond, details)}, spejlet 1:1 i \codeid{DomainGuard.require()}. \\
 \midrule
-<<<<<<< HEAD
 Vertical Slice \& Port & Architectural \cite{bogard2018, parnas1972} & Interne slice-klasser skjules med \codeid{package-private}-synlighed; tværgående kald sker kun via offentlige \codeid{Port}-interfaces og \codeid{record}-DTO'er. \\
-=======
-<<<<<<< HEAD
-Vertical Slice \& Port & Architectural \cite{bogard2018, parnas1972} & Realiserer Information Hiding: interne slice-klasser skjules med \codeid{package-private}-synlighed, mens tværgående kald udelukkende sker via smalle offentlige \codeid{Port}-interfaces og \codeid{record}-DTO'er. \\
-=======
-Vertical Slice \& Port & Architectural \cite{bogard2018, parnas1972} & Slice-klasser indkapsles med \codeid{package-private} synlighed og eksponerer kun smalle interfaces og \codeid{record}-DTO'er. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 Proxy / BFF Pattern & GoF Structural & Next.js BFF (\codeid{route.ts} og \codeid{bffHmac.ts}) påhæfter Bearer JWT og HMAC-SHA256-signerede \netpath{X-Auth-*}-headers ($\pm 300\,\mathrm{s}$) fra HTTP-only cookies. \\
 \midrule
@@ -1165,7 +803,6 @@ Samtykkestyringen (\codeid{ClientTherapistHandshake}) fungerer som tilstandsmask
 Persistenslaget kombinerer PostgreSQL (3NF), MongoDB (\netpath{i18n\_dictionaries}) og Eclipse JGit (\codeid{<clientUuid>.md}) korreleret på klientens \codeid{UUID} (fuldt ER-diagram i Bilag~17.4, Figur~\ref{fig:bilag_katalog_06_er}). Designafvejning: I stedet for JPA \codeid{@Inheritance(JOINED)} er \netpath{client\_profiles} og \netpath{provider\_profiles} 1:1-tabeller med egen \codeid{UUID}-PK og unik FK til \netpath{app\_users} (uden \codeid{password}-kolonne), så samme bruger kan have begge roller uden polymorfe joins. Tilsvarende blev én Markdown-fil pr.\ klient med logiske \cmdtag{[Branch: ...]}-tags valgt over fysiske Git-branches for enkel, trådsikker append uden checkout-race-conditions, mod at sletning efter GDPR art.~17 kræver crypto-shredding i prod.
 
 \subsection{Brugergrænsefladedesign og UX-evaluering}
-<<<<<<< HEAD
 \label{sec:ui_ux}
 Brugerfladen bygger på \codeid{PortalWorkspaceShell} med rolleisolering via \codeid{<RoleGuard />} (Bilag~17.5, Figur~\ref{fig:bilag_katalog_24_dual_app} og~\ref{fig:bilag_katalog_25_seq_rg}). Figur~\ref{fig:ui_screenshots} kobler de fire kliniske hovedflows direkte til deres React-komponenter: \newline (a)~\codeid{TherapistClinicOnboardingView}, \newline (b)~\codeid{AppointmentFeatureView} med \codeid{useAppointmentController}, \newline (c)~\codeid{ClinicPlatformFeatureView} og \newline(d)~\codeid{JournalFeatureView} med semantisk zoom (Macro/Meso/Micro).
 
@@ -1220,15 +857,6 @@ Working Memory & Klient-dropdowns manglede e-mail/forløb; 492 i18n-nøgler kræ
 \end{table}
 
 \paragraph{Delkonklusion.} Kombinationen af flad Template Method-nedarvning, komposition over smalle \codeid{Port}-interfaces, tilstandsstyret samtykke og polyglot persistens indfrier opgavens designkrav. Den empiriske UX-audit afslørede samtidig konkrete datakvalitets- og navigationsfejl, hvor de sikkerheds- og GDPR-kritiske fund blev lukket direkte i koden.
-=======
-<<<<<<< HEAD
-Brugerfladen adskiller roller via \codeid{PortalWorkspaceShell}, 2-trins kontooprettelse, traumescreening og semantisk zoom (Macro/Meso/Micro) på klienttidslinjen (se Dual-App RBAC-arkitektur og login-til-\codeid{<RoleGuard />}-sekvens i Bilag~17.5, Figur~\ref{fig:bilag_katalog_24_dual_app} og Figur~\ref{fig:bilag_katalog_25_seq_rg}). En audit mod 30 UX-love (\netpath{docs/UI\_UX\_TESTRAPPORT\_LAWS\_OF\_UX.md}) viste 12 fuldt efterlevede (40,0\,\%, bl.a.\ Chunking og Goal-Gradient Effect), 13 delvist efterlevede (43,3\,\%) samt 5 brud/friktioner (16,7\,\%, herunder Hick's Law, Choice Overload og Mental Model), hvilket peger mod strammere filtrering og paginering i videreudviklingen. 
-=======
-Brugerfladen adskiller roller via \codeid{PortalWorkspaceShell}, 2-trins kontooprettelse, traumescreening og semantisk zoom (Macro/Meso/Micro) på patienttidslinjen (se Dual-App RBAC-arkitektur og login-til-\codeid{<RoleGuard />}-sekvens i Bilag~17.5, Figur~\ref{fig:bilag_katalog_24_dual_app} og Figur~\ref{fig:bilag_katalog_25_seq_rg}). En audit mod 30 UX-love (\netpath{docs/UI\_UX\_TESTRAPPORT\_LAWS\_OF\_UX.md}) viste 12 fuldt efterlevede (40,0\,\%, bl.a.\ Chunking og Goal-Gradient Effect), 13 delvist efterlevede (43,3\,\%) samt 5 brud/friktioner (16,7\,\%, herunder Hick's Law, Choice Overload og Mental Model), hvilket peger mod strammere filtrering og paginering i videreudviklingen. 
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\newline
-Designet omsættes til kode i Kapitel~8.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 % ----------------------------------------------------------------------------
 % KAPITEL 8: IMPLEMENTERING
@@ -1237,7 +865,6 @@ Designet omsættes til kode i Kapitel~8.
 \section{Implementering}
 Dette kapitel kobler først den konkret implementerede pakke- og mappestruktur til den logiske arkitektur, gennemgår derefter den symmetriske 2-fils domænekerne og følger til sidst ét samlet end-to-end kodeflow gennem samtlige lag ved konfliktfri aftalebooking og JGit-revisionslogning.
 
-<<<<<<< HEAD
 \subsection{Implementeret pakke- og mappestruktur koblet til logisk arkitektur}
 EduJournal er fysisk adskilt i tre repositories (\netpath{api}, \netpath{backend}, \netpath{frontend}). Tabel~\ref{tab:folder_mapping} knytter den implementerede fil- og pakkestruktur 1:1 til systemets logiske arkitekturlag.
 
@@ -1270,15 +897,6 @@ Begge kernefiler (\codeid{BaseDomainCore.java} og \codeid{baseDomainCore.ts}) af
 
 \begingroup\singlespacing\captionsetup{skip=4pt}
 \begin{lstlisting}[language=Java, basicstyle=\ttfamily\scriptsize\linespread{0.96}\selectfont, aboveskip=2pt, belowskip=2pt, caption={Udvalgte kernedele fra \codeid{BaseDomainCore.java}: funktionel \codeid{ErrorCode}-guard og \codeid{BaseService}-skabelon.}, label={lst:java_domain_core}]
-=======
-\subsection{\codeid{BaseDomainCore.java}: Backendens domænekerne}
-<<<<<<< HEAD
-\begingroup\singlespacing\captionsetup{skip=4pt}
-\begin{lstlisting}[language=Java, basicstyle=\ttfamily\scriptsize\linespread{0.96}\selectfont, aboveskip=2pt, belowskip=2pt, caption={Udvalgte kernedele fra \codeid{BaseDomainCore.java}: funktionel \codeid{ErrorCode}-guard og \codeid{BaseService}-skabelon.}, label={lst:java_domain_core}]
-=======
-\begin{lstlisting}[language=Java, caption={Udvalgte kernedele fra \codeid{BaseDomainCore.java}: funktionel \codeid{ErrorCode}-guard og \codeid{BaseService}-skabelon.}, label={lst:java_domain_core}]
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 public enum ErrorCode {
     NOT_FOUND(404, "Ressource ikke fundet", DomainException::new),
     CONFLICT(409, "Ressource-konflikt", DomainException::new),
@@ -1315,23 +933,11 @@ public static abstract class BaseService<Entity extends Identifiable, DTO extend
 
 I Listing~\ref{lst:java_domain_core} fungerer \codeid{ErrorCode} (linje~1 til~10) som en funktionel fejlfabrik, der binder HTTP-statuskoder og konstruktørreferencen \codeid{DomainException::new} uden at kende Servlet-laget: \codeid{require()} (linje~7 til~9) håndhæver forretningsregler, mens \codeid{supply()} (linje~6) muliggør \codeid{lazy} fejloprettelse i \codeid{Optional.orElseThrow()}. Dernæst samler \codeid{BaseService<Entity, DTO>} (linje~11 til~31) den transaktionelle CRUD-håndtering efter ``Template Method Pattern'' \cite{gamma1994}: læsemetoder kører \codeid{readOnly = true} som standard, mens \codeid{create()} (linje~16 til~22) tvinger \codeid{entity.setId(null)} mod klientstyret ID-overskrivning, og \codeid{update()} (linje~23 til~28) fastholder den eksisterende primærnøgle via \codeid{mergeEntity()}. Konkrete services skal blot implementere \codeid{toDto()}/\codeid{toEntity()} og de tomme \codeid{validateBefore*}-hooks (linje~29 til~30).
 
-<<<<<<< HEAD
 Arkitektonisk afvejning (pragmatisk Clean Architecture).
 Hvor en streng fortolkning af Clean Architecture~\cite{martin2017} kræver en fuldstændigt rammeværksfri domænekerne med adskilt HTTP-mapping i web-laget, har jeg i \codeid{BaseDomainCore.java} valgt en pragmatisk Zero-Web-grænse: kernen har nul Spring Web-imports, men bruger Spring Data JPA's \codeid{@Transactional} og binder HTTP-statuskoder i \codeid{ErrorCode}. Det sparer et ekstra mapping-lag pr.\ slice, mod at kernen fortsat afhænger af Spring-transaktionsmodellen.
 
 \begingroup\singlespacing\captionsetup{skip=4pt}
 \begin{lstlisting}[language=TypeScript, basicstyle=\ttfamily\scriptsize\linespread{0.96}\selectfont, aboveskip=2pt, belowskip=2pt, caption={Udvalgte kernedele fra \codeid{baseDomainCore.ts}: \codeid{DomainGuard} og \codeid{BaseApiService} med RFC~7807/9457-håndtering.}, label={lst:ts_domain_core}]
-=======
-<<<<<<< HEAD
-\clearpage
-\subsection{\codeid{baseDomainCore.ts}: Frontendens 1:1 TypeScript-modstykke}
-\begingroup\singlespacing\captionsetup{skip=4pt}
-\begin{lstlisting}[language=TypeScript, basicstyle=\ttfamily\scriptsize\linespread{0.96}\selectfont, aboveskip=2pt, belowskip=2pt, caption={Udvalgte kernedele fra \codeid{baseDomainCore.ts}: \codeid{DomainGuard} og \codeid{BaseApiService} med RFC~7807/9457-håndtering.}, label={lst:ts_domain_core}]
-=======
-\subsection{\codeid{baseDomainCore.ts}: Frontendens 1:1 TypeScript-modstykke}
-\begin{lstlisting}[language=TypeScript, caption={Udvalgte kernedele fra \codeid{baseDomainCore.ts}: \codeid{DomainGuard} og \codeid{BaseApiService} med RFC~7807-håndtering.}, label={lst:ts_domain_core}]
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 export const DomainGuard = {
   require(condition: boolean, errorCode: ErrorCode, detail: string, status = 400, field?: string): void {
     if (!condition) throw new FrontendDomainException(detail, errorCode, status, field);
@@ -1493,14 +1099,6 @@ Uden \codeid{public} på \codeid{JournalEntryRepository} og \codeid{JournalServi
 
 \paragraph{Delkonklusion.} Gennemgangen dokumenterer, hvordan den implementerede pakkestruktur, 2-fils Core-symmetrien og det sammenhængende 5-trins flow realiserer både sikkerhedsisolering (HMAC-SHA256 BFF), konfliktfri booking (TOCTOU-sikret Timefold Solver) og trådsikret revisionsspor (JGit) med minimal boilerplate.
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-Tilsammen udgør \codeid{BaseDomainCore.java} og \codeid{baseDomainCore.ts} det domæneuafhængige fundament under henholdsvis \codeid{BaseWebCore.java} og \codeid{baseUiCore.tsx} samt platformens Vertical Slices; implementeringen verificeres gennem den automatiserede teststrategi i Kapitel~9.
-=======
-Tilsammen udgør \codeid{BaseDomainCore.java} og \codeid{baseDomainCore.ts} det domæneuafhængige fundament under henholdsvis \codeid{BaseWebCore.java} og \codeid{baseUiCore.tsx} samt platformens vertikale slices; implementeringen verificeres gennem den automatiserede teststrategi i Kapitel~9.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 % ----------------------------------------------------------------------------
 % KAPITEL 9: TEST OG KVALITETSSIKRING
@@ -1508,18 +1106,8 @@ Tilsammen udgør \codeid{BaseDomainCore.java} og \codeid{baseDomainCore.ts} det 
 \section{Test og Kvalitetssikring}
 Dette kapitel dokumenterer projektets systematiske teststrategi efter V-Modellen, sammensætningen af testværktøjer, verificerede dækningsresultater samt konkrete fejlfund og rettelser under udviklingen.
 
-<<<<<<< HEAD
 \subsection{Systematisk teststrategi jf. V-Modellen og Outside-In / Double-Loop BDD/TDD}
 Teststrategien kobler V-Modellens specifikationsfaser direkte til automatiserede testniveauer gennem Outside-In BDD/TDD i en Double-Loop-cyklus, hvor delte Gherkin-kontrakter i \netpath{specs/features/} udgør den ydre BDD-løkke, og isolerede enhedstests driver implementeringen i den indre TDD-løkke (Figur~\ref{fig:v_model}; selve Double-Loop-cyklussen, CI/CD-pipelinen og gennemgangen af samtlige 10 testværktøjer findes i Bilag~17.3, Figur~\ref{fig:bilag_double_loop_tdd}, Bilag~17.4, Figur~\ref{fig:bilag_katalog_05_cicd}, og Bilag~\ref{sec:bilag_test_tools}).
-=======
-<<<<<<< HEAD
-\subsection{Systematisk teststrategi jf. V-Modellen og Outside-In / Double-Loop BDD/TDD}
-Teststrategien kobler V-Modellens specifikationsfaser direkte til automatiserede testniveauer gennem Outside-In BDD/TDD i en Double-Loop-cyklus, hvor delte Gherkin-kontrakter i \netpath{specs/features/} udgør den ydre BDD-løkke, og isolerede enhedstests driver implementeringen i den indre TDD-løkke (Figur~\ref{fig:v_model} og Tabel~\ref{tab:test_stack}; selve Double-Loop BDD/TDD-cyklussen og den samlede CI/CD-pipeline fremgår i fuld opløsning af Bilag~17.3, Figur~\ref{fig:bilag_double_loop_tdd}, samt Bilag~17.4, Figur~\ref{fig:bilag_katalog_05_cicd}).
-=======
-\subsection{Systematisk teststrategi jf. V-Modellen og Double-Loop BDD/TDD}
-Teststrategien kobler V-Modellens specifikationsfaser direkte til automatiserede testniveauer, hvor delte Gherkin-kontrakter i \netpath{specs/features/} udgør den ydre BDD-løkke, og isolerede enhedstests udgør den indre TDD-løkke (Figur~\ref{fig:v_model} og Tabel~\ref{tab:test_stack}; selve Double-Loop BDD/TDD-cyklussen og den samlede CI/CD-pipeline fremgår i fuld opløsning af Bilag~17.3, Figur~\ref{fig:bilag_double_loop_tdd}, samt Bilag~17.4, Figur~\ref{fig:bilag_katalog_05_cicd}).
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{figure}[H]
 \centering
@@ -1536,15 +1124,7 @@ Teststrategien kobler V-Modellens specifikationsfaser direkte til automatiserede
     \node[hdr] at (6.5, 6.45) {Verifikation \& Validering (Automatiseret Test)};
 
     \node[boxL] (v1) at (-6.5, 5.30) {\textbf{1. Kravanalyse \& User Stories}\\GitHub Projects v2\\\& \netpath{specs/features/}};
-<<<<<<< HEAD
     \node[boxL] (v2) at (-5.9, 3.55) {\textbf{2. System- \& Kontraktdesign}\\Next.js BFF, Keycloak\\\& REST / RFC~7807/9457};
-=======
-<<<<<<< HEAD
-    \node[boxL] (v2) at (-5.9, 3.55) {\textbf{2. System- \& Kontraktdesign}\\Next.js BFF, Keycloak\\\& REST / RFC~7807/9457};
-=======
-    \node[boxL] (v2) at (-5.9, 3.55) {\textbf{2. System- \& Kontraktdesign}\\Next.js BFF, Keycloak\\\& REST / RFC~7807};
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
     \node[boxL] (v3) at (-5.3, 1.80) {\textbf{3. Arkitektur- \& Databasedesign}\\PostgreSQL, MongoDB,\\Redis \& Eclipse JGit};
     \node[boxL] (v4) at (-4.7, 0.05) {\textbf{4. Detaljeret Slice-design}\\\codeid{BaseDomainCore},\\\codeid{BaseWebCore} \& 7 aktive Slices};
 
@@ -1552,11 +1132,7 @@ Teststrategien kobler V-Modellens specifikationsfaser direkte til automatiserede
 
     \node[boxR] (t1) at (6.5, 5.30) {\textbf{9. Accept- \& E2E-Test}\\Cucumber.js + Playwright\\(\cmdtag{@fullstack} / \cmdtag{@ui})};
     \node[boxR] (t2) at (5.9, 3.55) {\textbf{8. System- \& API-Kontrakttest}\\Cucumber-JVM\\+ REST Assured};
-<<<<<<< HEAD
     \node[boxR] (t3) at (5.3, 1.80) {\textbf{7. Integrationstest}\\Spring Context, H2,\\Testcontainers PG16 \& JGit};
-=======
-    \node[boxR] (t3) at (5.3, 1.80) {\textbf{7. Integrationstest}\\Spring Context, H2\\ \& JGit};
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
     \node[boxR] (t4) at (4.7, 0.05) {\textbf{6. Enhedstest (Inner-Loop TDD)}\\JUnit~5 + Mockito (Java)\\\& Vitest (TS + SDLC)};
 
     \draw[arr] (v1.south) -- (v2.north);
@@ -1578,17 +1154,10 @@ Teststrategien kobler V-Modellens specifikationsfaser direkte til automatiserede
 \label{fig:v_model}
 \end{figure}
 
-<<<<<<< HEAD
 På Figur~\ref{fig:v_model} svarer hvert trin på V-Modellens venstre side direkte til en automatiseret testfase på højre side. Krav og User Stories verificeres end-to-end med Cucumber.js og Playwright, systemkontrakter testes med Cucumber-JVM og REST Assured, database- og JGit-integration testes både hurtigt på H2 og produktionsnært mod en rigtig PostgreSQL~16-container via Testcontainers, mens 2-fils Core og hver Vertical Slice verificeres i bunden af isolerede JUnit~5- og Vitest-enhedstests.
 
 \subsection{Testresultater, \texorpdfstring{100\,\%}{100\%} coverage gates og dokumenterede fejlfund}
 Testpyramiden kombinerer JUnit~5, Mockito, JaCoCo, REST Assured, Cucumber-JVM og H2/Testcontainers på backenden med Vitest, Istanbul, Playwright og Cucumber.js på frontenden (detaljeret oversigt inkl.\ versioner, fordele, ulemper og fravalgte alternativer i Bilag~\ref{sec:bilag_test_tools}, Tabel~\ref{tab:test_stack}). Tabel~\ref{tab:test_results} opsummerer den verificerede test- og coverage-status med tydelig adskillelse mellem In Scope-koden og den samlede CI-suite (inkl.\ Out-of-Scope \codeid{FinanceFeature}). Den lokale Maven-tærskel på \cmdtag{main} (\cmdtag{jacoco:check} $\ge 98\,\%$, i \cmdtag{dev} strammet til $100\,\%$) tillod smidig TDD, mens \cmdtag{sdlc:verify} kræver $100\,\%$ på alle seks JaCoCo- og fire Istanbul-tællere ved \cmdtag{Valid Gate}.
-=======
-På Figur~\ref{fig:v_model} svarer hvert trin på V-Modellens venstre side direkte til en automatiseret testfase beskrevet på højre side. Krav og User Stories verificeres end-to-end med Cucumber.js og Playwright, systemkontrakter testes med Cucumber-JVM og REST Assured, database- og JGit-integration testes med H2, mens 2-fils Core og hver Vertical Slice verificeres i bunden af isolerede JUnit~5- og Vitest-enhedstests.
-
-\subsection{Testarkitektur og vurdering af \texorpdfstring{100\,\%}{100\%} coverage gates}
-Tabel~\ref{tab:test_stack} opsummerer samtlige ti testværktøjer på tværs af backend og frontend, deres rolle i testpyramiden samt de fravalgte alternativer. En uddybende gennemgang af de valgte værktøjer, inkl.\ fordele og ulemper, findes i Bilag~\ref{sec:bilag_test_tools}.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
@@ -1597,40 +1166,19 @@ Tabel~\ref{tab:test_stack} opsummerer samtlige ti testværktøjer på tværs af 
 \toprule
 \textbf{Testlag} & \textbf{Værktøj} & \textbf{Antal / Status} & \textbf{Verificeret resultat \& Coverage} \\
 \midrule
-<<<<<<< HEAD
 Backend Unit, Arkitektur \& PG16 Live & JUnit~5, Mockito, Testcontainers (\codeid{postgres:\allowbreak 16-alpine}) & 64/64 JUnit bestået (live PG16 på 9,37\,s; 0 fejl) & JaCoCo 100,00\,\% In Scope (ekskl.\ \codeid{FinanceFeature}): 104 classes, 16.473 instr., 1.738 branches, 3.347 lines, 1.783 complexity, 914 methods. Samlet: 141 classes, 23.480 instr., 2.006 branches, 4.561 lines = 100\,\%. \\
-=======
-Backend & JUnit Jupiter (5.10.2) & Enhedstests (unit tests i TDD) og JUnit Platform-afvikling integreret med Spring Boot. & Spock \\
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 Backend BDD / API & Cucumber-JVM, REST Assured, H2 & 43/43 bestået; 34 \cmdtag{@ui-only} sprunget over (64 + 77 = 141 i \cmdtag{mvn test}) & 9 domæne- + 1 SDLC-\codeid{.feature}-fil = 77 scenarier; 107/107 eksekverede backend-tests bestået (0 fejl). Live PG16 verificerer GDPR, Timefold 409 og 2-tråds concurrency. \\
 \midrule
 Frontend + SDLC Unit & Vitest + Istanbul & 13/13 filer, 124/124 tests bestået & Istanbul 100,00\,\% (4 tællere): In Scope (25 filer): 17.138 fysiske $\rightarrow$ 2.712 eksekverbare linjer (2.808 branches). Samlet (28 filer inkl.\ \netpath{sdlc/core/}): 23.532 $\rightarrow$ 4.059 linjer = 100\,\%. \\
 \midrule
-<<<<<<< HEAD
 Full-Stack \& Browser E2E & Cucumber.js + Playwright & 73 scenarier i CI (\cmdtag{not @backend-only}); lokal rapport: 3/3 bestået & Verificerer browser- og BFF-flows gennem Traefik, HMAC-SHA256, Keycloak OIDC og Spring Boot; lokal kontraktrapport i \netpath{frontend/reports/cucumber-report.json} bestod 3/3. \\
-=======
-Backend & REST Assured (5.4.0) & Black-box HTTP/API-tests mod backend-endpoints og Keycloak-autentificering. & MockMvc \\
-\midrule
-Backend & Cucumber-JVM (7.18.0) & Gherkin BDD-accepttests (\codeid{.feature}) koblet til REST Assured-steps. & JBehave \\
-\midrule
-Backend & H2 (2.2.224) & Hurtig, deterministisk in-memory SQL-database (\cmdtag{MODE=PostgreSQL}) til integrationstests. & Testcontainers (langsommere opstart) \\
-\midrule
-Frontend & Vitest (4.1.11) & Hurtige enheds- og komponenttests med indbygget mocking direkte i Vite-opsætningen. & Jest \\
-\midrule
-Frontend & Istanbul (4.1.11) & Kodeinstrumentering og 100\,\% coverage gate (4 tællere) for frontend + \netpath{sdlc/core/}. & V8 coverage-motor \\
-\midrule
-Frontend & Playwright (1.64.1) & End-to-End browsertests (Chromium/Firefox/WebKit) med indbygget auto-waiting. & Cypress \\
-\midrule
-Frontend & Cucumber.js (12.9.0) & Delt Gherkin BDD-lag over Playwright-steps med samme acceptkriterier som backend. & Rene Playwright-tests uden BDD \\
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Verificerede test- og dækningsresultater på tværs af backend (In Scope vs.\ samlet), live PostgreSQL~16, frontend, Gherkin BDD og \netpath{sdlc/core/}.}
 \label{tab:test_results}
 \end{table}
 
-<<<<<<< HEAD
 Gennemsigtighed i linjemålingen: Forskellen mellem frontendens 17.138 fysiske og 2.712 eksekverbare linjer skyldes, at Istanbul instrumenterer transpileret JavaScript uden TypeScript-typer, kommentarer, tekstobjekter og multi-linje JSX, mens konditionelle JSX-udtryk tælles i de 2.808 \codeid{branches}.
 
 \paragraph{Dokumenterede test cases, fundne fejl og rettelser.}
@@ -1660,10 +1208,6 @@ TC-04: BFF-spoofing (NFK-03) & Usignerede/udløbne \netpath{X-Auth-*} afvises (\
 Som TC-02 illustrerer, kan 100\,\% dækning i \codeid{JournalGitService} opnås uden indholdskontrol, hvilket skaber falsk testtryghed. Under HITL~3 blev suiterne derfor forankret i eksplicitte negative assertions (ingen fortrolige noter til klient, ingen \cmdtag{Klinik Booking}-commits til terapeut, øjeblikkelig tømning ved \cmdtag{REVOKED}). Samtidig gav 100\,\% på alle ti tællere høj tryghed under Sprint~5-refaktoreringen, men krævede trivielle tests på enkle entiteter og ekstra AI-tokens uden direkte forretningsværdi; i kommerciel drift vil 80 til 95\,\% kombineret med fokuserede BDD- og integrationstests typisk være mere balanceret.
 
 \paragraph{Delkonklusion.} Den V-Model-forankrede teststrategi dokumenterer systematisk verifikation fra enheds- og sikkerhedstests til live PostgreSQL~16 og E2E. De afdækkede fejl i Tabel~\ref{tab:test_defects} bekræfter, at automatiseret test først skaber reel sikkerhed, når den kombineres med negative assertions og kritisk menneskelig gennemgang.
-=======
-\paragraph{Kritisk refleksion over 100\,\% coverage gates.}
-Valget af 100\,\% testdækning på alle seks JaCoCo-tællere og fire Istanbul-tællere gav en meget stærk sikkerhed under den store refaktorering til 2-fils Core og Vertical Slices, men indebar også en tydelig omkostning. For at nå de sidste procentpoint måtte der skrives trivielle tests (bl.a.\ på simple entiteter og hjælpeklasser), hvilket forbrugte ekstra tokens i AI-sparringen og udviklingstid uden direkte forretningsværdi for Product Owner. I en kommerciel driftskontekst vil en realistisk grænse derfor typisk ligge på 80--95\,\% kombineret med fokuserede BDD- og integrationstests på forretningskritiske flows.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 % ----------------------------------------------------------------------------
 % KAPITEL 10: EVALUERING OG KONKLUSION PÅ PRODUKTDELEN
@@ -1673,26 +1217,9 @@ Valget af 100\,\% testdækning på alle seks JaCoCo-tællere og fire Istanbul-t�
 \subsection{Opfyldelse af behov og krav}
 Alle funktionelle (FK-01 til FK-08) og non-funktionelle krav (NFK-01 til NFK-08) er verificeret op mod forretningsmålene i Tabel~\ref{tab:forretningsmaal}:
 \begin{itemize}[noitemsep]
-<<<<<<< HEAD
     \item Økonomiske mål: 2-fils Core, Vertical Slices med 1:1 symmetri (opsplittet i \codeid{clinic/} og \netpath{appointment/}), 100\,\% testdækning og 5-sproget MongoDB-i18n letter onboarding og skalering.
     \item Operationelle mål: Tre adskilte repositories eliminerer tværgående merge-konflikter, mens \codeid{ReentrantLock}-sikret Eclipse JGit giver fuld diff- og revisionssporbarhed.
     \item Kundemæssige mål: HMAC-SHA256 BFF, Keycloak OIDC uden lokal \codeid{password}-kolonne, \cmdtag{ROLE\_ADMIN}-lås, serverside GDPR-filtrering, \codeid{HandshakePort}-styret PCL-5, TOCTOU-sikret Timefold-booking ($\le 120\,\mathrm{ms}$) og live PG16 Testcontainers beskytter helbredsdata i dybden.
-=======
-    \item Eliminerede merge-konflikter og hurtig fejlfinding.
-    \newline
-    Opdelingen i tre repositories samt syv aktive indkapslede Vertical Slices med 1:1 full-stack symmetri sikrer overskuelighed for nye udviklere, idet 100\,\%-testsuiten straks udpeger præcis hvilken slice og linje, der rammes ved en regression.
-    \item Praktisk værdiskabelse af mit abstrakte Java CRUD-projekt.
-    \newline
-<<<<<<< HEAD
-    Videreudviklingen af mit abstrakte Java CRUD-projekt til den konsoliderede 2-fils Core (\codeid{BaseDomainCore} og \codeid{BaseWebCore}) har samlet transaktionsstyring, paginering og RFC~7807/9457 \codeid{ProblemDetail}-fejlhåndtering ét sted uden web-lækage i domænelaget.
-    \item Zero-Trust, Defense-in-Depth og GDPR-sikkerhed.
-=======
-    Videreudviklingen af mit generiske Java CRUD-studieprojekt til den rene 2-fils Core (\codeid{BaseDomainCore} og \codeid{BaseWebCore}) har samlet transaktionsstyring, paginering og RFC~7807 fejlhåndtering ét sted uden web-lækage i domænelaget.
-    \item Defense-in-Depth og GDPR-sikkerhed.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-    \newline
-    Kombinationen af Traefik v3.1, Keycloak OIDC på isoleret netværk, read-only Docker Secrets, Dual-App isolering og Eclipse JGit SHA-1-revisionsspor beskytter klientens sundhedsdata og giver fuld samtykkekontrol.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \end{itemize}
 
 \subsection{Kritisk vurdering af teknisk gæld, virksomhedsfit og videreudvikling}
@@ -1748,39 +1275,8 @@ Figur~\ref{fig:boehm_turner} placerer EduJournal på Boehm \& Turners fem akser 
 \label{fig:boehm_turner}
 \end{figure}
 
-<<<<<<< HEAD
 \paragraph{Bevidst valg om at gå ud over skolebænken: undersøgelse af SoC og Information Hiding.}
 Et afgørende projektkarakteristikum har været valget om at undersøge ``Separation of Concerns'' \cite{dijkstra1974}, David Parnas' ``Information Hiding'' \cite{parnas1972}, Clean Architecture-principper \cite{martin2017} og Vertical Slice Architecture \cite{bogard2018} i praksis frem for blot at gentage uddannelsens klassiske MVC- og CRUD-mønster, hvilket samtidig skærpede risikoprofilen.
-=======
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{P{3.0cm} Y Y}
-\toprule
-\textbf{Dimension} & \textbf{Vurdering for EduJournal} & \textbf{Metodisk implikation} \\
-\midrule
-Size \& Culture & Én udvikler (Solo) med høj autonomi, støttet af agentisk AI som sparringspartner og fokus på eksekverbar kvalitet. & Minimalt kommunikationsoverhead; taler for en letvægts agil metode uden mødebureaukrati, men med stram egenkontrol. \\
-\midrule
-Dynamism & Høj kravdynamik under udbygning af Vertical Slices, samtykkeregler og JGit-filtre. & Kræver korte iterative 1-uges sprints og løbende re-estimering frem for en fastlåst vandfaldsmodel. \\
-\midrule
-Personnel & Solidt Java/OOP-studiefundament kombineret med bevidst valg om at gå ud over pensum (JGit, Timefold Solver, Next.js BFF, Vertical Slices) med AI-støtte. & Kendt base-arkitektur frigør kapacitet til tekniske spikes, men kræver disciplineret kodegennemgang (Human-in-the-Loop). \\
-\midrule
-<<<<<<< HEAD
-Criticality & Følsomme klientjournaler (GDPR art.~9) og streng rolle- og samtykkeadskillelse. & Kræver automatiserede kvalitets-gates (BDD/TDD, 100\,\% JaCoCo/Istanbul, \codeid{<RoleGuard />} og Docker Secrets). \\
-=======
-Criticality & Følsomme sundhedsjournaler (GDPR art.~9) og streng rolle- og samtykkeadskillelse. & Kræver automatiserede kvalitets-gates (BDD/TDD, 100\,\% JaCoCo/Istanbul, \codeid{<RoleGuard />} og Docker Secrets). \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\midrule
-Opgavetype \& Tidshorisont & Nyudvikling, arkitektonisk undersøgelse og konsolidering over 5 ugers sprints (parallelt med rapportskrivning mod 5.~januar 2027). & Kræver skarp prioritering, eksplicit risikostyring og løbende estimatopfølgning for at sikre et færdigt inkrement pr.\ sprint. \\
-\bottomrule
-\end{tabularx}
-\caption{Analyse af projektkarakteristika jf.\ Boehm \& Turner \cite{boehm2003}.}
-\label{tab:boehm_turner_table}
-\end{table}
-
-\paragraph{Bevidst valg om at gå ud over skolebænken: undersøgelse af SoC og Information Hiding.}
-Et afgørende projektkarakteristikum i EduJournal har været mit bevidste valg om at bruge hovedopgaven til at gå ud over datamatikeruddannelsens standardpensum. Hvor undervisningen primært fokuserer på klassisk MVC og lagdelt CRUD-arkitektur, oplevede jeg under praktikken i case-virksomheden, hvor hurtigt en AI-genereret monolit uden klare modulgrænser kollapser i stærk kobling og merge-konflikter. Jeg satte derfor som et eksplicit undersøgelses- og læringsmål i projektet at afprøve, hvad ``Separation of Concerns'' (SoC) \cite{fowler2002}, David Parnas' princip om ``Information Hiding'' \cite{parnas1972} (gennem \codeid{package-private}-synlighed og smalle \codeid{Port}-interfaces), Clean Architecture \cite{martin2017} og Vertical Slice Architecture \cite{bogard2018} reelt indebærer i en full-stack kodebase. Ved at koble mit abstrakte Java CRUD-projekt med AI-assisteret sparring kunne jeg undersøge disse principper i praksis frem for blot teoretisk. Dog øgede det samtidig projektets tekniske og metodiske risikoprofil, som adresseres nedenfor.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \subsection{Risikoanalyse og afbødende tiltag}
 Tabel~\ref{tab:risk_matrix} opsummerer de seks væsentligste risici, der har formet de efterfølgende metode- og procesvalg.
@@ -1792,33 +1288,15 @@ Tabel~\ref{tab:risk_matrix} opsummerer de seks væsentligste risici, der har for
 \toprule
 \textbf{Risiko} & \textbf{S / K} & \textbf{Konkret risiko i EduJournal} & \textbf{Afbødende tiltag} \\
 \midrule
-<<<<<<< HEAD
 R1: Falsk testtryghed & Høj / Høj & AI skriver overfladiske tests blot for at nå coverage gates. & HITL-godkendelse af Gherkin og review af negative assertions. \\
-=======
-<<<<<<< HEAD
-R1: Falsk testtryghed fra AI & Høj / Høj & AI genererer hurtigt valide enhedstests eller tester trivielle getters for at tilfredsstille coverage gates uden at fange reelle domænefejl. & Indførelse af ``Human-in-the-Loop'' (HITL) i BDD/TDD: menneskelig godkendelse af Gherkin-scenarier i \netpath{specs/features/} og manuelt review af test-assertions. \\
-=======
-R1: Falsk testtryghed fra AI & Høj / Høj & AI genererer hurtigt valide unit-tests eller tester trivielle getters for at tilfredsstille coverage gates uden at fange reelle domænefejl. & Indførelse af ``Human-in-the-Loop'' (HITL) i BDD/TDD: menneskelig godkendelse af Gherkin-scenarier i \netpath{specs/features/} og manuelt review af test-assertions. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 R2: Over-engineering & Høj / Mid. & AI gør det for let at tilføje tunge lag og store filer mod Simple Design. & Skarp scope-afgrænsning, 1-uges sprints og gældsevaluering. \\
 \midrule
 R3: Miljøfejl & Høj / Høj & Fejl i Docker Secrets, Traefik, OIDC eller CI bremser AI. & Korte spikes, 3 adskilte repos, healthchecks og estimatbuffer. \\
 \midrule
-<<<<<<< HEAD
 R4: Tidspres (solo) & Mid. / Høj & Én udvikler dækker kode, test og rapport mod fast frist 5.\ jan. & Scrum for One, Story Points og faste kode-/rapportdage. \\
 \midrule
 R5: GDPR-brud & Lav / Krit. & Læk af fortrolige noter, manglende JWT eller secrets i Git. & Read-only Docker Secrets, \codeid{<RoleGuard />}, \codeid{HandshakePort}, privatlivstests. \\
-=======
-R4: Solo-udvikler, scope-skred \& tidspres & Middel / Høj & Én udvikler skal dække både arkitektur, full-stack kode, test og rapport mod fast afleveringsfrist den 5.\ januar 2027. & Scrum for One med faste 1-uges sprints, løbende Story Point-opfølgning og faste udviklings- vs.\ rapportdage op mod vejledermøder. \\
-\midrule
-<<<<<<< HEAD
-R5: GDPR- og sikkerhedsbrud & Lav / Kritisk & Lækage af fortrolige terapeutnoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}), manglende JWT-validering eller adgangskoder i Git. & Read-only Docker Secrets (\netpath{/run/secrets/}), Zero-Trust Dual-App med \codeid{<RoleGuard />}, smalle \codeid{Port}-interfaces (\codeid{HandshakePort}) samt automatiserede privatlivstests. \\
-=======
-R5: GDPR- og sikkerhedsbrud & Lav / Kritisk & Lækage af fortrolige terapeutnoter (\cmdtag{INTERNAL\_MEDICAL\_NOTES}), manglende JWT-validering eller adgangskoder i Git. & Read-only Docker Secrets (\netpath{/run/secrets/}), Zero-Trust Dual-App med \codeid{<RoleGuard />}, \codeid{HandshakePort}-kontrakter samt automatiserede privatlivstests. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 R6: Tab af ejerskab & Mid. / Høj & Hurtig AI-kodning kan udvande egen arkitekturforståelse. & Navigator-rolle, manuelt PR-review, diagrammer og hardware-GPG-signering af kode-commits. \\
 \bottomrule
@@ -1836,58 +1314,7 @@ R6: Tab af ejerskab & Mid. / Høj & Hurtig AI-kodning kan udvande egen arkitektu
 Dette kapitel afvejer relevante udviklingsmetoder op mod projektets karakteristika, begrunder valg og fravalg af teknikker fra Scrum og XP og dokumenterer det automatiserede Outside-In BDD/TDD-workflow med Human-in-the-Loop og Docs-as-Code.
 
 \subsection{Metodevalg, automatisering af udviklingsflowet og AI's rolle}
-<<<<<<< HEAD
 Med afsæt i Boehm \& Turner-analysen (Kapitel~11) sammenligner Tabel~\ref{tab:method_alternatives} fire relevante metodetilgange i forhold til EduJournals solokontekst, høje kravdynamik og datakritikalitet.
-=======
-
-En plandrevet vandfaldsmodel blev fravalgt pga.\ den høje kravdynamik, og ren Kanban uden faste sprint-rammer blev fravalgt for at undgå tidsskred mod afleveringsfristen. I stedet valgtes Scrum for One \cite{schwaber2020} med 1-uges sprints kombineret med tekniske praksisser fra Extreme Programming (XP) \cite{beck2004} (Tabel~\ref{tab:scrum_xp_choices}).
-
-\paragraph{Automatisering af udviklingsflowet som procesteknik.}
-For en solo-udvikler på tværs af tre adskilte repositories (\netpath{api}, \netpath{backend} og \netpath{frontend}) udgør manuel projektadministration og manuelle testkørsler en direkte risiko for tilstandsdrift og menneskelige forglemmelser. Derfor valgte jeg automatisering af udviklingsflowet som en bærende procesteknik gennem det Generiske GitHub SDLC-Framework (\netpath{sdlc/core/}, konfigureret deklarativt i \codeid{sdlc.config.json}; se Bilag~17.3, Figur~\ref{fig:bilag_generic_sdlc}, og den samlede CI/CD-pipeline i Bilag~17.4, Figur~\ref{fig:bilag_katalog_05_cicd}). Flowet automatiserer fire centrale overgange:
-\begin{enumerate}[noitemsep]
-    \item \textbf{Krav-til-branch-automatisering.} \newline Oprettelse af et GitHub Issue udløser \codeid{sdlc-issue-sync.yml}, som automatisk opretter en træ-isomorf feature-branch fra \cmdtag{dev} og knytter en delt Gherkin \codeid{.feature}-kontrakt i \netpath{specs/features/}.
-    \item \textbf{Commit-drevet board-synkronisering.} \newline Daglige commits opdaterer automatisk kortets status på GitHub Projects~v2-boardet via commit-tags i \codeid{sdlc-commit-sync.yml} (f.eks.\ \cmdtag{\#spec-ready}, \cmdtag{\#bdd}, \cmdtag{\#tdd}), hvilket eliminerer manuel flytning af kort.
-<<<<<<< HEAD
-    \item \textbf{Automatiserede kvalitets- og coverage gates.} \newline Ved Pull Request afvikler CI-pipelinen automatisk JUnit~5, Cucumber-JVM, Vitest, Cucumber.js/Playwright samt 100\,\% testdækning i JaCoCo og Istanbul.
-    \item \textbf{Kontrolleret lukning og image-publicering.} \newline Kun valid CI kombineret med merge til \cmdtag{dev} via \codeid{sdlc-verify-and-sync.yml} må flytte et kort til \cmdtag{Done} og udløse GHCR \cmdtag{:dev}-staging, mens kontrolleret SHA-256 digest-promovering til \cmdtag{main} publicerer release-imaget og markerer opgaven som \cmdtag{Released}.
-=======
-    \item \textbf{Automatiserede kvalitets- og coverage-gates.} \newline Ved Pull Request afvikler CI-pipelinen automatisk JUnit~5, Cucumber-JVM, Vitest, Cucumber.js/Playwright samt 100\,\% dækningskontrol i JaCoCo og Istanbul.
-    \item \textbf{Kontrolleret lukning og image-publicering.} \newline Kun valid CI kombineret med merge til \cmdtag{main} via \codeid{sdlc-verify-and-sync.yml} må flytte et kort til ``Done'' og lukke issuet, samtidig med at opdaterede container-images bygges og publiceres til GHCR.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\end{enumerate}
-
-\paragraph{Forskellen på min udviklingsmetode før og efter AI.}
-Inddragelsen af agentisk AI (Google Antigravity) i overensstemmelse med Erhvervsakademi Københavns retningslinjer \cite{ek_genai_rammer2024} har ændret tyngdepunktet i min udviklingsmetode. I traditionelle studieprojekter uden AI gik hovedparten af tiden med at skrive syntaks, opsætte boilerplate og fejlfinde kompileringsfejl, hvorefter test og dokumentation ofte blev presset til sidst. Med AI vendte den dynamik på hovedet: selve kodeproduktionen blev hurtig, men risikoen for uønsket kobling, over-abstraktion og subtile fejl steg tilsvarende (R1 og R2 i Tabel~\ref{tab:risk_matrix}). Netop samspillet mellem \textbf{AI-støttet udvikling} og \textbf{automatisering af udviklingsflowet} blev derfor afgørende: arkitekturgrænser (\codeid{package-private} Vertical Slices og 2-fils Core), delte Gherkin-kontrakter, automatiserede CI-gates og ``Human-in-the-Loop''-gennemgang fungerede som de objektive guardrails, der manglede i case-virksomhedens oprindelige Lovable-prototype.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{P{3.8cm} P{2.4cm} Y}
-\toprule
-\textbf{Teknik / Ceremoni} & \textbf{Status} & \textbf{Faglig begrundelse} \\
-\midrule
-Automatisering af udviklingsflow (GitHub Projects v2, Issues \& Actions) & Tilvalgt \& Videreudviklet & Efter Taiga-afprøvning i Sprint~1--2 valgte jeg fuld SDLC-automatisering via \netpath{sdlc/core/}, \codeid{sdlc-issue-sync.yml}, \codeid{sdlc-commit-sync.yml} og \codeid{sdlc-verify-and-sync.yml} (Bilag~17.3, Figur~\ref{fig:bilag_generic_sdlc}), så krav, branches, board-status og CI-gates holdes 100\,\% synkrone uden manuel dobbeltadministration. \\
-\midrule
-Kontrolleret brug af AI (Google Antigravity + HITL) & Tilvalgt (Teknik) & Anvendes struktureret som XP ``Driver'' og sparringspartner inden for faste arkitektur- og Gherkin-rammer, hvor al AI-genereret kode kræver manuel godkendelse og valid CI før merge. \\
-\midrule
-DoR \& DoD (100\,\% Gate) & Tilvalgt & Sikrer klare Gherkin-acceptkriterier før opstart (``Spec Ready'', Bilag~17.1) og 100\,\% JaCoCo/Istanbul-dækning før lukning (``Done'', uddybet i Bilag~\ref{sec:bilag_test_tools}). \\
-\midrule
-1-uges Sprints & Tilpasset & Korte 1-uges sprints giver skarp fremdrift og løbende synkronisering mellem kode, diagrammer og rapport. \\
-\midrule
-Daily Scrum \& Planning Poker & Fravalgt & Uden værdi for én udvikler; erstattet af automatiseret GitHub Projects-synk via \cmdtag{sdlc:verify} og løbende egen-estimering. \\
-\midrule
-XP: Pair Programming (m.\ AI), BDD/TDD \& Refactoring & Tilvalgt \& Tilpasset & Delt Gherkin-BDD \cite{smart2023} sikrer, at det rigtige bygges; TDD (JUnit/Vitest) sikrer, at det bygges rigtigt (Bilag~17.3, Figur~\ref{fig:bilag_double_loop_tdd}), mens AI indgår som ``Driver'' i en tilpasset XP Pair Programming-praksis \cite{beck2004}. \\
-\midrule
-Docs-as-Code \& Living Documentation & Tilvalgt & Versionsstyrede Mermaid-, PlantUML-, D2/C4-, Markmap- og AsciiFlow-diagrammer i Git (\netpath{docs/diagrams/}, \netpath{docs/mindmaps/}, \netpath{infrastructure/diagrams/}) samt auto-genererede live kode-diagrammer og Gherkin-kontrakter (Bilag~17.1--17.5) fastholder opdateret teknisk dokumentation til onboarding, arkitektur-review og fejlfinding. \\
-\bottomrule
-\end{tabularx}
-\caption{Tilvalgte, tilpassede og fravalgte procesteknikker fra Scrum, XP, AI-styring og SDLC-automatisering.}
-\label{tab:scrum_xp_choices}
-\end{table}
-
-\subsection{Extreme Programming (XP) og konkrete teknikker til brugen af AI}
-Mens Scrum giver projektets ydre rytme (sprint-rammer, backlog og prioritering), leverer Extreme Programming (XP) \cite{beck2004} de tekniske ingeniørpraksisser, som skal bære den høje datakritikalitet i Boehm \& Turner-profilen. XP hviler på kerneværdierne Feedback, Simplicity, Courage og Communication. I et soloprojekt med agentisk AI giver det særlig faglig mening at analysere, hvordan de enkelte XP-praksisser både styrkes og udfordres (Tabel~\ref{tab:xp_ai_practices}).
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
@@ -1900,17 +1327,9 @@ Vandfaldsmodel & Tydelig faseopdeling og formel dokumentation ved høj kritikali
 \midrule
 Unified Process (RUP) & Iterativ, arkitekturcentreret og risikodrevet, hvilket matcher GDPR-krav og høj kritikalitet. & Tung artefakt- og rollebyrde (Inception til Transition) skaber unødigt bureaukrati for én solo-udvikler. & Fravalgt \\
 \midrule
-<<<<<<< HEAD
 Ren Kanban (m.\ WIP-limits) & Minimal procesoverhead og kontinuerligt flow uden kunstigt mødebureaukrati. & Mangler faste timeboxes og sprint-evalueringer, hvilket øger risikoen for scope creep mod fast afleveringsfrist (R4). & Fravalgt \\
 \midrule
 Scrum for One + XP (Hybrid) & Forener Scrum's faste 1-uges kadence og prioritering \cite{schwaber2020} med XP's tekniske ingeniørpraksisser (TDD, Refactoring, CI) \cite{beck2004}. & Kræver bevidst tilpasning af team-ceremonier og stram selvdisciplin for at modvirke over-engineering (R2). & Valgt \\
-=======
-Refactoring & Tilvalgt & Kontinuerlig refaktorering gjorde det muligt at modne 6-lags ``Package-by-Layer''-strukturen fra mit abstrakte Java CRUD-projekt til en konsolideret 2-fils Core og indkapslede Vertical Slices uden at bryde eksisterende adfærd. \\
-\midrule
-Simple Design & Udfordret / Delvist opfyldt & XP betoner den simpleste løsning, der løser behovet. Her opstod et tydeligt spændingsfelt: 2-fils Core forenklede CRUD-koden markant, men AI gjorde det samtidig for let at tilføje infrastruktur og store filer (f.eks.\ Kafka samt 2.000+ linjers slices), hvilket udfordrede Simple Design. \\
-\midrule
-Continuous Integration \& Small Releases & Tilvalgt & Hyppige commits til feature-branches med automatiseret CI i GitHub Actions og afsluttede, testede ugesprints gav hurtig fejlopdagelse, dog med behov for at adskille hurtige lokale TDD-kørsler fra tunge E2E-/Docker-builds. \\
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Sammenligning af relevante udviklingsmetoder vurderet specifikt i forhold til EduJournal.}
@@ -1920,72 +1339,8 @@ Continuous Integration \& Small Releases & Tilvalgt & Hyppige commits til featur
 \paragraph{Automatisering af udviklingsflowet og AI's rolle.}
 For at undgå tilstandsdrift på tværs af tre repos automatiserer Det Generiske GitHub SDLC-Framework (\netpath{sdlc/core/}, \codeid{sdlc.config.json}; Bilag~17.3 og~17.4) fire overgange: (1)~\codeid{sdlc-issue-\allowbreak sync.yml} opretter feature-branch fra \cmdtag{dev} og knytter Gherkin-kontrakt i \netpath{specs/\allowbreak features/}; (2)~\codeid{sdlc-commit-\allowbreak sync.yml} synkroniserer commit-tags (\cmdtag{\#spec-ready}, \cmdtag{\#bdd}, \cmdtag{\#tdd}) til GitHub Projects~v2; (3)~Pull Requests håndhæver 100\,\% JaCoCo-/Istanbul-gates; og (4)~\codeid{sdlc-verify-\allowbreak and-sync.yml} flytter kort til \cmdtag{Done} ved merge til \cmdtag{dev}, før SHA-256 digest-promovering til \cmdtag{main} markerer \cmdtag{Released}. Med Google Antigravity \cite{google_antigravity2026} skiftede flaskehalsen fra syntaks til arkitekturgrænser, kontrakter, CI-gates og HITL-review (mod R1 og R2).
 
-<<<<<<< HEAD
 \subsection{Valg og fravalg af teknikker fra Scrum, XP og AI-styring}
 Mens Scrum giver projektets ydre rytme, leverer Extreme Programming (XP) \cite{beck2004} de tekniske ingeniørpraksisser (Feedback, Simplicity, Courage, Communication), der bærer den høje datakritikalitet. Tabel~\ref{tab:scrum_xp_choices} samler valg, tilpasning og fravalg af teknikker med fordele og ulemper specifikt for EduJournal.
-=======
-Den vigtigste metodiske erkendelse i arbejdet med XP og AI er dermed, at AI-teknikker først bliver robuste, når de kombineres med automatiserede kvalitets-gates og menneskelig styring i selve BDD/TDD-cyklussen.
-
-\subsection{Sekventielt Outside-In BDD/TDD-workflow med Human-in-the-Loop (HITL)}
-Figur~\ref{fig:feature_workflow} viser det ni-trins lukkede Outside-In BDD/TDD-workflow gennem GitHub SDLC-frameworket, hvor jeg som menneskelig beslutningstager (Human-in-the-Loop, HITL) udgør den kvalitetssikrende instans i alle kritiske overgange:
-<<<<<<< HEAD
-\begin{enumerate}[noitemsep]
-    \item Krav som GitHub Issue med Gherkin-acceptkriterier (samlet i Bilag~17.1) -- HITL-kontrolpunkt~1: Jeg definerer og godkender forretningsregler og afgrænsning, så AI ikke selv gætter domænelogik.
-    \item Automatisk oprettelse af feature-branch fra \cmdtag{dev} og delt \codeid{.feature}-fil (Bilag~17.3, Figur~\ref{fig:bilag_generic_sdlc}).
-    \item Backend fejlende (invalid) BDD via Cucumber-JVM/REST Assured.
-    \item Backend bestået (valid) TDD oven på 2-fils Core (detaljeret i Double-Loop BDD/TDD-cyklussen i Bilag~17.3, Figur~\ref{fig:bilag_double_loop_tdd}) fungerer som HITL-kontrolpunkt~2. Jeg verificerer, at fejlende tests faktisk fejler af den rigtige årsag, og at implementeringen overholder SoC samt Information Hiding (\codeid{package-private}-indkapsling og smalle \codeid{Port}-interfaces).
-    \item 100\,\% JaCoCo-verifikation fungerer som HITL-kontrolpunkt~3. Jeg gennemgår testkvaliteten for at modvirke, at AI blot skriver meningsløse eller trivielle tests for at opnå fuld dækning (R1).
-    \item Frontend fejlende (invalid) BDD via Cucumber.js/Playwright mod samme \codeid{.feature}-kontrakt.
-    \item Frontend bestået (valid) TDD med 100\,\% Istanbul (samtlige testværktøjer er gennemgået i Bilag~\ref{sec:bilag_test_tools}).
-    \item Samlet E2E-tjek.
-    \item Pull Request og \cmdtag{sdlc:verify} i den samlede CI/CD-pipeline (Bilag~17.4, Figur~\ref{fig:bilag_katalog_05_cicd}) fungerer som HITL-kontrolpunkt~4. Endelig manuel kodegennemgang og godkendelse før merge til \cmdtag{dev}, som eksklusivt flytter opgaven til \cmdtag{Done} (hvorefter kontrolleret release-promovering til \cmdtag{main} markerer opgaven som \cmdtag{Released}, mens daglige commits løbende opdaterer boardet via tags som \cmdtag{\#spec-ready}, \cmdtag{\#bdd} og \cmdtag{\#tdd}).
-\end{enumerate}
-=======
-\newline
-(1) Krav som GitHub Issue med Gherkin-acceptkriterier (samlet i Bilag~17.1) HITL-kontrolpunkt~1: Jeg definerer og godkender forretningsregler og afgrænsning, så AI ikke selv gætter domænelogik.
-\newline
-(2) Automatisk oprettelse af feature-branch fra \cmdtag{dev} og delt \codeid{.feature}-fil (Bilag~17.3, Figur~\ref{fig:bilag_generic_sdlc}).
-\newline
-(3) Backend fejlende (invalid) BDD via Cucumber-JVM/REST Assured.
-\newline
-(4) Backend bestået (valid) TDD oven på 2-fils kernen (detaljeret i Double-Loop-cyklussen i Bilag~17.3, Figur~\ref{fig:bilag_double_loop_tdd}) fungerer som HITL-kontrolpunkt~2. Jeg verificerer, at fejlende tests faktisk fejler af den rigtige årsag, og at implementeringen overholder SoC, \codeid{package-private}-indkapsling og smalle Port-kontrakter.
-\newline
-(5) 100\,\% JaCoCo-verifikation fungerer som HITL-kontrolpunkt~3. Jeg gennemgår testkvaliteten for at modvirke, at AI blot skriver meningsløse eller trivielle tests for at opnå fuld dækning (R1).
-\newline
-(6) Frontend fejlende (invalid) BDD via Cucumber.js/Playwright mod samme \codeid{.feature}-kontrakt.
-\newline
-(7) Frontend bestået (valid) TDD med 100\,\% Istanbul (samtlige testværktøjer er gennemgået i Bilag~17.6, Afsnit~\ref{sec:bilag_test_tools}).
-\newline
-(8) Samlet E2E-tjek.
-\newline
-(9) Pull Request og \cmdtag{sdlc:verify} i den samlede CI/CD-pipeline (Bilag~17.4, Figur~\ref{fig:bilag_katalog_05_cicd}) fungerer som HITL-kontrolpunkt~4. Endelig manuel kodegennemgang og godkendelse før merge til \cmdtag{main}, som eksklusivt flytter opgaven til Done (mens daglige commits løbende opdaterer boardet via tags som \cmdtag{\#spec-ready}, \cmdtag{\#bdd} og \cmdtag{\#tdd}).
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-
-\bodyfigure{bdd-tdd-workflow.pdf}{Sekventielt Outside-In BDD/TDD Workflow fra GitHub Projects v2 over Backend og Frontend 100 \% Gates til merge.}{Sekventielt Outside-In BDD/TDD \& SDLC Feature Workflow med 100\,\% coverage gates.}{fig:feature_workflow}
-
-Ved at kombinere automatiserede kvalitets-gates med eksplicitte HITL-kontrolpunkter sikres det, at BDD/TDD ikke blot bliver et mekanisk validt flueben, men en reel validering af domæneadfærd og arkitekturkvalitet. En automatiseret test kan kun bevise konsistens mellem test og kode, hvorimod kun mennesket i løkken kan vurdere, om testen afspejler det rigtige kliniske krav, om sikkerhedsgrænserne er tænkt rigtigt, og om designet forbliver vedligeholdelsesvenligt.
-
-\subsection{Diagrammer og bilag som teknisk Living Documentation (Docs-as-Code)}
-En central erfaring fra praktikopholdet i case-virksomheden var videnstab ved praktikantskifte som følge af manglende arkitektur- og domænedokumentation (Kapitel~3.1). For at undgå statiske tegninger, der hurtigt forældes i forhold til kodebasen, er dokumentationen i EduJournal tilrettelagt efter ``Docs-as-Code''-princippet.
-
-<<<<<<< HEAD
-Samtlige diagrammer vedligeholdes som versionsstyret kildekode i Git — Mermaid-, PlantUML-, D2/C4- og AsciiFlow-diagrammer samt interaktive Markmap-mindmaps (\netpath{docs/\allowbreak diagrams/}, \netpath{docs/\allowbreak mindmaps/}, \netpath{infrastructure/\allowbreak diagrams/} og \codeid{HOVEDOPGAVE\_\allowbreak DIAGRAMMER.md}) — eksporteres automatisk til skalerbare vektor-PDF'er i rapport og bilag via \cmdtag{npm run diagrams:pdf} og udstilles samlet i den interaktive Docs-as-Code-portal på GitHub Pages (\href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/}}, i alt 53 visninger med Pan \& Zoom, kildekodevisning samt en kontekstuel \textit{Relateret på GitHub}-dropdown direkte til den tilhørende Java-, TypeScript-, Gherkin- eller workflow-fil).
-
-Værktøjsvalget følger en bevidst adskillelse mellem statisk rapport-PDF og interaktiv Living Documentation, opsummeret i Tabel~\ref{tab:docs_as_code_tools}. Ud over de indlejrede vektor-PDF'er i rapporten (afgrænset strengt til de 7 aktive slices i rapportens scope) rummer portalen fire supplerende dokumentationslag, som genereres og valideres automatisk i CI (\codeid{deploy-diagrams-pages.yml} inkl.\ syntakstjek og headless Chromium smoke-tests):
-\begin{itemize}[noitemsep]
-    \item \textbf{Interaktiv OpenAPI~3.0.1 Reference (\href{\diagramviewerurl\#openapi-reference}{OpenAPI Explorer}):} Genereres direkte fra den deterministiske Spring Boot-kontrakt (\codeid{OpenApiExportTest} $\rightarrow$ \netpath{specs/\allowbreak openapi/\allowbreak openapi.json}, 74 paths / 102 operationer / 75 DTO-skemaer), publiceres som \netpath{/openapi.json} og linkes direkte ind på hvert GitHub Projects~v2-kort via feltet \codeid{Docs \& OpenAPI}.
-    \item \textbf{Interaktive Markmap-mindmaps (kun portal):} Foldbare overblikstræer over \href{\diagramviewerurl\#markmap-edujournal-architecture-map}{platformarkitektur \& tech stack}, \href{\diagramviewerurl\#markmap-vertical-slices-map}{Vertical Slices}, \href{\diagramviewerurl\#markmap-sdlc-governance-map}{GitHub SDLC \& quality gates}, \href{\diagramviewerurl\#markmap-traceability-exam-map}{krav-til-release sporbarhed (FK/NFK $\rightarrow$ Slice $\rightarrow$ Gate $\rightarrow$ Release)} samt et auto-genereret \href{\diagramviewerurl\#markmap-generated-codebase-map}{live codebase-træ}. Markmap holdes bevidst ude af den statiske print-PDF, da værdien ligger i interaktiv foldning ved onboarding og mundtligt forsvar.
-=======
-Samtlige diagrammer vedligeholdes som versionsstyret kildekode i Git — Mermaid-, PlantUML-, D2/C4- og AsciiFlow-diagrammer samt interaktive Markmap-mindmaps (\netpath{docs/\allowbreak diagrams/}, \netpath{docs/\allowbreak mindmaps/}, \netpath{infrastructure/\allowbreak diagrams/} og \codeid{HOVEDOPGAVE\_\allowbreak DIAGRAMMER.md}) — eksporteres automatisk til skalerbare vektor-PDF'er i rapport og bilag via \cmdtag{npm run diagrams:pdf} og udstilles samlet i den interaktive GitHub Pages-portal (\href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/}}, i alt 52 visninger med Pan \& Zoom, kildekodevisning samt en kontekstuel \textit{Relateret på GitHub}-dropdown direkte til den tilhørende Java-, TypeScript-, Gherkin- eller workflow-fil).
-
-Værktøjsvalget følger en bevidst adskillelse mellem statisk rapport-PDF og interaktiv Living Documentation, opsummeret i Tabel~\ref{tab:docs_as_code_tools}. Ud over de indlejrede vektor-PDF'er i rapporten (afgrænset strengt til de 7 aktive slices i rapportens scope) rummer portalen tre supplerende dokumentationslag, som genereres og valideres automatisk i CI (\codeid{deploy-diagrams-pages.yml} inkl.\ syntakstjek og headless Chromium smoke-tests):
-\begin{itemize}[noitemsep]
-    \item \textbf{Interaktive Markmap-mindmaps (kun portal):} Foldbare overblikstræer over \href{\diagramviewerurl\#markmap-edujournal-architecture-map}{platformarkitektur \& tech stack}, \href{\diagramviewerurl\#markmap-vertical-slices-map}{Vertical Feature Slices}, \href{\diagramviewerurl\#markmap-sdlc-governance-map}{GitHub SDLC \& quality gates}, \href{\diagramviewerurl\#markmap-traceability-exam-map}{krav-til-release sporbarhed (FK/NFK $\rightarrow$ Slice $\rightarrow$ Gate $\rightarrow$ Release)} samt et auto-genereret \href{\diagramviewerurl\#markmap-generated-codebase-map}{live codebase-træ}. Markmap holdes bevidst ude af den statiske print-PDF, da værdien ligger i interaktiv foldning ved onboarding og mundtligt forsvar.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-    \item \textbf{AsciiFlow ren-tekst-arkitektur (\codeid{README.md} \& portal):} Kompakte tekstdiagrammer for \href{\diagramviewerurl\#ascii-zero-trust-request-flow}{Zero-Trust request- og netværksflow} samt \href{\diagramviewerurl\#ascii-git-ghcr-release-flow}{SDLC branch- og GHCR release-pipeline}, som er direkte læsbare i IDE, terminal, Git-diffs og AI-kontekst uden ekstern billedmotor, mens rapportens trykte figurer forbliver ren vektorgrafik.
-    \item \textbf{Auto-genererede live kode-diagrammer:} Udtrækkes direkte fra kildekoden i \netpath{backend} og \netpath{frontend} som \href{\diagramviewerurl\#autogen-backend-classes}{Live Backend Klassediagram (Java~17, Mermaid}/\href{\diagramviewerurl\#autogen-backend-classes-puml}{PlantUML)} og \href{\diagramviewerurl\#autogen-frontend-architecture}{Live Frontend Slice-Arkitektur (TypeScript)}, så den rå kodebase (inkl.\ det eksperimentelle \codeid{FinanceFeature}-udkast uden for rapportens scope) altid kan inspiceres direkte uden manuel synkronisering.
-\end{itemize}
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
@@ -1998,7 +1353,6 @@ GitHub SDLC-automatisering & Tilvalgt \& Videreudviklet & Fjernede tilstandsdrif
 \midrule
 XP Pair Programming (AI) \& HITL & Tilpasset m.\ AI & Jeg fungerede som Navigator (arkitektur, SoC, Gherkin, PR-godkendelse) og Google Antigravity som Driver (kode, tests, refaktorering); gav høj kadence mod øget review- og tokenbyrde. \\
 \midrule
-<<<<<<< HEAD
 XP Test-First, BDD/TDD \& DoR/DoD (100\,\%) & Tilvalgt (Kerne) & Gherkin-BDD \cite{smart2023} og TDD gav mod (``Courage'') til Sprint~5-refaktoreringen (Figur~\ref{fig:bilag_double_loop_tdd}); ulempen er trivielle dækningstests og risiko for svage AI-assertions uden HITL. \\
 \midrule
 XP Refactoring \& Simple Design & Tilvalgt / Udfordret & Kontinuerlig refaktorering \cite{fowler2018} modnede 6-lags Package-by-Layer til 2-fils Core, men AI udfordrede Simple Design ved at sænke friktionen for tung infrastruktur og 2.000+ linjers filer. \\
@@ -2008,40 +1362,13 @@ XP Refactoring \& Simple Design & Tilvalgt / Udfordret & Kontinuerlig refaktorer
 Daily Scrum, Planning Poker \& PO-reviews & Fravalgt / Begrænset & Daily Scrum og Planning Poker mangler værdi for én udvikler; fravær af faste Sprint Reviews med PO svækkede dog tidlig brugerfeedback. \\
 \midrule
 Docs-as-Code \& Living Documentation & Tilvalgt & Versionsstyrede diagrammer og OpenAPI SSOT modvirker videnstab ved praktikantskifte; ulempen er løbende render-vedligehold. \\
-=======
-Markmap & Interaktive, foldbare arkitektur-, SDLC- og sporbarhedstræer & Giver hurtigt top-down overblik ved onboarding og mundtligt forsvar; bevidst udeladt fra statisk print-PDF. & Kun Docs-as-Code-portalen \\
-\midrule
-<<<<<<< HEAD
-AsciiFlow & Kompakte flowoversigter i ren UTF-8 tekst & 100\,\% læsbart i IDE, terminal, Git-diffs, \codeid{README.md} og AI-kontekst uden renderer; erstatter ikke trykt vektorgrafik. & \codeid{README.md} \& Docs-as-Code-portalen \\
-\midrule
-OpenAPI~3.0.1 Reference & Interaktiv API-kontrakt (74 paths / 102 ops / 75 DTO-skemaer) & Eksporteres deterministisk fra Spring Boot (\codeid{OpenApiExportTest}) og synkroniseres automatisk til TypeScript-typer, GitHub Projects~v2 (\codeid{Docs \& OpenAPI}) og portalens \href{\diagramviewerurl\#openapi-reference}{OpenAPI Explorer}. & Docs-as-Code-portalen (\netpath{/openapi.json}) \& GitHub Projects~v2 \\
-=======
-AsciiFlow & Kompakte flowoversigter i ren UTF-8 tekst & 100\,\% læsbart i IDE, terminal, Git-diffs, \codeid{README.md} og AI-kontekst uden renderer; erstatter ikke trykt vektorgrafik. & \codeid{README.md} \& GitHub Pages \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Tilvalgte, tilpassede og fravalgte teknikker fra Scrum \cite{schwaber2020}, XP \cite{beck2004}, AI-styring og SDLC-automatisering.}
 \label{tab:scrum_xp_choices}
 \end{table}
 
-<<<<<<< HEAD
 \paragraph{Fire faste AI-arbejdsteknikker.} Arkitekturkontrollen i samspillet med Google Antigravity blev fastholdt gennem: (1)~kontraktdrevet kontekststyring ud fra \netpath{specs/features/} og 2-fils Core; (2)~afgrænsede arbejdspakker pr.\ slice; (3)~skarp rolleafgrænsning, hvor domæneregler, sikkerhed, commits og merges udelukkende lå hos mig; og (4)~manuel infrastruktur-fejlfinding via log-analyse og korte spikes ved miljøfejl.
-=======
-I den daglige udviklings- og vedligeholdelsespraksis tjener bilagene (Bilag~17.1--17.7) fire konkrete tekniske dokumentationsformål:
-\begin{itemize}[noitemsep]
-    \item \textbf{Onboarding af nye udviklere:} Nye udviklere kan orientere sig oppefra og ned i kodebasen uden mundtlig overlevering ved først at kigge på det samlede backend- og frontend-arkitekturoverblik i Bilag~17.2 (Figur~\ref{fig:bilag_backend_class}--\ref{fig:bilag_frontend_class}) og 1:1 full-stack symmetrien i Bilag~17.3 (Figur~\ref{fig:bilag_core_and_slice}--\ref{fig:bilag_fullstack_symmetry}), og dernæst direkte ned i det relevante domænes Vertical Slice-swimlane (Bilag~17.2, Figur~\ref{fig:bilag_swimlane_appointment}--\ref{fig:bilag_swimlane_user}) samt de eksekverbare Gherkin-acceptkriterier i Bilag~17.1.
-<<<<<<< HEAD
-    \item \textbf{Arkitektur-review og håndhævelse af Information Hiding:} Klassediagrammerne for den konsoliderede 2-fils Core og 1:1 full-stack symmetrien (Bilag~17.3, Figur~\ref{fig:bilag_core_and_slice}, og Bilag~17.5, Figur~\ref{fig:bilag_katalog_09_class_sym}) samt Dual-App RBAC-arkitekturen (Bilag~17.5, Figur~\ref{fig:bilag_katalog_24_dual_app}) anvendes som teknisk reference ved Pull Requests. Dermed kan udviklere hurtigt verificere, at nye features overholder Information Hiding (\codeid{package-private}-indkapsling og smalle \codeid{Port}-interfaces) samt Clean Architectures indadrettede afhængighedsregel.
-    \item \textbf{Fejlfinding på tværs af Vertical Slices og lag:} Når fejl krydser grænserne mellem browser, Next.js BFF, Keycloak JWT, Spring Boot og persistenslag, fungerer det tværgående swimlane-aktivitetsdiagram (Bilag~17.2, Figur~\ref{fig:activity_diagram}), det polyglotte ER-diagram (Bilag~17.4, Figur~\ref{fig:bilag_katalog_06_er}), samtykke-tilstandsmaskinen (Bilag~17.4, Figur~\ref{fig:bilag_katalog_07_state_handshake}) samt domænernes detaljerede aktivitets- og sekvensdiagrammer (Bilag~17.5, Figur~\ref{fig:bilag_katalog_10_act_core}--\ref{fig:bilag_katalog_25_seq_rg}) som direkte opslagsværk til at lokalisere ansvar, HTTP-statuskoder (RFC~7807/9457 \codeid{ProblemDetail}) og JGit-filtre.
-    \item \textbf{Versionsstyret vedligeholdelse og CI/CD-sporbarhed:} Fordi både diagramkildekode, Gherkin-kontrakter (\netpath{specs/features/}) og SDLC-konfiguration ligger i samme Git-historik som applikationskoden, opdateres dokumentation og kode i samme Pull Request, understøttet af metode-, pipeline- og testværktøjsdokumentationen i Bilag~17.3 (Figur~\ref{fig:bilag_double_loop_tdd}--\ref{fig:bilag_generic_sdlc}), Bilag~17.4 (Figur~\ref{fig:bilag_katalog_05_cicd}) og Bilag~17.6.
-=======
-    \item \textbf{Arkitektur-review og håndhævelse af indkapsling:} Klassediagrammerne for den konsoliderede 2-fils kerne og 1:1 kode-symmetrien (Bilag~17.3, Figur~\ref{fig:bilag_core_and_slice}, og Bilag~17.5, Figur~\ref{fig:bilag_katalog_09_class_sym}) samt Dual-App RBAC-arkitekturen (Bilag~17.5, Figur~\ref{fig:bilag_katalog_24_dual_app}) anvendes som teknisk reference ved Pull Requests. Dermed kan udviklere hurtigt verificere, at nye features overholder \codeid{package-private}-indkapslingen, Clean Architectures indadrettede afhængighedsregel og brugen af smalle interfaces.
-    \item \textbf{Fejlfinding på tværs af Vertical Slices og lag:} Når fejl krydser grænserne mellem browser, Next.js BFF, Keycloak JWT, Spring Boot og persistenslag, fungerer det tværgående swimlane-aktivitetsdiagram (Bilag~17.2, Figur~\ref{fig:activity_diagram}), det polyglotte ER-diagram (Bilag~17.4, Figur~\ref{fig:bilag_katalog_06_er}), samtykke-tilstandsmaskinen (Bilag~17.4, Figur~\ref{fig:bilag_katalog_07_state_handshake}) samt domænernes detaljerede aktivitets- og sekvensdiagrammer (Bilag~17.5, Figur~\ref{fig:bilag_katalog_10_act_core}--\ref{fig:bilag_katalog_25_seq_rg}) som direkte opslagsværk til at lokalisere ansvar, HTTP-statuskoder (RFC~7807 \codeid{ProblemDetail}) og JGit-filtre.
-    \item \textbf{Versionsstyret vedligeholdelse og CI/CD-sporbarhed:} Fordi både diagramkildekode, Gherkin-kontrakter (\netpath{specs/features/}) og SDLC-konfiguration ligger i samme Git-historik som applikationskoden, opdateres dokumentation og kode i samme Pull Request, understøttet af metode-, pipeline- og testværktøjsdokumentationen i Bilag~17.3 (Figur~\ref{fig:bilag_double_loop_tdd}--\ref{fig:bilag_generic_sdlc}), Bilag~17.4 (Figur~\ref{fig:bilag_katalog_05_cicd}) og Bilag~17.6 (Afsnit~\ref{sec:bilag_test_tools}).
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\end{itemize}
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \subsection{Sekventielt Outside-In BDD/TDD-workflow med Human-in-the-Loop (HITL)}
 Figur~\ref{fig:feature_workflow} viser det 9-trins Outside-In BDD/TDD-workflow gennem GitHub SDLC-frameworket (Bilag~17.1, 17.3 og 17.4). Kvaliteten forankres i fire HITL-kontrolpunkter: HITL~1 (Trin~1: godkendelse af Gherkin-krav og afgrænsning), HITL~2 (Trin~4: kontrol af fejlårsag, SoC og \codeid{package-private}/\codeid{Port}-grænser), HITL~3 (Trin~5: gennemgang af assertions mod trivielle AI-tests, R1) og HITL~4 (Trin~9: manuel PR-gennemgang før merge til \cmdtag{dev} og release-promovering til \cmdtag{main}).
@@ -2061,48 +1388,23 @@ For at modvirke videnstab ved praktikantskifte (Kapitel~3.1) vedligeholdes al do
 \section{Dokumentation af Processen}
 Dette kapitel giver det samlede tidsmæssige overblik over hele hovedopgaveforløbet fra 26.\ oktober 2026 til 5.\ januar 2027, dokumenterer prioriteringer, Story Point-estimater og afvigelser samt analyserer estimeringens rolle ved AI-støttet udvikling.
 
-<<<<<<< HEAD
 \subsection{Projektplan, sprint-forløb, prioritering og Story Points}
 Udviklingen forløb over fem 1-uges sprints fra mandag den 26.\ oktober (uge~44) til søndag den 29.\ november 2026, efterfulgt af en milepælsstyret hærdnings-, verifikations- og skrivefase fra den 30.\ november 2026 til afleveringen den 5.\ januar 2027 (inkl.\ vejledermøder med Kim Melkane). Prioriteringen fulgte MoSCoW: klinisk kernefunktionalitet, Zero-Trust og revisionsspor blev fastholdt som \cmdtag{Must}, arkitekturkonsolidering og Timefold-optimering som \cmdtag{Should}, mens betaling (\codeid{FinanceFeature}) bevidst blev nedprioriteret til \cmdtag{Won't} (Out of Scope).
 
 \paragraph{Reference-story for Story Points.} Til ensartet relativ estimering i Fibonacci-skalaen blev tre ankerpunkter fastlagt: 1~SP er en velafgrænset udvidelse i en eksisterende slice inkl.\ unit-tests; 3~SP er en komplet Vertical Slice eller et klinisk delflow med Gherkin BDD, UI og 100\,\% coverage gate (fx PCL-5); og 5~SP er et tværgående infrastruktur- eller arkitekturløft på tværs af containere og repos (fx Keycloak OIDC med \netpath{auth-db}, Timefold eller slice-opsplitning). Tabel~\ref{tab:sprint_log} dokumenterer hele tidsforløbet fra sprint-boards (Taiga i Sprint~1 til~2; GitHub Projects~v2 fra Sprint~3) og Git-historikken.
-=======
-\subsection{Sprint-forløb, leverancer og Story Points}
-Efter praktikopholdet forløb udviklingen af EduJournal fra den 26.\ oktober 2026 (uge~44) over fem 1-uges sprints frem til den 2.\ december 2026. Ved at inddrage mit abstrakte Java CRUD-projekt allerede i Sprint~1 blev der frigjort tid til det kliniske modul og konsolideringen i Sprint~5. Perioden fra den 3.\ december 2026 til afleveringen den 5.\ januar 2027 blev anvendt som en afsluttende stabiliserings- og skrivefase med SDLC-hærdning, automatisk generering af Docs-as-Code vektor-diagrammer, vejledersparring samt redigering af selve rapporten. Tabel~\ref{tab:sprint_log} dokumenterer leverancer, prioritering, centrale Git commits og Story Points sammenfattet fra projektets sprint-boards (Taiga i Sprint~1--2 og GitHub Projects~v2 i Sprint~3--5) og efterprøvet mod Git-historikken.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
 \footnotesize
-<<<<<<< HEAD
 \begin{tabularx}{\textwidth}{P{2.2cm} P{2.4cm} Y P{1.7cm} P{3.1cm}}
-=======
-\begin{tabularx}{\textwidth}{P{2.1cm} P{2.6cm} Y P{1.8cm} P{3.3cm}}
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \toprule
 \textbf{Fase / Sprint} & \textbf{Git Commits} & \textbf{Leverancer \& MoSCoW-prioritet} & \textbf{Est./Fakt.} & \textbf{Afvigelse \& Årsag} \\
 \midrule
-<<<<<<< HEAD
 Sprint 1\newline (26/10 til 01/11) & \cmdtag{c9c320d}, \cmdtag{f33d296}, \cmdtag{75eb886} & \cmdtag{Must}: Tilpasning af abstrakt Java CRUD-projekt (\codeid{com.platform.core}), 3 repos, Dockerfiles, GHCR og Playwright-skelet. & 13 / 13 SP & 0 SP: Hurtig opstart takket være studiefundament. \\
-=======
-<<<<<<< HEAD
-Sprint 1\newline (26/10--03/11) & \cmdtag{c9c320d}, \cmdtag{f33d296}, \cmdtag{75eb886} & Must: Tilpasning af mit abstrakte Java CRUD-projekt (\codeid{com.platform.core}), adskilte repos, Dockerfiles, GHCR og Playwright-skelet. & 13 / 13 SP & 0 SP: Hurtig opstart takket være medbragt studiefundament. \\
-\midrule
-Sprint 2\newline (03/11--10/11) & \cmdtag{c505a5b}, \cmdtag{d70ec4f}, \cmdtag{32928f5} & Must: Traefik proxy, Keycloak OIDC + isoleret \netpath{auth-db} samt tidlig Taiga-webhook. & 13 / 16 SP & +3 SP: Opsætning af Keycloak og \netpath{auth-db}. \\
-\midrule
-Sprint 3\newline (10/11--17/11) & \cmdtag{91c9794}, \cmdtag{fa8b407}, \cmdtag{21432bf} & Must: Next.js~16 BFF, første \codeid{JournalGitService} (JGit), MongoDB i18n og Docker Secrets. & 15 / 17 SP & +2 SP: Opsætning af \codeid{entrypoint-\allowbreak secrets.sh}. \\
-=======
-Sprint 1\newline (26/10--03/11) & \cmdtag{c9c320d}, \cmdtag{f33d296}, \cmdtag{75eb886} & Must: Tilpasning af generisk Java-studieprojekt (\codeid{com.platform.core}), adskilte repos, Dockerfiles, GHCR og Playwright-skelet. & 13 / 13 SP & 0 SP: Hurtig opstart takket være medbragt studiefundament. \\
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 Sprint 2\newline (02/11 til 08/11) & \cmdtag{c505a5b}, \cmdtag{d70ec4f}, \cmdtag{32928f5} & \cmdtag{Must}: Traefik proxy, Keycloak OIDC med isoleret \netpath{auth-db} samt tidlig Taiga-webhook. & 13 / 16 SP & +3 SP: Opsætning af Keycloak og \netpath{auth-db}. \\
 \midrule
-<<<<<<< HEAD
 Sprint 3\newline (09/11 til 15/11) & \cmdtag{91c9794}, \cmdtag{fa8b407}, \cmdtag{21432bf} & \cmdtag{Must}: Next.js~16 BFF, første \codeid{JournalGitService} (JGit), MongoDB i18n, Docker Secrets og live UX-audit (15/11). & 15 / 17 SP & +2 SP: Opsætning af \codeid{entrypoint-\allowbreak secrets.sh}. \\
-=======
-Sprint 3\newline (10/11--17/11) & \cmdtag{91c9794}, \cmdtag{fa8b407}, \cmdtag{21432bf} & Must: Next.js~16 BFF, første \codeid{JournalGitService} (JGit), MongoDB i18n og Docker Secrets. & 15 / 17 SP & +2 SP: Opsætning af \codeid{entrypoint-secrets.sh}. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \midrule
 Sprint 4\newline (16/11 til 22/11) & \cmdtag{3103cd9}, \cmdtag{bdc2b79}, \cmdtag{aa45c1c} & \cmdtag{Must}: Klinik/CVR, ydelser, Handshake og PCL-5 bygget oven på \codeid{BaseService} og \codeid{BaseController}. & 13 / 13 SP & 0 SP: Høj kadence pga.\ Base-CRUD-logik. \\
 \midrule
@@ -2125,57 +1427,9 @@ Merforbruget i Tabel~\ref{tab:sprint_log} (+9~SP svarende til +12,5\,\% i Sprint
 Story Points tvang vurdering af reel kompleksitet og synliggjorde skjult review- og debugging-tid, hvilket støttede afgrænsningen i Kapitel~4.1.
 
 \subsection{Sporbarhed mellem procesforløb og bilagsdokumentation}
-<<<<<<< HEAD
 Bilag~17.1 til~17.7 dokumenterer udviklingen i detaljer: det oprindelige PlantUML-diagram (\codeid{backend\_class\_diagram.puml} på GitHub Pages) fastholder Package-by-Layer fra Sprint~1 til~4, mens Figur~\ref{fig:core_and_slice} (Kapitel~7.2) og Bilag~17.2 til~17.3 viser slutarkitekturen. Samlet sporbarhed fremgår af Kapitel~17 (Tabel~\ref{tab:bilag_doc_matrix}).
 
 \paragraph{Delkonklusion.} Estimatsporingen viser, at AI accelererer gentagen domænekode (0~SP afvigelse), men flytter tidsforbruget til infrastruktur, sikkerhed og verifikation (+9~SP), og at sen hærdning bør sprint-styres på lige fod med kerneudviklingen.
-=======
-<<<<<<< HEAD
-Ud over selve commit-loggen fungerer bilagssektionen (Bilag~17.1--17.7) som teknisk proces- og arkitekturdokumentation, der gør udviklingen på tværs af Sprint~1--5 efterprøvbar i detaljer. Et tydeligt eksempel på denne sporbarhed er dokumentationen af den store arkitekturrefaktorering i Sprint~5: Det oprindelige samlede PlantUML-klassediagram i Bilag~17.3 (Figur~\ref{fig:bilag_puml_backend}) fastholder som historisk reference den tidlige ``Package-by-Layer''-struktur fra Sprint~1--4, mens klassediagrammerne i Bilag~17.2 (Figur~\ref{fig:bilag_backend_class}--\ref{fig:bilag_swimlane_user}) og Bilag~17.3 (Figur~\ref{fig:bilag_core_and_slice}--\ref{fig:bilag_fullstack_symmetry}) dokumenterer slutarkitekturen efter konsolideringen til 2-fils Core, \codeid{package-private} Vertical Slices bag smalle \codeid{Port}-interfaces og 1:1 full-stack symmetri.
-=======
-Ud over selve commit-loggen fungerer bilagssektionen (Bilag~17.1--17.7) som teknisk proces- og arkitekturdokumentation, der gør udviklingen på tværs af Sprint~1--5 efterprøvbar i detaljer. Et tydeligt eksempel på denne sporbarhed er dokumentationen af den store arkitekturrefaktorering i Sprint~5: Det oprindelige samlede PlantUML-klassediagram i Bilag~17.3 (Figur~\ref{fig:bilag_puml_backend}) fastholder som historisk reference den tidlige ``Package-by-Layer''-struktur fra Sprint~1--4, mens klassediagrammerne i Bilag~17.2 (Figur~\ref{fig:bilag_backend_class}--\ref{fig:bilag_swimlane_user}) og Bilag~17.3 (Figur~\ref{fig:bilag_core_and_slice}--\ref{fig:bilag_fullstack_symmetry}) dokumenterer slutarkitekturen efter konsolideringen til 2-fils Core, \codeid{package-private} Vertical Slices og 1:1 Dual-App frontend-symmetri.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-
-Tabel~\ref{tab:bilag_doc_matrix} kortlægger systematisk samtlige bilagsgrupper til deres tilhørende SDLC-fase, konkrete sprints og tekniske dokumentationsformål ved fremtidig vedligeholdelse.
-
-\begin{table}[H]
-\centering
-\footnotesize
-\begin{tabularx}{\textwidth}{P{2.4cm} P{3.3cm} P{2.6cm} Y}
-\toprule
-\textbf{Bilag \& Figurer} & \textbf{Dokumentations\-type} & \textbf{SDLC-fase \& Sprints} & \textbf{Teknisk anvendelse (Onboarding, Review \& Fejlfinding)} \\
-\midrule
-Bilag~17.1\newline (\cmdtag{US-01}--\cmdtag{US-10}) & Formelle User Stories og Gherkin-scenarier (\netpath{specs/features/}) & Kravanalyse \& DoR (Spec Ready);\newline Sprint~1--5 & Eksekverbar specifikationskontrakt delt mellem Cucumber-JVM og Cucumber.js; giver entydige acceptkriterier ved vedligeholdelse og regressionstest. \\
-\midrule
-<<<<<<< HEAD
-Bilag~17.2\newline (Figur~\ref{fig:activity_diagram}--\ref{fig:bilag_swimlane_user}) & Tværgående request-aktivitet, Backend-/Frontend-arkitektur \& 6 domæne-swimlanes & System- \& Slice-design;\newline Sprint~1, 3, 4 \& 5 & Primært opslagsværk ved onboarding: viser ansvarsfordeling mellem BFF, 2-fils Core, \codeid{Port}-interfaces og de enkelte Vertical Slices. \\
-=======
-Bilag~17.2\newline (Figur~\ref{fig:activity_diagram}--\ref{fig:bilag_swimlane_user}) & Tværgående request-aktivitet, Backend-/Frontend-arkitektur \& 6 domæne-swimlanes & System- \& Slice-design;\newline Sprint~1, 3, 4 \& 5 & Primært opslagsværk ved onboarding: viser ansvarsfordeling mellem BFF, 2-fils Core, \codeid{Port}-kontrakter og de enkelte Vertical Slices. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\midrule
-Bilag~17.3\newline (Figur~\ref{fig:bilag_core_and_slice}--\ref{fig:bilag_puml_backend}) & 2-fils Core, 1:1 symmetri, Double-Loop BDD/TDD, Generisk SDLC \& historisk PlantUML & Refaktorering, metode \& arkitektur-review;\newline Sprint~1--4 (før) vs.\ Sprint~5 (efter) & Dokumenterer arkitekturudviklingen fra Package-by-Layer til Vertical Slices samt designregler for 2-fils Core, BDD/TDD-cyklus og SDLC-automatisering. \\
-\midrule
-Bilag~17.4\newline (Figur~\ref{fig:bilag_katalog_05_cicd}--\ref{fig:bilag_katalog_08_state_appointment}) & CI/CD-pipeline, polyglot ER, samtykke- \& aftale-tilstandsmaskiner & CI/CD, datamodel \& tilstandsstyring;\newline Sprint~1--5 & Støtter fejlfinding i CI/CD-gates, datarelationer (PostgreSQL/MongoDB/JGit), GDPR-samtykkefiltre og Timefold-bookingtilstande. \\
-\midrule
-Bilag~17.5\newline (Figur~\ref{fig:bilag_katalog_09_class_sym}--\ref{fig:bilag_katalog_25_seq_rg}) & 1:1 kode-symmetri, aktivitets-/sekvensdiagrammer pr.\ domæne \& Dual-App RBAC & Detaljeret kodedesign \& tværgående fejlfinding;\newline Sprint~2--5 & Kortlægger præcise kaldsekvenser mellem Next.js BFF, Keycloak JWT, \codeid{BaseController}/\codeid{BaseService}, Timefold, JGit og \codeid{<RoleGuard />}. \\
-\midrule
-<<<<<<< HEAD
-Bilag~\ref{sec:bilag_test_tools}\newline (10 testværktøjer) & Detaljeret gennemgang af 10 backend- og frontend-testværktøjer & Kvalitetssikring \& DoD (100\,\% gate);\newline Sprint~1 \& 5 & Dokumenterer valg, afgrænsninger og vedligeholdelsesulemper bag testpyramiden samt JaCoCo- og Istanbul-dækningskravene. \\
-\midrule
-Bilag~\ref{sec:bilag_test_logins}\newline (Tabel~\ref{tab:test_logins}) & Test- og demologins for 3 brugerroller i det deployede miljø & Live eksamensverifikation \& RBAC-demo;\newline Release & Giver eksaminator og censor direkte adgang til at afprøve klient-, terapeut- og administratorflowet på den deployede platform. \\
-=======
-Bilag~17.6\newline (Afsnit~\ref{sec:bilag_test_tools}) & Detaljeret gennemgang af 10 backend- og frontend-testværktøjer & Kvalitetssikring \& DoD (100\,\% gate);\newline Sprint~1 \& 5 & Dokumenterer valg, afgrænsninger og vedligeholdelsesulemper bag testpyramiden samt JaCoCo- og Istanbul-dækningskravene. \\
-\midrule
-Bilag~17.7\newline (Afsnit~\ref{sec:bilag_test_logins}) & Test- og demologins for 3 brugerroller i det deployede miljø & Live eksamensverifikation \& RBAC-demo;\newline Release & Giver eksaminator og censor direkte adgang til at afprøve klient-, terapeut- og administratorflowet på den deployede platform. \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-\bottomrule
-\end{tabularx}
-\caption{Sporbarhedsmatrice mellem projektets bilagsdokumentation (Bilag~17.1--17.7), SDLC-faser, sprints og teknisk anvendelse.}
-\label{tab:bilag_doc_matrix}
-\end{table}
-
-Erfaringerne fra de fem sprints og afvigelserne i estimaterne vurderes kritisk i Kapitel~14.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 % ----------------------------------------------------------------------------
 % KAPITEL 14: REFLEKSION OVER PROCESSEN – RETROSPEKTIV, AI & FEEDFORWARD
@@ -2186,54 +1440,10 @@ Kapitlet opsummerer forløbets stærke og svage greb, perspektiverer AI's betydn
 \subsection{Retrospektiv: Hvad fungerede godt, og hvad fungerede dårligt?}
 Styrker og tilpasninger undervejs: Videreudviklingen fra studiefundamentet til 2-fils Core og Vertical Slices løftede vedligeholdelsesvenligheden markant. Løbende proces-tilpasning fungerede effektivt: skiftet fra Taiga til GitHub Projects~v2 fjernede tilstandsdrift, afskaffelsen af Git Submodules i Sprint~1 eliminerede \cmdtag{detached HEAD}-fejl, opdeling af hurtig lokal TDD fra tunge PR-builds fjernede ventetid, og faste rapportdage mod vejledermøder med Kim Melkane skabte stram afgrænsning.
 
-<<<<<<< HEAD
 Friktioner og svagheder: (1)~Begrænset PO-inddragelse: Stifterne deltog ikke i ugentlige Sprint Reviews under solo-nyudviklingen, hvilket gjorde over-engineering lettere og udskød opdagelsen af UX-brud til auditten den 15.\ november. (2)~Over-engineering og rigid 100\,\% gate: Som vurderet i Kapitel~9.2 og~10.2 gav 100\,\% dækning trivielle tests, mens stakken prioriterede læringsmål over XP's Simple Design. (3)~Miljøfejl og uestimeret hærdning: Infrastruktur gav +5~SP afvigelse, og fravær af Story Points efter Sprint~5 gjorde december-hærdningen mindre målbar.
 
 \subsection{AI på godt og ondt}
 Som ``Navigator'' med Google Antigravity som ``Driver'' muliggjorde XP Pair Programming 1:1 symmetri, eget SDLC-framework, Timefold, JGit og Living Documentation på solotid, mod risiko for svage tests, over-engineering og højt tokenforbrug ved miljøfejl. Tabel~\ref{tab:hop_before_after_ai} perspektiverer skiftet i hovedopgaven før og efter AI: datamatikerens arkitektoniske, metodiske og kritiske faglighed bliver efter AI vigtigere end nogensinde.
-=======
-\paragraph{Hvad jeg vurderer fungerede godt:}
-\begin{itemize}[noitemsep]
-<<<<<<< HEAD
-    \item \textbf{Bevidst brobygning fra skolebænk til avanceret arkitektur:} Den største faglige gevinst var beslutningen om at videreudvikle mit abstrakte Java CRUD-projekt og systematisk undersøge ``Separation of Concerns'' \cite{fowler2002} og ``Information Hiding'' \cite{parnas1972} gennem 2-fils Core samt \codeid{package-private} Vertical Slices bag smalle \codeid{Port}-interfaces. Det løftede både min arkitekturforståelse og kodebasens vedligeholdelsesbarhed markant sammenlignet med praktikperiodens monolitiske Lovable-prototype.
-=======
-    \item \textbf{Bevidst brobygning fra skolebænk til avanceret arkitektur:} Den største faglige gevinst var beslutningen om at videreudvikle mit abstrakte Java CRUD-studieprojekt og systematisk undersøge ``Separation of Concerns'' \cite{fowler2002} og ``Information Hiding'' \cite{parnas1972} gennem 2-fils kernen og \codeid{package-private} Vertical Slices. Det løftede både min arkitekturforståelse og kodebasens vedligeholdelsesbarhed markant sammenlignet med praktikperiodens Lovable-monolit.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-    \item \textbf{Skiftet fra Taiga til GitHub-native SDLC-automatisering og selvstændige repos:} Overgangen fra Taiga (Sprint~1--2) til det automatiserede GitHub Projects~v2- og GitHub Actions-flow eliminerede tilstandsdrift mellem krav og kode og gav et objektivt sikkerhedsnet om AI-genereret kode. Tilsvarende fjernede afskaffelsen af Git Submodules i Sprint~1 gentagne synkroniseringsfejl og \cmdtag{detached HEAD}-problemer i CI/CD til fordel for versionerede GHCR-images.
-    \item \textbf{Opdeling af testkørsler, spikes og parallelt rapportforløb:} At splitte hurtige lokale TDD-tests fra tunge PR-baserede Docker-/Playwright-builds fjernede unødig ventetid, mens faste udviklings- og rapportdage op mod vejledermøder med Kim Melkane skabte rytme, skarpere afgrænsning og løbende kobling mellem kode og teori.
-\end{itemize}
-
-\paragraph{Hvad jeg vurderer fungerede dårligt eller skabte friktion:}
-\begin{itemize}[noitemsep]
-    \item \textbf{100\,\% coverage gates som rigid tærskel:}
-    \newline 
-    Selvom 100\,\% dækning på alle 10 JaCoCo-/Istanbul-tællere gav høj sikkerhed under Sprint~5-refaktoreringen, oplevede jeg bagsiden meget tydeligt: de sidste procentpoint tvang trivielle tests igennem (f.eks.\ på simple entiteter og hjælpeklasser), kostede mange AI-tokens og tilførte begrænset forretningsværdi. Samtidig viste det, at høj dækningsprocent i sig selv kan give en falsk tryghed, hvis man ikke som HITL kritisk gennemgår testenes assertions.
-    \item \textbf{Tendens til over-engineering i strid med XP's Simple Design:}
-    \newline
-    Set i bakspejlet blev arkitekturen stedvist tungere end nødvendigt for en tidlig startup. Komponenter som Apache Kafka og en komplet multi-container-stak med JVM og Keycloak stiller betydelige RAM-krav på både lokal maskine, DigitalOcean VPS og CI-minutter, ligesom enkelte single-file slices voksede over 2.000 linjer. Det er en vigtig læring, at teknisk formåen med AI ikke i sig selv begrunder høj kompleksitet.
-    \item \textbf{Undervurdering af infrastruktur-fejlfinding:}
-    \newline
-    Estimatoverskridelserne i Sprint~2 og 3 (+5~SP) viste, at jeg undervurderede kompleksiteten i runtime-konfiguration (Keycloak, \netpath{auth-db} og Docker Secrets), hvor AI-sparring gav langsommere udbytte og flere fejlslagne forsøg end ved ren forretningslogik.
-    \item \textbf{Vedligeholdelsesomkostning ved egen flow-automatisering:}
-    \newline
-    Selvom det automatiserede GitHub SDLC-flow (\netpath{sdlc/core/} og GitHub Actions) fjernede manuel board-administration og sikrede høj disciplin omkring AI-genereret kode, havde automatiseringen også en klar pris. Udvikling, fejlfinding og løbende tilpasning af egne workflows, commit-tag-regler og CI-gates krævede ekstra tid, og tidligt i forløbet skabte tunge automatiserede builds ventetid, før flowet blev delt op mellem hurtige lokale TDD-kørsler og fuld PR-verifikation.
-\end{itemize}
-
-\subsection{AI på godt og ondt}
-At anvende Google Antigravity som XP Pair Programmer har haft afgørende betydning for både produkt og proces på godt og på ondt.
-
-På den gode side fungerede AI som en katalysator for læring og tempo. Som solo-udvikler gav rollen som ``Navigator'' med AI som ``Driver'' mig mulighed for at afprøve og gennemføre idéer, der ellers ville have krævet et helt udviklerteam: 1:1 symmetri mellem Java og TypeScript, eget GitHub SDLC-framework, Timefold-planlægning, JGit-revisionsspor og fuld diagramdokumentation. AI sænkede barrieren for at gå ud over skolebænken og gjorde det muligt at bruge mere energi på arkitekturprincipper som SoC, Information Hiding og teststrategi.
-
-På den anden side afslørede forløbet tre tydelige faldgruber, som jeg oplevede direkte i praksis:
-\begin{enumerate}[noitemsep]
-    \item AI producerer let falsk tryghed gennem overfladiske eller trivielle tests, hvis mennesket ikke agerer skarp HITL i BDD/TDD-løkken.
-    \item AI øger risikoen for over-engineering, fordi det føles billigt at tilføje endnu en service eller abstraktion, indtil den samlede drifts- og vedligeholdelseskompleksitet rammer.
-    \item Ved infrastruktur- og konfigurationsfejl (Docker Secrets, Keycloak, Traefik) samt jagten på 100\,\% dækning opstod der mærkbart tokenforbrug og kontekst-drift, hvor klassisk systematisk fejlfinding var langt mere effektiv.
-\end{enumerate}
-
-\paragraph{Perspektivering: Hovedopgaven før og efter AI.}
-Samlet set peger mine proceserfaringer på et fundamentalt skifte i, hvad det vil sige at skrive en datamatiker-hovedopgave efter fremkomsten af agentisk AI (Tabel~\ref{tab:hop_before_after_ai}). Før AI var den praktiske flaskehals i en HOP ofte ren kodeproduktion, syntaks og opsætning af CRUD-boilerplate, som i sig selv afgrænsede projektets omfang. Efter AI er den flaskehals i høj grad flyttet: selve skrivningen af kode er ikke længere den sværeste disciplin, og netop derfor bliver \textbf{datamatikerens arkitektoniske, metodiske og kritiske faglighed vigtigere end nogensinde}.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
@@ -2262,25 +1472,11 @@ Kontrasten mellem Lovable og EduJournal viser pointen: begge bruger AI, men kval
 \subsection{Erfaringer og proces-feedforward}
 Hvor Kapitel~10.2 samler teknisk produkt-videreudvikling, peger procesrefleksionen på fem ændringer til fremtidige projekter:
 \begin{enumerate}[noitemsep]
-<<<<<<< HEAD
     \item Simple Design og 80 til 95\,\% dækning fra dag~1: Tilpas stakken til virksomhedens driftskapacitet og kombinér 80 til 95\,\% dækning med forretningskritiske BDD- og negative sikkerhedstests.
     \item Faste PO-reviews og tidlig brugertest: Planlæg bi-ugentlige demoer med Product Owner og slutbrugere allerede fra Sprint~2 mod mental model- og datakvalitetsfejl.
     \item HITL-tjeklister, filgrænser og spikes: Indfør automatisk linter-grænse ($\le 500$ linjer/modul) mod kæmpe AI-filer og tidsbegrænsede spikes til infrastruktur.
     \item Sprint-sporing i hærdningsfasen: Planlæg sikkerhedshærdning og dokumentation som eksplicitte sprints med Story Points.
     \item Hurtigere CI-feedbackloop fra Sprint~1: Adskil lokale kontrakt-tests (genererede OpenAPI-mocks) fra tunge Docker-/Playwright-kørsler på cachet CI-runner.
-=======
-    \item \textbf{Prioritér XP's Simple Design og realistiske coverage-tærskler (80--95\,\%):} Kombinér en forretningskritisk BDD- og integrationstestsuite med et mere realistisk dækningsmål end 100\,\%, så AI-tokens og udviklingstid bruges på højrisikologik frem for trivielle enhedstests, og undlad tung infrastruktur som Kafka, indtil behovet er dokumenteret.
-    \item \textbf{Formalisér HITL-tjeklister i AI Pair Programming:} Fasthold eksplicitte kontrolpunkter for krav, arkitekturgrænser og test-assertions ved hver feature, og brug korte, tidsbegrænsede spikes ved infrastruktur- og sikkerhedsopsætning, så estimater forbliver retvisende.
-<<<<<<< HEAD
-    \item \textbf{Udskil 2-fils Core som Maven Starter og opdel store slices:} \newline Publicer \codeid{BaseDomainCore} og \codeid{BaseWebCore} som genbrugeligt Maven-artefakt, og opdel slices over ca.\ 1.000 linjer i flere \codeid{package-private} filer i samme feature-pakke for fortsat høj læsbarhed.
-    \item \textbf{Udvid OpenAPI~3.0.1 SSOT til fuld klient-SDK og kontraktbaseret mocking:} Den automatiske eksport (\codeid{OpenApiExportTest} $\rightarrow$ \netpath{specs/openapi/openapi.json} $\rightarrow$ \netpath{frontend/src/generated/api-types.ts}) og den interaktive OpenAPI-reference i Docs-as-Code-portalen er etableret; næste skridt er at udskifte manuel \codeid{fetch}-wrapper-kode med genererede typesikre API-klienter og automatiske kontrakt-mocks til hurtigere frontend-tests.
-=======
-    \item \textbf{Udskil 2-fils kernen som Maven Starter og opdel store slices:} \newline Publicer \codeid{BaseDomainCore} og \codeid{BaseWebCore} som genbrugeligt Maven-artefakt, og opdel slices over ca.\ 1.000 linjer i flere \codeid{package-private} filer i samme feature-pakke for fortsat høj læsbarhed.
-    \item \textbf{Færdiggør automatisk OpenAPI-kontraktgenerering:} Byg videre på det oprettede \codeid{sdlc-openapi-sync.yml}-workflow (\codeid{springdoc-openapi} $\rightarrow$ \netpath{frontend/src/generated/}), så samtlige TypeScript DTO'er i alle slices genereres automatisk uden manuel synkronisering.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
-    \item \textbf{Self-hosted CI-runner med Docker-cache:} Reducerer byggetid og omkostninger for tunge container- og E2E Playwright-kørsler.
-    \item \textbf{Asynkron Outbox til Keycloak og JGit:} Kør eksterne rolle- og Git-skrivninger asynkront over Kafka via et Transactional Outbox-mønster, så brugervendte svartider forbliver lave under spidsbelastning.
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \end{enumerate}
 
 \paragraph{Delkonklusion.} Scrum for One, XP, GitHub SDLC-automatisering og HITL muliggjorde høj teknisk kvalitet, men strammere PO-inddragelse, tidlige kompleksitetsgrænser og gennemført sprint-sporing vil styrke fremtidige forløb yderligere.
@@ -2297,7 +1493,6 @@ Hvor Kapitel~10.2 samler teknisk produkt-videreudvikling, peger procesrefleksion
 % ----------------------------------------------------------------------------
 \section{Samlet Konklusion}
 
-<<<<<<< HEAD
 Denne hovedopgave har dokumenteret transformationen af case-virksomhedens stærkt koblede Lovable-prototype til den containeriserede, revisionssikre booking- og journaliseringsplatform EduJournal. Med afsæt i problemformuleringen besvares de tre arbejdsspørgsmål således:
 
 \begin{enumerate}[leftmargin=1.4em, itemsep=5pt]
@@ -2305,21 +1500,6 @@ Denne hovedopgave har dokumenteret transformationen af case-virksomhedens stærk
     \item Sikkerhed, kliniske krav og revisionsspor: Kombinationen af Traefik~v3.1, HMAC-SHA256-signeret BFF-autentificering (\codeid{bff\_hmac\_secret}), Keycloak OIDC uden lokal \codeid{password}-kolonne, GDPR-serversidefiltrering, TOCTOU-sikret Timefold-booking \cite{timefold2024} ($\le 120\,\mathrm{ms}$), polyglot persistens og trådsikret Eclipse JGit-revisionslogning \cite{jgit2024} opfylder samtlige afgrænsede krav (FK-01 til FK-08 og NFK-01 til NFK-08), verificeret gennem delte Gherkin-kontrakter, live PostgreSQL~16 Testcontainers, UX-audit og 100\,\% coverage gates.
     \item Proces, kvalitetssikring og AI-styring: Gennem Boehm \& Turners profil \cite{boehm2003} og risikoanalysen blev Scrum for One \cite{schwaber2020} og Extreme Programming \cite{beck2004} forenet med GitHub SDLC-automatisering, Docs-as-Code og et 9-trins Outside-In BDD/TDD-workflow. Procesrefleksionen viser samtidig, at den samlede stak overstiger behovet i en 2-personers startup (personlige læringsmål over Simple Design), og at agentisk AI kun skaber varig kvalitet, når en fagligt funderet udvikler styrer arkitektur, kontrakter, estimater og negative sikkerhedstests som Human-in-the-Loop.
 \end{enumerate}
-=======
-Denne hovedopgave har dokumenteret transformationen af case-virksomhedens oprindelige, stærkt koblede Lovable-prototype i TypeScript til en containeriseret platform til klinisk booking, samtykkestyring og journalisering, som jeg har valgt at kalde EduJournal. Med afsæt i problemformuleringen kan opgavens resultater opsummeres langs de tre arbejdsspørgsmål:
-
-<<<<<<< HEAD
-\begin{enumerate}[leftmargin=1.4em, itemsep=5pt]
-    \item \textbf{Arkitektur og indkapsling:} Ved at gå ud over standardpensum og videreudvikle mit abstrakte Java CRUD-projekt efter \textit{Separation of Concerns} \cite{fowler2002}, \textit{Information Hiding} \cite{parnas1972}, \textit{Clean Architecture} \cite{martin2017} og \textit{Vertical Slice Architecture} \cite{bogard2018} er både kodeduplikering og utilsigtet krydskobling elimineret. Den konsoliderede 2-fils Core i Spring Boot~3.3 (\codeid{BaseDomainCore.java} og \codeid{BaseWebCore.java}) realiserer Information Hiding gennem \codeid{package-private} Vertical Slices skjult bag smalle \codeid{Port}-interfaces og spejles 1:1 i en Dual-App TypeScript/React-frontend og \mbox{Next.js}~16 BFF-proxyen \cite{newman2021}, hvilket fjerner årsagerne til praktikforløbets blokerende merge-konflikter.
-    \item \textbf{Sikkerhed, kliniske krav og revisionsspor:} Kombinationen af Traefik~v3.1 med \netpath{strip-bff-identity}, Keycloak OIDC på et isoleret netværk, fire adskilte Docker bridge-netværk, read-only Docker Secrets, Timefold Solver \cite{timefold2024}, Polyglot Persistence (PostgreSQL, MongoDB og Redis) og Eclipse JGit \cite{jgit2024} realiserer samtlige afgrænsede krav (FK-01--FK-07 og NFK-01--NFK-06). Samtykke-tilstandsmaskinen og JGit-privatlivsfiltrene sikrer både granulær klientkontrol og uforanderlig SHA-1-revisionssporbarhed, verificeret automatisk gennem delte Gherkin-kontrakter, OpenAPI~3.0.1 SSOT og 100\,\% coverage gates.
-    \item \textbf{Proces, kvalitetssikring og AI-styring:} Gennem Boehm \& Turners model \cite{boehm2003} og en eksplicit risikoanalyse blev \textit{Scrum for One} \cite{schwaber2020} og \textit{Extreme Programming (XP)} \cite{beck2004} forenet med et automatiseret GitHub Projects~v2/Actions SDLC-flow, Docs-as-Code Living Documentation og et 9-trins Outside-In BDD/TDD-workflow. Den kritiske procesrefleksion viser, at agentisk AI i en tilpasset XP Pair Programming-praksis kun skaber varig værdi, når den styres gennem eksplicitte \textit{Human-in-the-Loop}-kontrolpunkter, realistiske Story Point-estimater og bevidst risikostyring, fordi hovedopgaven efter AI i højere grad end nogensinde er en prøve i arkitektur, metodeforståelse og kritisk datamatiker-faglighed frem for ren kodeproduktion.
-\end{enumerate}
-=======
-På produktsiden er hovedopgavens mål opnået gennem en målrettet praktisk undersøgelse og anvendelse af Separation of Concerns \cite{fowler2002}, Information Hiding \cite{parnas1972}, Clean Architecture \cite{martin2017} og Vertical Slice Architecture \cite{bogard2018}. Ved at gå ud over standardpensum og videreudvikle mit abstrakte Java CRUD-studieprojekt til en konsolideret 2-fils Core i Spring Boot~3.3 samt indkapslede \codeid{package-private} Vertical Feature Slices bag smalle interfaces er både kodeduplikering og utilsigtet krydskobling elimineret. Arkitekturen spejles 1:1 i en Dual-App TypeScript/React-frontend og Next.js~16 BFF-proxyen \cite{newman2021}, hvilket minimerer risikoen for de blokerende merge-konflikter fra praktikforløbet. Samtidig leverer Traefik~v3.1, Keycloak OIDC, read-only Docker Secrets, Eclipse JGit \cite{jgit2024}, Timefold Solver \cite{timefold2024} og Polyglot Persistence (PostgreSQL, MongoDB og Redis) høj sikkerhed, uforanderlig SHA-1 revisionslogning og konfliktfri skemaplanlægning.
-
-På processiden viser opgaven, hvordan Scrum for One \cite{schwaber2020} og Extreme Programming (XP) \cite{beck2004} udledt gennem Boehm \& Turners model \cite{boehm2003} og en eksplicit risikoanalyse forener agil fremdrift med sundhedsdomænets høje kvalitetskrav. Kombinationen af automatiseret udviklingsflow i GitHub Projects~v2 og GitHub Actions, kontrollerede AI-arbejdsteknikker, Docs-as-Code bilagsdokumentation og det 9-trins Outside-In BDD/TDD-workflow har skabt høj sporbarhed og et stærkt teknisk fundament for case-virksomheden. Samtidig viser den kritiske procesrefleksion, at agentisk AI i en tilpasset XP Pair Programming-praksis kun skaber varig værdi, når den styres gennem ``Human-in-the-Loop'', realistiske estimater og bevidst risikostyring -- fordi hovedopgaven efter AI i højere grad end nogensinde er en test i arkitektur, metodeforståelse og kritisk datamatiker-faglighed frem for ren kodeproduktion.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \newpage
 % ----------------------------------------------------------------------------
@@ -2608,7 +1788,6 @@ Scenario: Consent-gated PCL-5 access (UC7) and blocking unauthorized reads
   When an unauthorized client B requests the same endpoint
   Then the backend rejects the request with HTTP 403 Forbidden
 \end{lstlisting}
-\endgroup
 
 \subsubsection{US-11: Dynamic Multilingual i18n Dictionaries (Flersproget ordbog)}
 User Story: 
@@ -2635,22 +1814,7 @@ Dette bilag indeholder aktivitetsdiagrammet gennem lagene, de samlede vektor-kla
 
 \portraitfigure{class-diagram-frontend.pdf}{Komplet Frontend Arkitekturdiagram over Dual-App SoC (apps/landing og apps/dashboard), Next.js 16 BFF, baseDomainCore.ts, baseUiCore.tsx og de aktive Vertical Slices.}{Bilag: Komplet Frontend Dual-App SoC \& 2-fils Core Klassediagram (TypeScript / React~19 / Next.js~16).}{fig:bilag_frontend_class}
 
-<<<<<<< HEAD
 \portraitfigure{class-diagram-swimlane-appointment.pdf}{Swimlane-klassediagram for AppointmentFeature Vertical Slice, Timefold Solver og per-terapeut ReentrantLock.}{Bilag: Domæne-Swimlane for \codeid{appointment} (\codeid{AppointmentFeature}: DTO, Entitet, \codeid{AppointmentPort}, \codeid{TimefoldBookingService}, per-terapeut \codeid{ReentrantLock} og \codeid{package-private} lag).}{fig:bilag_swimlane_appointment}
-=======
-<<<<<<< HEAD
-\portraitfigure{class-diagram-swimlane-appointment.pdf}{Swimlane-klassediagram for AppointmentFeature Vertical Slice \& Timefold Solver.}{Bilag: Domæne-Swimlane for \codeid{appointment} (\codeid{AppointmentFeature}: DTO, Entitet, \codeid{AppointmentPort}, \codeid{TimefoldBookingService} og \codeid{package-private} lag).}{fig:bilag_swimlane_appointment}
-
-\portraitfigure{class-diagram-swimlane-clinic-platform.pdf}{Swimlane-klassediagram for ClinicPlatformFeature Vertical Slice (CVR/IBAN, Ydelser og samtykke-handshakes).}{Bilag: Domæne-Swimlane for \codeid{clinic} (\codeid{ClinicPlatformFeature}: Markedsplads, CVR/IBAN-onboarding, \codeid{Port}-interfaces og samtykke-handshakes).}{fig:bilag_swimlane_clinic}
-
-\portraitfigure{class-diagram-swimlane-journal.pdf}{Swimlane-klassediagram for JournalFeature Vertical Slice og Eclipse JGit.}{Bilag: Domæne-Swimlane for \codeid{journal} (\codeid{JournalFeature}: Klientjournal, fortrolige terapeutnoter, \codeid{JournalPort} og \codeid{JournalGitService}).}{fig:bilag_swimlane_journal}
-
-\portraitfigure{class-diagram-swimlane-psychotraumatology.pdf}{Swimlane-klassediagram for PsychotraumatologyFeature Vertical Slice (PCL-5 screening).}{Bilag: Domæne-Swimlane for \codeid{psychotraumatology} (\codeid{PsychotraumatologyFeature}: PCL-5 traumescreening, \codeid{PsychotraumatologyPort} og JWT-adgangskontrol).}{fig:bilag_swimlane_psycho}
-
-\portraitfigure{class-diagram-swimlane-i18n.pdf}{Swimlane-klassediagram for I18nFeature Vertical Slice og MongoDB i18n-ordbøger.}{Bilag: Domæne-Swimlane for \codeid{i18n} (\codeid{I18nFeature}: MongoDB \codeid{@Document} i18n-ordbøger og HTTP-caching).}{fig:bilag_swimlane_i18n}
-=======
-\portraitfigure{class-diagram-swimlane-appointment.pdf}{Swimlane-klassediagram for AppointmentFeature Vertical Slice \& Timefold AI Solver.}{Bilag: Domæne-Swimlane for \codeid{appointment} (\codeid{AppointmentFeature}: DTO, Entitet, \codeid{AppointmentPort}, \codeid{TimefoldBookingService} og \codeid{package-private} lag).}{fig:bilag_swimlane_appointment}
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \landscapefigure{class-diagram-swimlane-clinic-platform.pdf}{Swimlane-klassediagram for com.platform.features.clinic (10 fokuserede filer, 100 \% package-private lag, 3 Port-interfaces og GDPR-filtrering).}{Bilag: Domæne-Swimlane for \codeid{clinic} (\codeid{com.platform.features.clinic}: 10 fokuserede filer, CVR/IBAN-onboarding, GDPR-klientfiltrering, 3 \codeid{Port}-interfaces og samtykke-handshakes).}{fig:bilag_swimlane_clinic}
 
@@ -2658,12 +1822,7 @@ Dette bilag indeholder aktivitetsdiagrammet gennem lagene, de samlede vektor-kla
 
 \portraitfigure{class-diagram-swimlane-psychotraumatology.pdf}{Swimlane-klassediagram for PsychotraumatologyFeature Vertical Slice (PCL-5 screening & HandshakePort).}{Bilag: Domæne-Swimlane for \codeid{psychotraumatology} (\codeid{PsychotraumatologyFeature}: PCL-5 traumescreening, \codeid{PsychotraumatologyPort}, selvejerskab og \codeid{HandshakePort}-validering).}{fig:bilag_swimlane_psycho}
 
-<<<<<<< HEAD
 \portraitfigure{class-diagram-swimlane-i18n.pdf}{Swimlane-klassediagram for I18nFeature Vertical Slice og MongoDB i18n-ordbøger.}{Bilag: Domæne-Swimlane for \codeid{i18n} (\codeid{I18nFeature}: MongoDB \codeid{@Document} i18n-ordbøger og HTTP-caching).}{fig:bilag_swimlane_i18n}
-=======
-\portraitfigure{class-diagram-swimlane-i18n.pdf}{Swimlane-klassediagram for I18nFeature Vertical Slice og MongoDB sprogordbøger.}{Bilag: Domæne-Swimlane for \codeid{i18n} (\codeid{I18nFeature}: MongoDB \codeid{@Document} sprogordbøger og HTTP-caching).}{fig:bilag_swimlane_i18n}
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \portraitfigure{class-diagram-swimlane-user.pdf}{Swimlane-klassediagram for UserFeature Vertical Slice (0 password-felter, ROLE\_ADMIN) og SecurityConfig.}{Bilag: Domæne-Swimlane for \codeid{user} (\codeid{UserFeature}: \codeid{UserController} med \cmdtag{ROLE\_ADMIN}-lås på \cmdtag{POST}, 0 \codeid{password}-felter, \codeid{ProfileController} og OAuth2/HMAC-SHA256 FilterChain).}{fig:bilag_swimlane_user}
 
@@ -2719,15 +1878,7 @@ JUnit Jupiter anvendes som test-framework til enhedstests (unit tests) i TDD-lø
 Mockito bruges sammen med JUnit til at isolere en klasse fra dens afhængigheder (databaser, repositories og eksterne API'er). Mockito gør det muligt deterministisk at simulere returværdier til test af edge cases og fejlhåndtering samt verificere, at specifikke metoder faktisk bliver kaldt. Som alternativ blev Spock overvejet grundet dets indbyggede mocking.
 
 \subsubsection*{JaCoCo (0.8.11)}
-<<<<<<< HEAD
 JaCoCo anvendes til automatisk håndhævelse af code coverage i procent, hvor hovedopgaven har håndhævet 100\,\% testdækning på alle seks tællere i \cmdtag{sdlc:verify} (og $\ge 98\,\%$ som lokal Maven \cmdtag{jacoco:check}-tærskel). Det maksimale krav sikrede fuld dækning, men medførte ekstra tokenforbrug hos AI-sparringspartneren samt trivielle tests af f.eks.\ entiteter uden direkte forretningsværdi for Product Owner; i erhvervslivet vil et mere balanceret mål typisk ligge på 80 til 95\,\%.
-=======
-<<<<<<< HEAD
-JaCoCo anvendes til automatisk håndhævelse af code coverage i procent, hvor hovedopgaven har håndhævet 100\,\% testdækning på alle seks tællere i \cmdtag{sdlc:verify} (og $\ge 98\,\%$ som lokal Maven \cmdtag{jacoco:check}-tærskel). Det maksimale krav sikrede fuld dækning, men medførte ekstra tokenforbrug hos AI-sparringspartneren samt trivielle tests af f.eks.\ entiteter uden direkte forretningsværdi for Product Owner; i erhvervslivet vil et mere balanceret mål typisk ligge på 80--95\,\%.
-=======
-JaCoCo anvendes til automatisk håndhævelse af code coverage i procent, hvor hovedopgaven har håndhævet 100\,\% dækningskrav på alle seks tællere i \cmdtag{sdlc:verify} (og $\ge 98\,\%$ som lokal Maven \cmdtag{jacoco:check}-tærskel). Det maksimale krav sikrede fuld dækning, men medførte ekstra tokenforbrug på AI-kodeagenten samt trivielle tests af f.eks.\ entiteter uden direkte forretningsværdi for Product Owner; i erhvervslivet vil et mere balanceret mål typisk ligge på 80--95\,\%.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \subsubsection*{REST Assured (5.4.0)}
 REST Assured bruges til automatiserede integrations- og API-tests et lag højere i testpyramiden end Mockito ved at sende rigtige HTTP-forespørgsler. Formålet er at teste applikationens endpoints udefra (black-box), så HTTP-routing, autorisation, JSON-serialisering, forretningslogik og databaseintegration verificeres samlet, herunder også autentificering mod Keycloak.
@@ -2741,15 +1892,7 @@ H2 er en letvægts in-memory relationel database skrevet i Java, som giver hurti
 \subsubsection{Frontend}
 
 \subsubsection*{Vitest (4.1.11)}
-<<<<<<< HEAD
 Vitest anvendes til enheds- og komponenttests i frontend-applikationen samt \netpath{sdlc/core/}. Fordelen er, at Vitest genbruger projektets eksisterende Vite- og TypeScript-konfiguration, har indbygget mocking og et Jest-kompatibelt API med meget hurtig afvikling. Alternativet Jest blev fravalgt, da det ofte kræver mere opsætning for at fungere gnidningsfrit med moderne ESM og TypeScript i et Vite-projekt.
-=======
-<<<<<<< HEAD
-Vitest anvendes til enheds- og komponenttests i frontend-applikationen samt \netpath{sdlc/core/}. Fordelen er, at Vitest genbruger projektets eksisterende Vite- og TypeScript-konfiguration, har indbygget mocking og et Jest-kompatibelt API med meget hurtig afvikling. Alternativet Jest blev fravalgt, da det ofte kræver mere opsætning for at fungere gnidningsfrit med moderne ESM og TypeScript i et Vite-projekt.
-=======
-Vitest anvendes til unit- og komponenttests i frontend-applikationen samt \netpath{sdlc/core/}. Fordelen er, at Vitest genbruger projektets eksisterende Vite- og TypeScript-konfiguration, har indbygget mocking og et Jest-kompatibelt API med meget hurtig afvikling. Alternativet Jest blev fravalgt, da det ofte kræver mere opsætning for at fungere gnidningsfrit med moderne ESM og TypeScript i et Vite-projekt.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \subsubsection*{@vitest/coverage-istanbul (4.1.11)}
 \codeid{@vitest/coverage-istanbul} (Istanbul-motoren) anvendes sammen med Vitest som frontendens modstykke til JaCoCo til at instrumentere kildekoden og måle dækning på linjer, statements, funktioner og branches. Alternativet i Vitest er V8's indbyggede coverage-motor, som typisk afvikler hurtigere, men Istanbul blev valgt for sin modenhed og konsistente rapportering på tværs af miljøer.
@@ -2763,25 +1906,11 @@ Cucumber.js er JavaScript/TypeScript-udgaven af Cucumber og benytter nøjagtig s
 \newpage
 \subsection{Bilag 17.7: Test- og demologins til den deployede platform}
 \label{sec:bilag_test_logins}
-<<<<<<< HEAD
 Den deployede udgave af EduJournal-platformen kan tilgås direkte via HTTPS på \href{https://164.90.233.226.nip.io}{\nolinkurl{https://164.90.233.226.nip.io}}. I overensstemmelse med projektets sikkerhedskrav (NFK-04) indeholder produktions-realmet (\codeid{EduJournal-realm.\allowbreak prod.json}) i Git ingen foruddefinerede brugerkonti eller adgangskoder, og samtlige produktionshemmeligheder (bl.a.\ database-, Keycloak- og den delte BFF-signeringsnøgle \codeid{bff\_hmac\_secret}) styres udelukkende via read-only Docker Secrets under \netpath{/run/secrets/}. Demomiljøet er isoleret og rummer udelukkende syntetiske data; til eksaminators og censors praktiske afprøvning af rollebaseret adgangskontrol (Keycloak OIDC JWT og \codeid{<RoleGuard />}) er nedenstående tre dedikerede testkonti oprettet direkte i demomiljøet (Tabel~\ref{tab:test_logins}) og deaktiveres efter eksamen. En supplerende end-to-end demo-video af brugergrænsefladen og de tre rolleflows (ca.\ 6 min.) er desuden tilgængelig på \href{https://www.youtube.com/watch?v=0pR2QtxPLCo}{\nolinkurl{https://www.youtube.com/watch?v=0pR2QtxPLCo}}.
-=======
-<<<<<<< HEAD
-Den deployede udgave af EduJournal-platformen kan tilgås direkte via HTTPS på \href{https://164.90.233.226.nip.io}{\nolinkurl{https://164.90.233.226.nip.io}}. I overensstemmelse med projektets sikkerhedskrav (NFK-04) indeholder produktions-realmet (\codeid{EduJournal-realm.\allowbreak prod.json}) i Git ingen foruddefinerede brugerkonti eller adgangskoder. Til eksaminators og censors praktiske afprøvning af rollebaseret adgangskontrol (Keycloak OIDC JWT og \codeid{<RoleGuard />}) er nedenstående tre dedikerede testkonti oprettet direkte i demomiljøet (Tabel~\ref{tab:test_logins}); de indeholder udelukkende syntetiske demodata og deaktiveres efter eksamen.
-=======
-Den deployede udgave af EduJournal-platformen kan tilgås direkte via HTTPS på \href{https://164.90.233.226.nip.io}{\nolinkurl{https://164.90.233.226.nip.io}}.
-
-I overensstemmelse med projektets sikkerhedskrav (NFK-04) indeholder det versionsstyrede produktions-realm (\codeid{EduJournal-realm.\allowbreak prod.json}) i Git ingen foruddefinerede brugerkonti eller adgangskoder. Til brug for eksaminators og censors praktiske afprøvning af rollebaseret adgangskontrol (Keycloak OIDC JWT og \codeid{<RoleGuard />}) er nedenstående tre dedikerede testkonti oprettet direkte i det deployede demomiljø (Tabel~\ref{tab:test_logins}); kontiene indeholder udelukkende syntetiske demodata og deaktiveres efter eksamen.
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 
 \begin{table}[H]
 \centering
 \footnotesize
-<<<<<<< HEAD
-\begin{tabularx}{\textwidth}{P{2.4cm} P{2.4cm} P{2.4cm} Y}
-=======
-<<<<<<< HEAD
 \begin{tabularx}{\textwidth}{P{2.4cm} P{2.4cm} P{2.4cm} Y}
 \toprule
 \textbf{Brugertype (Rolle)} & \textbf{Brugernavn} & \textbf{Adgangskode} & \textbf{Ruter \& centrale funktioner til afprøvning} \\
@@ -2791,22 +1920,6 @@ Klient\newline (\cmdtag{client}) & \netpath{klient} & \cmdtag{klient} & \netpath
 Terapeut\newline (\cmdtag{therapist}) & \netpath{terapeut} & \cmdtag{terapeut} & \netpath{/da/dashboard/\allowbreak therapist} \& \netpath{/da/dashboard/\allowbreak clinic}: Klinik-onboarding (CVR/IBAN), ydelseskatalog, kalender, delte klientjournaler (kræver \cmdtag{ACTIVE} samtykke-handshake) samt fortrolige terapeutnoter (\cmdtag{INTERNAL\_\allowbreak MEDICAL\_NOTES}). \\
 \midrule
 Administrator / Ledelse\newline (\cmdtag{admin}) & \netpath{admin} & \cmdtag{admin} & \netpath{/da/dashboard/\allowbreak admin}: Bruger- og rolleadministration, system- og ledelsesoverblik samt dynamiske flersprogede i18n-ordbøger (MongoDB/Redis). \\
-=======
-\begin{tabularx}{\textwidth}{P{2.4cm} P{3.6cm} P{3.1cm} Y}
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
-\toprule
-\textbf{Brugertype (Rolle)} & \textbf{Brugernavn} & \textbf{Adgangskode} & \textbf{Ruter \& centrale funktioner til afprøvning} \\
-\midrule
-Klient\newline (\cmdtag{client}) & \netpath{klient} & \cmdtag{klient} & \netpath{/da/dashboard/\allowbreak personal}: Aftalebooking, personlig journal/dagbog, PCL-5 traumescreening samt oprettelse og tilbagekaldelse af \codeid{ClientTherapist\allowbreak Handshake}-samtykke. \\
-\midrule
-Terapeut\newline (\cmdtag{therapist}) & \netpath{terapeut} & \cmdtag{terapeut} & \netpath{/da/dashboard/\allowbreak therapist} \& \netpath{/da/dashboard/\allowbreak clinic}: Klinik-onboarding (CVR/IBAN), ydelseskatalog, kalender, delte klientjournaler (kræver \cmdtag{ACTIVE} samtykke-handshake) samt fortrolige terapeutnoter (\cmdtag{INTERNAL\_\allowbreak MEDICAL\_NOTES}). \\
-\midrule
-<<<<<<< HEAD
-Administrator / Ledelse\newline (\cmdtag{admin}) & \netpath{admin} & \cmdtag{admin} & \netpath{/da/dashboard/\allowbreak admin}: Bruger- og rolleadministration, system- og ledelsesoverblik samt dynamiske flersprogede i18n-ordbøger (MongoDB/Redis). \\
-=======
-Administrator / Ledelse\newline (\cmdtag{admin}) & \netpath{<admin-login>} & \cmdtag{<admin-kode>} & \netpath{/da/dashboard/\allowbreak admin}: Bruger- og rolleadministration, system- og ledelsesoverblik samt dynamiske flersprogede i18n-ordbøger (MongoDB/Redis). \\
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \bottomrule
 \end{tabularx}
 \caption{Tre rolleopdelte testkonti til afprøvning af den deployede EduJournal-platform (\nolinkurl{https://164.90.233.226.nip.io}).}
@@ -2814,23 +1927,9 @@ Administrator / Ledelse\newline (\cmdtag{admin}) & \netpath{<admin-login>} & \cm
 \end{table}
 
 \subsubsection*{Anbefalet afprøvningssekvens (ca.\ 3 minutter)}
-<<<<<<< HEAD
 \begin{enumerate}[noitemsep, topsep=2pt]
     \item Klientflow (\cmdtag{client}): Log ind via Keycloak OIDC på \netpath{/da/dashboard/personal}, gennemfør en aftalebooking, opret et journalindlæg og tildel eller tilbagekald et branch-afgrænset \codeid{ClientTherapist\allowbreak Handshake}-samtykke til terapeuten.
     \item Terapeutflow \& GDPR-isolering (\cmdtag{therapist}): Log ind på \netpath{/da/dashboard/therapist} og verificér, at kun journalgrene omfattet af et \cmdtag{ACTIVE} samtykke-handshake vises, samt at en fortrolig terapeutnote (\cmdtag{INTERNAL\_\allowbreak MEDICAL\_NOTES}) er skjult for klienten.
     \item Admin- \& RBAC-kontrol (\cmdtag{admin}): Log ind på \netpath{/da/dashboard/admin} for bruger- og i18n-styring, og verificér evt.\ at adgang til \netpath{/da/dashboard/admin} som \cmdtag{client} afvises af \codeid{<RoleGuard />} og backendens JWT-validering (\cmdtag{HTTP 403 Forbidden}).
-=======
-<<<<<<< HEAD
-\begin{enumerate}[noitemsep, topsep=2pt]
-    \item \textbf{Klientflow (\cmdtag{client}):} Log ind via Keycloak OIDC på \netpath{/da/dashboard/personal}, gennemfør en aftalebooking, opret et journalindlæg og tildel eller tilbagekald et branch-afgrænset \codeid{ClientTherapist\allowbreak Handshake}-samtykke til terapeuten.
-    \item \textbf{Terapeutflow \& GDPR-isolering (\cmdtag{therapist}):} Log ind på \netpath{/da/dashboard/therapist} og verificér, at kun journalgrene omfattet af et \cmdtag{ACTIVE} samtykke-handshake vises, samt at en fortrolig terapeutnote (\cmdtag{INTERNAL\_\allowbreak MEDICAL\_NOTES}) er skjult for klienten.
-    \item \textbf{Admin- \& RBAC-kontrol (\cmdtag{admin}):} Log ind på \netpath{/da/dashboard/admin} for bruger- og i18n-styring, og verificér evt.\ at adgang til \netpath{/da/dashboard/admin} som \cmdtag{client} afvises af \codeid{<RoleGuard />} og backendens JWT-validering (\cmdtag{HTTP 403 Forbidden}).
-=======
-\begin{enumerate}[noitemsep]
-    \item \textbf{Klientflow (\cmdtag{client}):} Log ind via Keycloak OIDC på \netpath{/da/dashboard/personal}, gennemfør en aftalebooking, opret et journalindlæg og tildel (eller tilbagekald) et branch-afgrænset \codeid{ClientTherapist\allowbreak Handshake}-samtykke til terapeuten.
-    \item \textbf{Terapeutflow \& GDPR-isolering (\cmdtag{therapist}):} Log ind på \netpath{/da/dashboard/therapist} og verificér, at kun journalgrene omfattet af et \cmdtag{ACTIVE} samtykke er synlige, samt at en fortrolig behandlernote (\cmdtag{INTERNAL\_\allowbreak MEDICAL\_NOTES}) er skjult ved efterfølgende login som klient.
-    \item \textbf{Administrations- \& RBAC-kontrol (\cmdtag{admin}):} Log ind på \netpath{/da/dashboard/admin} for bruger- og i18n-administration, og verificér evt.\ at et forsøg på at tilgå \netpath{/da/dashboard/admin} som \cmdtag{client} afvises af \codeid{<RoleGuard />} og backendens JWT-validering (\cmdtag{HTTP 403 Forbidden}).
->>>>>>> 5863b27e6631fecbbbfc585702874ce73994ef86
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
 \end{enumerate}
 \end{document}

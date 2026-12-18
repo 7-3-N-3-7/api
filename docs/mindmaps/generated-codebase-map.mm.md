@@ -4,7 +4,7 @@
 - Spec: `EduJournal Platform API` (v1)
 - Endpoints: **74** REST paths
 - Schemas: **75** DTO-kontrakter
-- SHA-256: `52ef9d1fc932c719…`
+- SHA-256: `4eb9e593b848ddc0…`
 
 ## Backend Java 17 (8 Vertical Slices)
 ### AppointmentFeature
@@ -13,7 +13,7 @@
 - Services: TimefoldBookingService, AppointmentService
 - Entities: Appointment
 - DTO Records: 5
-### ClinicPlatformFeature
+### ClinicFeature
 - REST: `/api/v1`
 - Controllers: ClinicPlatformController
 - Services: ClinicPlatformService
@@ -62,7 +62,9 @@
 
 ## Frontend TypeScript / React (10 Slices)
 ### AppointmentFeature
+- Moduler: 14 filer
 - Views: `AppointmentFeatureView`, `BookingFeatureView`
+- Hooks: `useAppointmentController()`, `useClinicBookingDirectory()`, `useWeeklyScheduleState()`
 - OpenAPI DTOs: 8 (SSOT-bundet)
 ### BookingFeature
 - Views: `BookingFeatureView`

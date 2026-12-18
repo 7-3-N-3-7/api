@@ -77,11 +77,7 @@
     "aspectRatio": 0.535,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 83758
-=======
-    "bytes": 83368
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "class-diagram-swimlane-clinic-platform",
@@ -97,11 +93,7 @@
     "aspectRatio": 1.547,
     "orientation": "landscape",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 74494
-=======
-    "bytes": 75676
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "class-diagram-swimlane-core",
@@ -117,11 +109,7 @@
     "aspectRatio": 0.747,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 114590
-=======
-    "bytes": 114776
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "class-diagram-swimlane-i18n",
@@ -137,11 +125,7 @@
     "aspectRatio": 0.695,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 81689
-=======
-    "bytes": 81896
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "class-diagram-swimlane-journal",
@@ -157,11 +141,7 @@
     "aspectRatio": 1.211,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 76656
-=======
-    "bytes": 75884
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "class-diagram-swimlane-psychotraumatology",
@@ -177,11 +157,7 @@
     "aspectRatio": 0.898,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 69206
-=======
-    "bytes": 65209
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "class-diagram-swimlane-user",
@@ -197,11 +173,7 @@
     "aspectRatio": 0.958,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 80708
-=======
-    "bytes": 80999
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "deployment-diagram",
@@ -233,11 +205,7 @@
     "aspectRatio": 0.709,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 66536
-=======
-    "bytes": 66769
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "eer-diagram",
@@ -253,11 +221,7 @@
     "aspectRatio": 0.806,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 122957
-=======
-    "bytes": 124184
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "backend_class_diagram",
@@ -289,11 +253,7 @@
     "aspectRatio": 2.105,
     "orientation": "landscape",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 32580
-=======
-    "bytes": 32599
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "core-and-slice-class-diagram",
@@ -309,11 +269,7 @@
     "aspectRatio": 0.767,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 115357
-=======
-    "bytes": 115556
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "double-loop-tdd",
@@ -370,7 +326,6 @@
     "group": "docs/diagrams",
     "title": "zero-trust-deployment-supply-chain",
     "kind": "d2",
-<<<<<<< HEAD
     "rawWidth": 3510,
     "rawHeight": 2319,
     "pdfWidthPt": 1203,
@@ -379,16 +334,6 @@
     "orientation": "landscape",
     "rasterImageCount": 0,
     "bytes": 43539
-=======
-    "rawWidth": 3390,
-    "rawHeight": 2303,
-    "pdfWidthPt": 1203,
-    "pdfHeightPt": 825.75,
-    "aspectRatio": 1.457,
-    "orientation": "landscape",
-    "rasterImageCount": 0,
-    "bytes": 43755
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-05-cicd-pipeline-bdd-tdd",
@@ -397,7 +342,6 @@
     "group": "HOVEDOPGAVE_DIAGRAMMER.md",
     "title": "3. Flowchart / Pipeline – CI/CD, GitHub SDLC & Outside-In BDD/TDD",
     "kind": "mermaid",
-<<<<<<< HEAD
     "rawWidth": 1234,
     "rawHeight": 2188,
     "pdfWidthPt": 687.75,
@@ -406,16 +350,6 @@
     "orientation": "portrait",
     "rasterImageCount": 0,
     "bytes": 49931
-=======
-    "rawWidth": 1110,
-    "rawHeight": 2227,
-    "pdfWidthPt": 609.75,
-    "pdfHeightPt": 1203,
-    "aspectRatio": 0.507,
-    "orientation": "portrait",
-    "rasterImageCount": 0,
-    "bytes": 736150
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-06-er-diagram-polyglot",
@@ -431,11 +365,7 @@
     "aspectRatio": 0.668,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 132519
-=======
-    "bytes": 133938
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-07-state-samtykke-handshake",
@@ -451,11 +381,7 @@
     "aspectRatio": 0.526,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 45532
-=======
-    "bytes": 45743
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-08-state-aftale-livscyklus",
@@ -471,11 +397,7 @@
     "aspectRatio": 1.004,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 47912
-=======
-    "bytes": 48125
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-09-class-fullstack-symmetry",
@@ -491,11 +413,7 @@
     "aspectRatio": 0.56,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 73376
-=======
-    "bytes": 70901
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-10-activity-core",
@@ -511,11 +429,7 @@
     "aspectRatio": 0.362,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 71825
-=======
-    "bytes": 72003
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-11-sequence-core",
@@ -547,11 +461,7 @@
     "aspectRatio": 0.528,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 68410
-=======
-    "bytes": 68101
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-13-sequence-appointment",
@@ -583,11 +493,7 @@
     "aspectRatio": 0.847,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 62733
-=======
-    "bytes": 63320
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-15-sequence-clinic-platform",
@@ -619,11 +525,7 @@
     "aspectRatio": 2.63,
     "orientation": "landscape",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 72622
-=======
-    "bytes": 72771
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-17-sequence-i18n",
@@ -655,11 +557,7 @@
     "aspectRatio": 0.936,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 59079
-=======
-    "bytes": 59193
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-19-sequence-journal",
@@ -691,11 +589,7 @@
     "aspectRatio": 0.597,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 65288
-=======
-    "bytes": 64565
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-21-sequence-psychotraumatology",
@@ -727,11 +621,7 @@
     "aspectRatio": 0.292,
     "orientation": "portrait",
     "rasterImageCount": 0,
-<<<<<<< HEAD
     "bytes": 73219
-=======
-    "bytes": 68285
->>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
   },
   {
     "slug": "katalog-23-sequence-user",

@@ -24,6 +24,9 @@ classDiagram
       +hook useBaseCrud()
       +hook useOptionalAuth()
     }
+    class bffHmac {
+      <<CoreModule>>
+    }
     class GeneratedApiTypes {
       <<OpenAPI_SSOT>>
       +src/generated/api-types.ts
@@ -31,11 +34,53 @@ classDiagram
   }
 
   namespace Slice_Appointment {
+    class AppointmentApiService {
+      <<VerticalSlice>>
+    }
     class AppointmentFeature {
       <<VerticalSlice>>
       +view AppointmentFeatureView
       +view BookingFeatureView
+    }
+    class AppointmentForm {
+      <<VerticalSlice>>
+    }
+    class AppointmentList {
+      <<VerticalSlice>>
+    }
+    class BookingCalendarPickers {
+      <<VerticalSlice>>
+    }
+    class TimefoldSlotPicker {
+      <<VerticalSlice>>
+    }
+    class WeeklyScheduleEditor {
+      <<VerticalSlice>>
+    }
+    class appointmentCopy {
+      <<VerticalSlice>>
+    }
+    class appointmentTypes {
+      <<VerticalSlice>>
       +dtos 8 OpenAPI DTOs
+    }
+    class appointmentUtils {
+      <<VerticalSlice>>
+    }
+    class useAppointmentController {
+      <<VerticalSlice>>
+      +hook useAppointmentController()
+    }
+    class useClinicBookingDirectory {
+      <<VerticalSlice>>
+      +hook useClinicBookingDirectory()
+    }
+    class useWeeklyScheduleState {
+      <<VerticalSlice>>
+      +hook useWeeklyScheduleState()
+    }
+    class weeklyScheduleUtils {
+      <<VerticalSlice>>
     }
   }
 
@@ -119,9 +164,9 @@ classDiagram
     }
   }
 
-  baseDomainCore <|-- AppointmentFeature : extends BaseApiService
-  AppointmentFeature --> baseUiCore : useBaseCrud / UI
-  AppointmentFeature ..> GeneratedApiTypes : imports components
+  baseDomainCore <|-- AppointmentApiService : extends BaseApiService
+  appointmentTypes ..> GeneratedApiTypes : imports components
+  useAppointmentController --> baseUiCore : useBaseCrud / UI
   baseDomainCore <|-- ClinicPlatformFeature : extends BaseApiService
   ClinicPlatformFeature --> baseUiCore : useBaseCrud / UI
   ClinicPlatformFeature ..> GeneratedApiTypes : imports components

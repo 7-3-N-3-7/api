@@ -233,31 +233,51 @@ function buildBackendMermaid(parsedFiles) {
     }
   }
 
+  const sliceGroups = new Map();
   for (const f of featureFiles) {
-    const nsName = `Slice_${capitalize(f.sliceName)}`;
-    const primaryTypes = f.types.filter((t) =>
-      ["Entity", "Repository", "Service", "Controller", "Port"].includes(t.role)
-    );
-    const dtos = f.types.filter((t) => t.role === "DTO");
+    if (!sliceGroups.has(f.sliceName)) {
+      sliceGroups.set(f.sliceName, { primaryTypes: [], dtos: [] });
+    }
+    const group = sliceGroups.get(f.sliceName);
+    for (const t of f.types) {
+      if (["Entity", "Repository", "Service", "Controller", "Port"].includes(t.role)) {
+        group.primaryTypes.push(t);
+      } else if (t.role === "DTO") {
+        group.dtos.push(t);
+      }
+    }
+  }
+
+  for (const [, group] of sliceGroups) {
+    for (const t of group.primaryTypes) {
+      declaredIds.add(sanitizeId(t.name));
+    }
+  }
+
+  for (const [sliceName, group] of sliceGroups) {
+    if (group.primaryTypes.length === 0) continue;
+    const nsName = `Slice_${capitalize(sliceName)}`;
+    const seenInSlice = new Set();
 
     lines.push(`  namespace ${nsName} {`);
-    for (const t of primaryTypes) {
+    for (const t of group.primaryTypes) {
       const id = sanitizeId(t.name);
-      declaredIds.add(id);
+      if (seenInSlice.has(id)) continue;
+      seenInSlice.add(id);
       lines.push(`    class ${id} {`);
       lines.push(`      <<${t.role}>>`);
       for (const r of t.routes) {
         lines.push(`      +route ${r}`);
       }
-      if (t.role === "Controller" && dtos.length > 0) {
-        lines.push(`      +dtos ${dtos.length} record contracts`);
+      if (t.role === "Controller" && group.dtos.length > 0) {
+        lines.push(`      +dtos ${group.dtos.length} record contracts`);
       }
       lines.push("    }");
     }
     lines.push("  }");
     lines.push("");
 
-    for (const t of primaryTypes) {
+    for (const t of group.primaryTypes) {
       const id = sanitizeId(t.name);
       for (const ext of t.extendsTypes) {
         const extId = sanitizeId(ext);
@@ -343,30 +363,50 @@ function buildBackendPlantUml(parsedFiles) {
 
   const relations = new Set(["HasId <|-- Identifiable"]);
   const knownIds = new Set([...coreBaseNames]);
+  for (const f of configFiles) {
+    for (const t of f.types) {
+      if (t.kind !== "record") knownIds.add(sanitizeId(t.name));
+    }
+  }
 
+  const sliceGroups = new Map();
   for (const f of featureFiles) {
-    const primaryTypes = f.types.filter((t) =>
-      ["Entity", "Repository", "Service", "Controller", "Port"].includes(t.role)
-    );
-    const dtos = f.types.filter((t) => t.role === "DTO");
-    lines.push(`package "com.platform.features.${f.sliceName}" #ECFDF5 {`);
-    for (const t of primaryTypes) {
+    if (!sliceGroups.has(f.sliceName)) {
+      sliceGroups.set(f.sliceName, { primaryTypes: [], dtos: [] });
+    }
+    const group = sliceGroups.get(f.sliceName);
+    for (const t of f.types) {
+      if (["Entity", "Repository", "Service", "Controller", "Port"].includes(t.role)) {
+        group.primaryTypes.push(t);
+        knownIds.add(sanitizeId(t.name));
+      } else if (t.role === "DTO") {
+        group.dtos.push(t);
+      }
+    }
+  }
+
+  for (const [sliceName, group] of sliceGroups) {
+    if (group.primaryTypes.length === 0) continue;
+    const seenInSlice = new Set();
+    lines.push(`package "com.platform.features.${sliceName}" #ECFDF5 {`);
+    for (const t of group.primaryTypes) {
       const id = sanitizeId(t.name);
-      knownIds.add(id);
+      if (seenInSlice.has(id)) continue;
+      seenInSlice.add(id);
       const kw = t.kind === "interface" ? "interface" : "class";
       lines.push(`  ${kw} ${id} <<${t.role}>> {`);
       for (const r of t.routes) {
         lines.push(`    route: ${r}`);
       }
-      if (t.role === "Controller" && dtos.length > 0) {
-        lines.push(`    dtos: ${dtos.length} record contracts`);
+      if (t.role === "Controller" && group.dtos.length > 0) {
+        lines.push(`    dtos: ${group.dtos.length} record contracts`);
       }
       lines.push("  }");
     }
     lines.push("}");
     lines.push("");
 
-    for (const t of primaryTypes) {
+    for (const t of group.primaryTypes) {
       const id = sanitizeId(t.name);
       for (const ext of t.extendsTypes) {
         const extId = sanitizeId(ext);
@@ -486,22 +526,31 @@ function buildFrontendMermaid(tsFiles) {
   lines.push("");
 
   const relations = [];
+  const sliceGroups = new Map();
   for (const m of featureModules) {
-    const ns = `Slice_${capitalize(m.sliceName)}`;
-    const id = sanitizeId(m.moduleName);
+    if (!sliceGroups.has(m.sliceName)) sliceGroups.set(m.sliceName, []);
+    sliceGroups.get(m.sliceName).push(m);
+  }
+
+  for (const [sliceName, mods] of sliceGroups) {
+    if (mods.length === 0) continue;
+    const ns = `Slice_${capitalize(sliceName)}`;
     lines.push(`  namespace ${ns} {`);
-    lines.push(`    class ${id} {`);
-    lines.push("      <<VerticalSlice>>");
-    for (const v of m.views.slice(0, 6)) lines.push(`      +view ${v}`);
-    for (const h of m.hooks.slice(0, 3)) lines.push(`      +hook ${h}()`);
-    if (m.dtos.length > 0) lines.push(`      +dtos ${m.dtos.length} OpenAPI DTOs`);
-    lines.push("    }");
+    for (const m of mods) {
+      const id = sanitizeId(m.moduleName);
+      lines.push(`    class ${id} {`);
+      lines.push("      <<VerticalSlice>>");
+      for (const v of m.views.slice(0, 6)) lines.push(`      +view ${v}`);
+      for (const h of m.hooks.slice(0, 3)) lines.push(`      +hook ${h}()`);
+      if (m.dtos.length > 0) lines.push(`      +dtos ${m.dtos.length} OpenAPI DTOs`);
+      lines.push("    }");
+
+      if (m.usesBaseApi) relations.push(`  baseDomainCore <|-- ${id} : extends BaseApiService`);
+      if (m.usesBaseCrud) relations.push(`  ${id} --> baseUiCore : useBaseCrud / UI`);
+      if (m.usesOpenApiTypes) relations.push(`  ${id} ..> GeneratedApiTypes : imports components`);
+    }
     lines.push("  }");
     lines.push("");
-
-    if (m.usesBaseApi) relations.push(`  baseDomainCore <|-- ${id} : extends BaseApiService`);
-    if (m.usesBaseCrud) relations.push(`  ${id} --> baseUiCore : useBaseCrud / UI`);
-    if (m.usesOpenApiTypes) relations.push(`  ${id} ..> GeneratedApiTypes : imports components`);
   }
 
   for (const rel of relations) lines.push(rel);
@@ -556,16 +605,23 @@ function buildCodebaseMarkmap(backendFiles, frontendFiles, featureSpecs, openApi
   }
 
   if (backendFiles && backendFiles.length > 0) {
-    const slices = backendFiles.filter((f) => f.category === "feature");
+    const featureFiles = backendFiles.filter((f) => f.category === "feature");
     const configs = backendFiles.filter((f) => f.category === "config");
-    lines.push(`## Backend Java 17 (${slices.length} Vertical Slices)`);
-    for (const s of slices) {
-      const sliceClass = s.types.find((t) => t.role === "Slice")?.name || `${capitalize(s.sliceName)}Feature`;
-      const routes = s.types.flatMap((t) => t.routes);
-      const entities = s.types.filter((t) => t.role === "Entity").map((t) => t.name);
-      const services = s.types.filter((t) => t.role === "Service").map((t) => t.name);
-      const controllers = s.types.filter((t) => t.role === "Controller").map((t) => t.name);
-      const dtoCount = s.types.filter((t) => t.role === "DTO").length;
+    const backendSlices = new Map();
+    for (const f of featureFiles) {
+      if (!backendSlices.has(f.sliceName)) backendSlices.set(f.sliceName, []);
+      backendSlices.get(f.sliceName).push(f);
+    }
+    lines.push(`## Backend Java 17 (${backendSlices.size} Vertical Slices)`);
+    for (const [sliceName, files] of backendSlices) {
+      const allTypes = files.flatMap((f) => f.types);
+      const sliceClass =
+        allTypes.find((t) => t.role === "Slice")?.name || `${capitalize(sliceName)}Feature`;
+      const routes = [...new Set(allTypes.flatMap((t) => t.routes))];
+      const entities = [...new Set(allTypes.filter((t) => t.role === "Entity").map((t) => t.name))];
+      const services = [...new Set(allTypes.filter((t) => t.role === "Service").map((t) => t.name))];
+      const controllers = [...new Set(allTypes.filter((t) => t.role === "Controller").map((t) => t.name))];
+      const dtoCount = allTypes.filter((t) => t.role === "DTO").length;
       lines.push(`### ${sliceClass}`);
       if (routes.length > 0) lines.push(`- REST: ${routes.map((r) => `\`${r}\``).join(", ")}`);
       if (controllers.length > 0) lines.push(`- Controllers: ${controllers.join(", ")}`);
@@ -584,13 +640,26 @@ function buildCodebaseMarkmap(backendFiles, frontendFiles, featureSpecs, openApi
   }
 
   if (frontendFiles && frontendFiles.length > 0) {
-    const slices = frontendFiles.filter((f) => !f.isCore);
-    lines.push(`## Frontend TypeScript / React (${slices.length} Slices)`);
-    for (const s of slices) {
-      lines.push(`### ${s.moduleName}`);
-      if (s.views.length > 0) lines.push(`- Views: ${s.views.slice(0, 5).map((v) => `\`${v}\``).join(", ")}`);
-      if (s.hooks.length > 0) lines.push(`- Hooks: ${s.hooks.map((h) => `\`${h}()\``).join(", ")}`);
-      lines.push(`- OpenAPI DTOs: ${s.dtos.length} (${s.usesOpenApiTypes ? "SSOT-bundet" : "lokal"})`);
+    const featureMods = frontendFiles.filter((f) => !f.isCore);
+    const frontendSlices = new Map();
+    for (const m of featureMods) {
+      if (!frontendSlices.has(m.sliceName)) frontendSlices.set(m.sliceName, []);
+      frontendSlices.get(m.sliceName).push(m);
+    }
+    lines.push(`## Frontend TypeScript / React (${frontendSlices.size} Slices)`);
+    for (const [sliceName, mods] of frontendSlices) {
+      const title =
+        mods.find((m) => m.moduleName.endsWith("Feature"))?.moduleName ||
+        `${capitalize(sliceName)}Feature`;
+      const views = [...new Set(mods.flatMap((m) => m.views))].sort();
+      const hooks = [...new Set(mods.flatMap((m) => m.hooks))].sort();
+      const dtos = [...new Set(mods.flatMap((m) => m.dtos))].sort();
+      const usesOpenApiTypes = mods.some((m) => m.usesOpenApiTypes);
+      lines.push(`### ${title}`);
+      if (mods.length > 1) lines.push(`- Moduler: ${mods.length} filer`);
+      if (views.length > 0) lines.push(`- Views: ${views.slice(0, 5).map((v) => `\`${v}\``).join(", ")}`);
+      if (hooks.length > 0) lines.push(`- Hooks: ${hooks.map((h) => `\`${h}()\``).join(", ")}`);
+      lines.push(`- OpenAPI DTOs: ${dtos.length} (${usesOpenApiTypes ? "SSOT-bundet" : "lokal"})`);
     }
     lines.push("");
   }
