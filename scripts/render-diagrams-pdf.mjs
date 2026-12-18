@@ -23,6 +23,7 @@ const MAX_PDF_DIM_PX = 1600;
 const PAD_PX = 16;
 const LANDSCAPE_ASPECT_THRESHOLD = 1.35;
 const REFRESH_PUML = process.argv.includes("--refresh-puml");
+const REFRESH_D2 = process.argv.includes("--refresh-d2");
 
 const INIT_FONT_FAMILY = "Arial, Liberation Sans, Helvetica Neue, sans-serif";
 export const DIAGRAM_FONT_FAMILY = 'Arial, "Liberation Sans", "Helvetica Neue", sans-serif';
@@ -60,11 +61,11 @@ export const KATALOG_SLUGS = [
 
 export function sanitizeFlowchartPlaceholders(code) {
   const withoutInit = code.replace(/^\s*%%\{[\s\S]*?\}%%\s*/u, "").trimStart();
-  if (!/^(?:flowchart|graph)\b/i.test(withoutInit)) {
+  if (!/^(?:flowchart|graph|stateDiagram(?:-v2)?|erDiagram)\b/i.test(withoutInit)) {
     return code;
   }
   const htmlTags = /^(?:\/?(?:b|i|u|br|hr|code|small|strong|em|sub|sup|p|div|span))(?:\s|$|\/)/i;
-  return code.replace(/<([A-Za-z_][^\n<>`"]*?)>/g, (full, inner) => {
+  return code.replace(/(?<!<)<([A-Za-z_][^\n<>`"]*?)>(?!>)/g, (full, inner) => {
     if (htmlTags.test(inner)) {
       return full;
     }
@@ -168,7 +169,7 @@ function collectJobs() {
     }
   }
 
-  // Group B: docs/diagrams/*.mmd
+  // Group B: docs/diagrams/*.mmd and docs/diagrams/*.d2
   const docsFiles = fs.readdirSync(DOCS_DIAGRAMS_DIR).sort();
   for (const file of docsFiles) {
     if (file.endsWith(".mmd")) {
@@ -181,6 +182,19 @@ function collectJobs() {
         source: `docs/diagrams/${file}`,
         title: slug,
         code: injectDefaultThemeIfMissing(fs.readFileSync(fullPath, "utf8")),
+      });
+    } else if (file.endsWith(".d2")) {
+      const slug = path.basename(file, ".d2");
+      const d2Path = path.join(DOCS_DIAGRAMS_DIR, file);
+      const svgPath = path.join(DOCS_DIAGRAMS_DIR, `${slug}.svg`);
+      jobs.push({
+        slug,
+        kind: "d2",
+        group: "docs/diagrams",
+        source: `docs/diagrams/${file}`,
+        title: slug,
+        d2Path,
+        svgPath,
       });
     }
   }
@@ -211,6 +225,30 @@ async function resolvePlantUmlSvg(job) {
   if (!svg.includes("<svg") || svg.includes("An error has occured")) {
     throw new Error(`Invalid PlantUML SVG returned for ${job.source}`);
   }
+  return svg;
+}
+
+async function resolveD2Svg(job) {
+  if (!REFRESH_D2 && fs.existsSync(job.svgPath)) {
+    const existing = fs.readFileSync(job.svgPath, "utf8");
+    if (existing.includes("<svg") && !existing.includes("An error has occured")) {
+      return existing;
+    }
+  }
+  const d2Code = fs.readFileSync(job.d2Path, "utf8");
+  const res = await fetch("https://kroki.io/d2/svg", {
+    method: "POST",
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    body: d2Code,
+  });
+  if (!res.ok) {
+    throw new Error(`Kroki D2 render failed for ${job.source}: HTTP ${res.status}`);
+  }
+  const svg = await res.text();
+  if (!svg.includes("<svg") || svg.includes("An error has occured")) {
+    throw new Error(`Invalid D2 SVG returned for ${job.source}`);
+  }
+  fs.writeFileSync(job.svgPath, svg, "utf8");
   return svg;
 }
 
@@ -478,8 +516,10 @@ async function renderMermaidSvgInPage(context, mermaidJsContent, job) {
   }
 }
 
-async function renderPlantUmlSvgInPage(context, rawSvgText, job) {
+async function renderStaticSvgInPage(context, rawSvgText, job) {
   const page = await context.newPage();
+  const svgStart = rawSvgText.indexOf("<svg");
+  const cleanSvgText = svgStart >= 0 ? rawSvgText.slice(svgStart) : rawSvgText;
   try {
     await page.setContent(
       `<!DOCTYPE html>
@@ -500,14 +540,59 @@ async function renderPlantUmlSvgInPage(context, rawSvgText, job) {
             }
           </style>
         </head>
-        <body><div id="stage">${rawSvgText}</div></body>
+        <body><div id="stage">${cleanSvgText}</div></body>
       </html>`,
       { waitUntil: "domcontentloaded" }
     );
 
     const dims = await page.evaluate(async ({ maxDim, padPx }) => {
-      const svgEl = document.querySelector("#stage svg");
-      if (!svgEl) throw new Error("Missing <svg> for PlantUML diagram.");
+      const svgEl = document.querySelector("#stage > svg");
+      if (!svgEl) throw new Error("Missing <svg> for static SVG diagram.");
+      // Strip SVG <mask>/<filter>/mix-blend-mode so Chromium Skia PDF emits 100% vector paths & fonts
+      const isD2 = svgEl.hasAttribute("data-d2-version");
+      svgEl.querySelectorAll("mask, filter").forEach((el) => el.remove());
+      svgEl.querySelectorAll("[mask]").forEach((el) => el.removeAttribute("mask"));
+      svgEl.querySelectorAll("[filter]").forEach((el) => el.removeAttribute("filter"));
+      svgEl.querySelectorAll("style").forEach((st) => {
+        st.textContent = st.textContent
+          .replace(/filter\s*:[^;}]+;?/gi, "")
+          .replace(/mix-blend-mode\s*:[^;}]+;?/gi, "");
+      });
+      const styleOverride = document.createElement("style");
+      styleOverride.textContent =
+        "* { filter: none !important; backdrop-filter: none !important; box-shadow: none !important; mix-blend-mode: normal !important; }";
+      document.head.appendChild(styleOverride);
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      // For D2 SVGs, insert crisp opaque vector label pills behind edge labels (replacing removed <mask>)
+      if (isD2) {
+        const ns = "http://www.w3.org/2000/svg";
+        const edgeLabels = svgEl.querySelectorAll("text.text-italic");
+        for (const textEl of edgeLabels) {
+          try {
+            const box = textEl.getBBox();
+            if (box.width > 0 && box.height > 0) {
+              const padX = 5;
+              const padY = 2;
+              const rect = document.createElementNS(ns, "rect");
+              rect.setAttribute("x", String(box.x - padX));
+              rect.setAttribute("y", String(box.y - padY));
+              rect.setAttribute("width", String(box.width + padX * 2));
+              rect.setAttribute("height", String(box.height + padY * 2));
+              rect.setAttribute("rx", "4");
+              rect.setAttribute("ry", "4");
+              rect.setAttribute("fill", "#FFFFFF");
+              rect.setAttribute("stroke", "none");
+              textEl.parentNode.insertBefore(rect, textEl);
+            }
+          } catch {
+            // ignore unmeasurable text elements
+          }
+        }
+      }
       const vbAttr = svgEl.getAttribute("viewBox");
       let rawW = 0;
       let rawH = 0;
@@ -609,9 +694,12 @@ async function main() {
         let res;
         if (job.kind === "mermaid") {
           res = await renderMermaidSvgInPage(context, mermaidJsContent, job);
+        } else if (job.kind === "d2") {
+          const rawSvg = await resolveD2Svg(job);
+          res = await renderStaticSvgInPage(context, rawSvg, job);
         } else {
           const rawSvg = await resolvePlantUmlSvg(job);
-          res = await renderPlantUmlSvgInPage(context, rawSvg, job);
+          res = await renderStaticSvgInPage(context, rawSvg, job);
         }
 
         const { totalImages, largeImages } = findLargeRasterImages(res.pdfBuffer);
@@ -658,6 +746,14 @@ async function main() {
   } finally {
     await context.close();
     await browser.close();
+  }
+
+  const activePdfNames = new Set(jobs.map((j) => `${j.slug}.pdf`));
+  for (const existing of fs.readdirSync(OUT_DIR)) {
+    if (existing.endsWith(".pdf") && !activePdfNames.has(existing)) {
+      fs.unlinkSync(path.join(OUT_DIR, existing));
+      console.log(`Removed stale diagram PDF: ${existing}`);
+    }
   }
 
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + "\n", "utf8");

@@ -166,15 +166,121 @@ Eksempler: `feat: auth #42 #tdd`, `fix: endpoint api#42 #valid` (fra `backend`/`
 
 ---
 
-## 5. Arkitekturdiagrammer & Hovedopgavedokumentation
+## 5. Docs-as-Code, Arkitekturdiagrammer & Hovedopgavedokumentation
 
-- **Mermaid Arkitekturdiagrammer & Interaktiv Vektorfremviser (`docs/diagrams/` & `infrastructure/diagrams/`):**
-  - [`docs/diagrams/diagram-oversigt.html`](docs/diagrams/diagram-oversigt.html): Samlet offline interaktiv Pan & Zoom vektoroversigt over alle 41 diagrammer (40 Mermaid + 1 PlantUML), også udgivet via GitHub Pages på `https://7-3-n-3-7.github.io/api/diagrams/diagram-oversigt.html`.
-  - [`docs/diagrams/generic-sdlc-architecture.mmd`](docs/diagrams/generic-sdlc-architecture.mmd): Generisk GitHub SDLC-Framework (Tredobbelt 2-fils Symmetri, GitHub Projects v2, træ-isomorfe branches & to-vejs feedback-loop).
-  - [`infrastructure/diagrams/bdd-tdd-workflow.mmd`](infrastructure/diagrams/bdd-tdd-workflow.mmd): 9-trins lukket Outside-In BDD/TDD & SDLC Full-Stack Gate workflow.
-  - [`docs/diagrams/fullstack-symmetry.mmd`](docs/diagrams/fullstack-symmetry.mmd): 1:1 Full-Stack Arkitektonisk Symmetri & Dual-App Frontend SoC.
-  - [`docs/diagrams/core-and-slice-class-diagram.mmd`](docs/diagrams/core-and-slice-class-diagram.mmd): Detaljeret UML-klassediagram over `BaseDomainCore`, `BaseWebCore` og vertikale slices.
-  - [`docs/diagrams/double-loop-tdd.mmd`](docs/diagrams/double-loop-tdd.mmd): Outside-In Double-Loop TDD-arbejdsgang (Cucumber BDD + JUnit 5/Mockito).
+- **Interaktiv Docs-as-Code Portal (GitHub Pages):**
+  - Live portal: [`https://7-3-n-3-7.github.io/api/`](https://7-3-n-3-7.github.io/api/) (lokal standalone-fil: [`docs/diagrams/diagram-oversigt.html`](docs/diagrams/diagram-oversigt.html))
+  - Samler **Mermaid**, **PlantUML**, **D2** (C4 & Zero-Trust), interaktive **Markmap**-mindmaps, **AsciiFlow**-tekstdiagrammer samt **auto-genererede live kode-diagrammer** udtrukket direkte fra `backend` og `frontend` med Pan & Zoom, kildekodevisning og kontekstuelle GitHub-links.
+  - Genbyg og validér lokalt:
+    ```bash
+    npm run diagrams:all        # Auto-generer kode-diagrammer + byg HTML-portalen
+    npm run diagrams:validate   # Statisk syntaks- og JSON-tjek (--browser for Chromium smoke test)
+    npm run diagrams:pdf        # Eksporter alle vektor-PDF'er til overleaf-export/diagrams/
+    ```
+- **Centrale Diagrams-as-Code Kilder:**
+  - **D2 (C4 & Infrastruktur):** [`docs/diagrams/c4-system-context.d2`](docs/diagrams/c4-system-context.d2) og [`docs/diagrams/zero-trust-deployment-supply-chain.d2`](docs/diagrams/zero-trust-deployment-supply-chain.d2)
+  - **Markmap (Interaktive Mindmaps):** [`docs/mindmaps/edujournal-architecture-map.mm.md`](docs/mindmaps/edujournal-architecture-map.mm.md), [`docs/mindmaps/vertical-slices-map.mm.md`](docs/mindmaps/vertical-slices-map.mm.md), [`docs/mindmaps/sdlc-governance-map.mm.md`](docs/mindmaps/sdlc-governance-map.mm.md), [`docs/mindmaps/traceability-exam-map.mm.md`](docs/mindmaps/traceability-exam-map.mm.md) samt auto-genereret [`docs/mindmaps/generated-codebase-map.mm.md`](docs/mindmaps/generated-codebase-map.mm.md)
+  - **Mermaid & PlantUML:** [`docs/diagrams/generic-sdlc-architecture.mmd`](docs/diagrams/generic-sdlc-architecture.mmd), [`infrastructure/diagrams/bdd-tdd-workflow.mmd`](infrastructure/diagrams/bdd-tdd-workflow.mmd), [`docs/diagrams/fullstack-symmetry.mmd`](docs/diagrams/fullstack-symmetry.mmd), [`docs/diagrams/core-and-slice-class-diagram.mmd`](docs/diagrams/core-and-slice-class-diagram.mmd), [`docs/diagrams/double-loop-tdd.mmd`](docs/diagrams/double-loop-tdd.mmd) og [`infrastructure/diagrams/backend_class_diagram.puml`](infrastructure/diagrams/backend_class_diagram.puml)
+  - **AsciiFlow (IDE-, terminal- og AI-læsbar arkitektur):** [`docs/diagrams/zero-trust-request-flow.ascii.txt`](docs/diagrams/zero-trust-request-flow.ascii.txt) og [`docs/diagrams/git-ghcr-release-flow.ascii.txt`](docs/diagrams/git-ghcr-release-flow.ascii.txt)
+
+### Hurtigt Terminal- & IDE-overblik (AsciiFlow)
+
+#### Zero-Trust Request & Netværksisolering (`docs/diagrams/zero-trust-request-flow.ascii.txt`)
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                 EDUJOURNAL — ZERO-TRUST REQUEST & NETWORK FLOW                   │
+└──────────────────────────────────────────────────────────────────────────────────┘
+
+  [Browser: Client / Therapist / Admin]
+                   │  HTTPS (:443)
+                   ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ 1. public-net (DMZ / TLS Edge)                                                   │
+│                                                                                  │
+│   ┌──────────────────────────────────────────────────────────────────────────┐   │
+│   │ Traefik v3 Edge Proxy (Let's Encrypt TLS)                                │   │
+│   │  • UI/BFF  -> Next.js 16 (:3000)                                         │   │
+│   │  • /auth   -> Keycloak 24 (:8080)                                        │   │
+│   │  • /api/v1 -> Spring Boot (:8081) + [strip-bff-identity: sletter X-Auth] │   │
+│   └───────────────────┬──────────────────────────────────┬───────────────────┘   │
+│                       │ HTTPS                            │ Stripped X-Auth-*     │
+│                       ▼                                  ▼                       │
+│   ┌───────────────────────────────────┐    ┌─────────────────────────────────┐   │
+│   │ Next.js 16 Dual-App & BFF (:3000) │    │ Spring Boot 3.3 API (:8081)     │   │
+│   │  • HTTP-only NextAuth Cookies     ├───►│  • SecurityConfig (OAuth2 JWT)  │   │
+│   │  • Proxy: /api/backend/[...path]  │    │  • 2-File Core + RFC 7807       │   │
+│   │  • Bearer JWT + Verified X-Auth   │    │  • 7 Aktive Vertical Slices     │   │
+│   └───────────────────┬───────────────┘    └──────┬────────────────────┬─────┘   │
+└───────────────────────┼───────────────────────────┼────────────────────┼─────────┘
+                        │ OIDC Token Exchange       │ JWKS Validering    │
+                        ▼                           ▼                    │
+┌──────────────────────────────────────────────────────────┐             │
+│ 2. keycloak-net (IAM-Isolering — /run/secrets/*)         │             │
+│   Keycloak 24 (EduJournal-realm.prod.json) ──► auth-db   │             │
+└──────────────────────────────────────────────────────────┘             │
+                                                                         │
+                        ┌────────────────────────────────────────────────┘
+                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ 3. backend-net (Intern Datazone — 0 Ekstern Port-Eksponering)                    │
+│                                                                                  │
+│   ┌────────────────┐  ┌──────────────┐  ┌─────────────┐  ┌───────────────────┐   │
+│   │ PostgreSQL 16  │  │ MongoDB 7.0  │  │ Redis 7     │  │ Eclipse JGit Vol. │   │
+│   │ (business-db)  │  │ (i18n docs)  │  │ (L2-Cache)  │  │ (journal_repo)    │   │
+│   └────────────────┘  └──────────────┘  └─────────────┘  └───────────────────┘   │
+└───────────────────────────────────────┬──────────────────────────────────────────┘
+                                        │ Valgfri streaming-profil
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ 4. kafka-net (Asynkrone Domæneevents): Apache Kafka 7.6 ◄──► ZooKeeper           │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+#### SDLC Branch, CI Gate & GHCR Digest Promotion (`docs/diagrams/git-ghcr-release-flow.ascii.txt`)
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│            EDUJOURNAL — SDLC BRANCH, CI GATE & GHCR RELEASE PIPELINE             │
+└──────────────────────────────────────────────────────────────────────────────────┘
+
+  GitHub Issue #N (Projects v2)
+        │  npm run sdlc:sync-issue
+        ▼
+  feature/<id>-<slug>  (Træ-isomorf branch; sub-issues -> child branches)
+        │
+        │  Commit-tags: #spec ──► #bdd (Invalid) ──► #tdd ──► #valid
+        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Pull Request -> dev  (sdlc-verify-and-sync.yml)                                  │
+│                                                                                  │
+│   ┌───────────────────────────────┐      ┌───────────────────────────────────┐   │
+│   │ 2a. Backend Gate (Java 17)    │      │ 2b. Frontend & SDLC Core Gate     │   │
+│   │  • JUnit 5 + Cucumber-JVM     │      │  • OpenAPI api-types + tsc        │   │
+│   │  • 100% JaCoCo (6 tællere)    │      │  • Vitest + 100% Istanbul (4)     │   │
+│   │  • OpenApiExportTest (SSOT)   │      │  • Next.js build + Playwright     │   │
+│   └───────────────┬───────────────┘      └─────────────────┬─────────────────┘   │
+│                   └───────────────────┬────────────────────┘                     │
+│                                       ▼                                          │
+│              SDLC Full-Stack Gate (Sub-Issues + OpenAPI SHA-256)                 │
+└───────────────────────────────────────┬──────────────────────────────────────────┘
+                                        │ Merge til dev  -> Status: Done
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Staging Release (sdlc-release-and-ghcr.yml — mode: staging)                      │
+│  • Bygger & pusher ghcr.io/7-3-n-3-7/{backend,frontend}:dev                      │
+│  • SLSA Build Provenance + Trivy Vulnerability SARIF + staging-latest            │
+└───────────────────────────────────────┬──────────────────────────────────────────┘
+                                        │ Promote -> main (INGEN REBUILD!)
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Production Release (mode: promote) & Auto-Deploy                                 │
+│  • Kopierer verificeret SHA-256 digest -> :main + Semver tag (v0.1.0)            │
+│  • Opdaterer Issues -> Status: Released                                          │
+│  • Watchtower (rolling restart)  |  Ved fejl: mode=rollback til tidligere digest │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
 - **Rapport & Dokumentation:**
   - [`hovedopgave.tex`](hovedopgave.tex): LaTeX-kildekode til hovedopgaverapporten.
   - [`HOVEDOPGAVE_DRAFT.md`](HOVEDOPGAVE_DRAFT.md): Samlet Markdown-udgave af hovedopgaven.

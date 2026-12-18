@@ -10,6 +10,10 @@
  *                      docs/diagrams/generated/backend-code-class-diagram.puml
  *   - Markmap (MARKMAP): docs/mindmaps/*.mm.md (interactive collapsible mindmaps)
  *   - D2 (D2): docs/diagrams/*.d2 (declarative C4 / container architecture diagrams)
+<<<<<<< HEAD
+ *   - AsciiFlow (ASCII): docs/diagrams/*.ascii.txt (IDE-, terminal- & AI-readable diagrams)
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
  */
 
 import { spawnSync } from "node:child_process";
@@ -101,6 +105,13 @@ const MINDMAP_META = {
     title: "Vertical Feature Slices & Domæneoversigt (Markmap)",
     note: "Interaktivt Markmap-mindmap over Core-frameworket og alle 8 indkapslede Vertical Feature Slices med REST-ruter, persistens og frontend-spejling.",
   },
+<<<<<<< HEAD
+  "traceability-exam-map": {
+    title: "Krav → Slice → Test Gate → Release Sporbarhed (Markmap)",
+    note: "Eksamens- og sporbarhedsmindmap der kobler samtlige funktionelle krav (FK-01–FK-07) og non-funktionelle krav (NFK-01–NFK-06) direkte til Vertical Slices, delte Gherkin-kontrakter, 100 % gates og GHCR digest-releases.",
+  },
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   "generated-codebase-map": {
     title: "Live Codebase Map — Slices, REST, BDD & OpenAPI (Auto-genereret)",
     note: "Auto-genereret interaktivt Markmap-træ bygget direkte fra live Java-slices, TypeScript-views, OpenAPI 3.1 SSOT og fælles Gherkin .feature-specifikationer.",
@@ -110,7 +121,26 @@ const MINDMAP_META = {
 const D2_META = {
   "c4-system-context": {
     title: "C4 System Context & Container Arkitektur (D2)",
+<<<<<<< HEAD
+    note: "Deklarativt D2 Diagrams-as-Code arkitekturdiagram over aktører, Traefik edge proxy, Next.js Dual-App/BFF, Spring Boot Vertical Slice API (7 aktive slices), Polyglot Persistens og Keycloak IAM.",
+  },
+  "zero-trust-deployment-supply-chain": {
+    title: "Zero-Trust Netværksisolering & GHCR Supply Chain (D2)",
+    note: "Deklarativt D2 arkitekturdiagram over de 4 isolerede Docker-netværk (public-net, keycloak-net, backend-net, kafka-net), Traefik strip-bff-identity, Docker Secrets, sanitized Keycloak prod-realm samt GHCR digest-promotion med SLSA, Trivy SARIF og Watchtower.",
+  },
+};
+
+const ASCII_META = {
+  "zero-trust-request-flow": {
+    title: "Zero-Trust Request & Netværksflow (AsciiFlow)",
+    note: "Ren-tekst AsciiFlow-oversigt til IDE, terminal, README.md og AI-kontekst over hele HTTP- og sikkerhedsvejen fra Browser gennem Traefik, Next.js BFF, Keycloak og Spring Boot til de fire isolerede Docker-netværk.",
+  },
+  "git-ghcr-release-flow": {
+    title: "SDLC Branch, CI Gate & GHCR Release Flow (AsciiFlow)",
+    note: "Ren-tekst AsciiFlow-oversigt over udviklings- og leverancepipelinen fra GitHub Issue og træ-isomorf branch gennem 100 % full-stack CI-gates til GHCR :dev staging, digest-promotion til :main (v0.1.0) og Watchtower.",
+=======
     note: "Deklarativt D2 Diagrams-as-Code arkitekturdiagram over aktører, Traefik edge proxy, Next.js Dual-App/BFF, Spring Boot Vertical Slice API, Polyglot Persistens, Keycloak IAM og Vipps/MobilePay.",
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   },
 };
 
@@ -226,6 +256,15 @@ function cleanCatalogTitle(heading) {
     .trim();
 }
 
+<<<<<<< HEAD
+const API_BLOB = `https://github.com/${GITHUB_REPO}/blob/${GITHUB_BRANCH}/`;
+const BE_BLOB = `https://github.com/7-3-N-3-7/backend/blob/${GITHUB_BRANCH}/`;
+const FE_BLOB = `https://github.com/7-3-N-3-7/frontend/blob/${GITHUB_BRANCH}/`;
+const API_RELEASES = `https://github.com/${GITHUB_REPO}/releases`;
+const API_ACTIONS = `https://github.com/${GITHUB_REPO}/actions`;
+
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
 function buildGithubUrls(relPath) {
   const fileOnly = relPath.split("#")[0];
   return {
@@ -234,6 +273,116 @@ function buildGithubUrls(relPath) {
   };
 }
 
+<<<<<<< HEAD
+function resolveRelatedGithubLinks(job) {
+  const slug = (job.slug || "").toLowerCase();
+  const links = [];
+  const seen = new Set();
+  const add = (repo, label, url) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    links.push({ repo, label, url });
+  };
+
+  if (slug.includes("appointment") || slug.includes("aftale-livscyklus")) {
+    add("backend", "AppointmentFeature.java", `${BE_BLOB}src/main/java/com/platform/features/appointment/AppointmentFeature.java`);
+    add("frontend", "AppointmentFeature.tsx", `${FE_BLOB}src/features/appointment/AppointmentFeature.tsx`);
+    add("frontend", "BookingFeature.tsx", `${FE_BLOB}src/features/booking/BookingFeature.tsx`);
+    add("api", "specs/features/appointment.feature", `${API_BLOB}specs/features/appointment.feature`);
+  } else if (slug.includes("clinic-platform") || slug.includes("samtykke-handshake")) {
+    add("backend", "ClinicPlatformFeature.java", `${BE_BLOB}src/main/java/com/platform/features/clinic/ClinicPlatformFeature.java`);
+    add("frontend", "ClinicPlatformFeature.tsx", `${FE_BLOB}src/features/clinic/ClinicPlatformFeature.tsx`);
+    add("api", "specs/features/clinic.feature", `${API_BLOB}specs/features/clinic.feature`);
+    add("api", "specs/features/journal.feature", `${API_BLOB}specs/features/journal.feature`);
+  } else if (slug.includes("journal")) {
+    add("backend", "JournalFeature.java", `${BE_BLOB}src/main/java/com/platform/features/journal/JournalFeature.java`);
+    add("frontend", "JournalFeature.tsx", `${FE_BLOB}src/features/journal/JournalFeature.tsx`);
+    add("api", "specs/features/journal.feature", `${API_BLOB}specs/features/journal.feature`);
+  } else if (slug.includes("psychotraumatology")) {
+    add("backend", "PsychotraumatologyFeature.java", `${BE_BLOB}src/main/java/com/platform/features/psychotraumatology/PsychotraumatologyFeature.java`);
+    add("frontend", "PsychotraumatologyFeature.tsx", `${FE_BLOB}src/features/psychotraumatology/PsychotraumatologyFeature.tsx`);
+    add("api", "specs/features/psychotraumatology.feature", `${API_BLOB}specs/features/psychotraumatology.feature`);
+  } else if (slug.includes("i18n")) {
+    add("backend", "I18nFeature.java", `${BE_BLOB}src/main/java/com/platform/features/i18n/I18nFeature.java`);
+    add("frontend", "I18nFeature.tsx", `${FE_BLOB}src/features/i18n/I18nFeature.tsx`);
+    add("api", "specs/features/i18n.feature", `${API_BLOB}specs/features/i18n.feature`);
+  } else if (slug.includes("user")) {
+    add("backend", "UserFeature.java", `${BE_BLOB}src/main/java/com/platform/features/user/UserFeature.java`);
+    add("backend", "SecurityConfig.java", `${BE_BLOB}src/main/java/com/platform/config/SecurityConfig.java`);
+    add("frontend", "UserFeature.tsx", `${FE_BLOB}src/features/user/UserFeature.tsx`);
+    add("api", "specs/features/user.feature", `${API_BLOB}specs/features/user.feature`);
+  } else if (slug.includes("zero-trust") || slug.includes("deployment")) {
+    add("api", "docker-compose.prod.yml", `${API_BLOB}docker-compose.prod.yml`);
+    add("api", "EduJournal-realm.prod.json", `${API_BLOB}infrastructure/keycloak/EduJournal-realm.prod.json`);
+    add("api", "entrypoint-secrets.sh", `${API_BLOB}scripts/entrypoint-secrets.sh`);
+    add("api", "sdlc-release-and-ghcr.yml", `${API_BLOB}.github/workflows/sdlc-release-and-ghcr.yml`);
+    add("backend", "SecurityConfig.java", `${BE_BLOB}src/main/java/com/platform/config/SecurityConfig.java`);
+    add("release", "GitHub Releases (v0.1.0)", API_RELEASES);
+  } else if (slug.includes("traceability-exam-map")) {
+    add("api", "hovedopgave.tex", `${API_BLOB}hovedopgave.tex`);
+    add("api", "sdlc/core/sdlc-domain.ts", `${API_BLOB}sdlc/core/sdlc-domain.ts`);
+    add("api", "sdlc-verify-and-sync.yml", `${API_BLOB}.github/workflows/sdlc-verify-and-sync.yml`);
+    add("api", "sdlc-release-and-ghcr.yml", `${API_BLOB}.github/workflows/sdlc-release-and-ghcr.yml`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
+    add("release", "GitHub Releases (v0.1.0)", API_RELEASES);
+  } else if (
+    slug.includes("sdlc") ||
+    slug.includes("double-loop-tdd") ||
+    slug.includes("bdd-tdd-workflow") ||
+    slug.includes("cicd") ||
+    slug.includes("git-ghcr-release-flow")
+  ) {
+    add("api", "sdlc/core/sdlc-domain.ts", `${API_BLOB}sdlc/core/sdlc-domain.ts`);
+    add("api", "sdlc/core/sdlc-github.ts", `${API_BLOB}sdlc/core/sdlc-github.ts`);
+    add("api", "sdlc.config.json", `${API_BLOB}sdlc.config.json`);
+    add("api", "sdlc-verify-and-sync.yml", `${API_BLOB}.github/workflows/sdlc-verify-and-sync.yml`);
+    add("api", "sdlc-release-and-ghcr.yml", `${API_BLOB}.github/workflows/sdlc-release-and-ghcr.yml`);
+    add("release", "GitHub Releases & Actions", API_RELEASES);
+  } else if (
+    slug.includes("dual-app") ||
+    slug.includes("landing-to-roleguard") ||
+    slug.includes("frontend")
+  ) {
+    add("frontend", "src/core/authGateway.ts", `${FE_BLOB}src/core/authGateway.ts`);
+    add("frontend", "src/core/baseDomainCore.ts", `${FE_BLOB}src/core/baseDomainCore.ts`);
+    add("frontend", "src/core/baseUiCore.tsx", `${FE_BLOB}src/core/baseUiCore.tsx`);
+    add("frontend", "src/features/landing/LandingFeature.tsx", `${FE_BLOB}src/features/landing/LandingFeature.tsx`);
+    add("frontend", "BFF Proxy (/api/backend)", `${FE_BLOB}src/app/api/backend/[...path]/route.ts`);
+    add("frontend", "src/generated/api-types.ts", `${FE_BLOB}src/generated/api-types.ts`);
+  } else if (slug.includes("core") || slug.includes("symmetry")) {
+    add("backend", "BaseDomainCore.java", `${BE_BLOB}src/main/java/com/platform/core/BaseDomainCore.java`);
+    add("backend", "BaseWebCore.java", `${BE_BLOB}src/main/java/com/platform/core/BaseWebCore.java`);
+    add("frontend", "baseDomainCore.ts", `${FE_BLOB}src/core/baseDomainCore.ts`);
+    add("frontend", "baseUiCore.tsx", `${FE_BLOB}src/core/baseUiCore.tsx`);
+    add("api", "specs/features/core_architecture.feature", `${API_BLOB}specs/features/core_architecture.feature`);
+  } else if (
+    slug.includes("backend") ||
+    slug.includes("vertical-slices-map") ||
+    slug.includes("generated-codebase-map")
+  ) {
+    add("backend", "BaseDomainCore.java", `${BE_BLOB}src/main/java/com/platform/core/BaseDomainCore.java`);
+    add("backend", "BaseWebCore.java", `${BE_BLOB}src/main/java/com/platform/core/BaseWebCore.java`);
+    add("backend", "AppointmentFeature.java", `${BE_BLOB}src/main/java/com/platform/features/appointment/AppointmentFeature.java`);
+    add("backend", "JournalFeature.java", `${BE_BLOB}src/main/java/com/platform/features/journal/JournalFeature.java`);
+    add("backend", "ClinicPlatformFeature.java", `${BE_BLOB}src/main/java/com/platform/features/clinic/ClinicPlatformFeature.java`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
+  } else {
+    add("api", "docker-compose.prod.yml", `${API_BLOB}docker-compose.prod.yml`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
+    add("backend", "BaseDomainCore.java", `${BE_BLOB}src/main/java/com/platform/core/BaseDomainCore.java`);
+    add("frontend", "BFF Proxy (/api/backend)", `${FE_BLOB}src/app/api/backend/[...path]/route.ts`);
+    add("api", "README.md", `${API_BLOB}README.md`);
+  }
+
+  add("api", "Kildekode i GitHub (" + job.relPath.split("#")[0] + ")", job.githubBlobUrl);
+  if (links.length < 3) {
+    add("api", "GitHub Actions CI/CD", API_ACTIONS);
+  }
+  return links;
+}
+
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
 function escapeInlineScript(code) {
   return code
     .replace(/<\/script/gi, "<\\/script")
@@ -417,6 +566,41 @@ function collectViewerJobs() {
     }
   }
 
+<<<<<<< HEAD
+  // 4b. docs/diagrams/*.ascii.txt (AsciiFlow Plain-Text Diagrams for IDE/Terminal/AI)
+  const asciiFiles = fs
+    .readdirSync(DOCS_DIAGRAMS_DIR)
+    .filter((f) => f.endsWith(".ascii.txt"))
+    .sort();
+  if (asciiFiles.length > 0) {
+    const asciiGroupLabel = `docs/diagrams/*.ascii.txt — AsciiFlow Ren-Tekst Arkitektur (${asciiFiles.length})`;
+    for (const file of asciiFiles) {
+      const base = file.replace(/\.ascii\.txt$/i, "");
+      const slug = `ascii-${base}`;
+      const asciiPath = path.join(DOCS_DIAGRAMS_DIR, file);
+      const rawSource = fs.readFileSync(asciiPath, "utf8");
+      const meta = ASCII_META[base];
+      const relPath = `docs/diagrams/${file}`;
+      jobs.push({
+        slug,
+        groupId: "ascii",
+        groupLabel: asciiGroupLabel,
+        relPath,
+        fileName: `${slug}.txt`,
+        type: "ASCII",
+        title: meta ? meta.title : `${base} (AsciiFlow)`,
+        note: meta
+          ? meta.note
+          : `Ren-tekst AsciiFlow-diagram fra ${relPath} designet til IDE, terminal, README og AI-kontekst.`,
+        autoGenerated: false,
+        sourceCode: rawSource,
+        ...buildGithubUrls(relPath),
+      });
+    }
+  }
+
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   // 5. infrastructure/diagrams/ — 14 Mermaid + 1 PlantUML (exact original 15 slugs!)
   const infraFiles = fs
     .readdirSync(INFRA_DIAGRAMS_DIR)
@@ -489,6 +673,10 @@ function collectViewerJobs() {
       code: kj.code,
       ...buildGithubUrls(relPath),
     });
+  }
+
+  for (const job of jobs) {
+    job.relatedLinks = resolveRelatedGithubLinks(job);
   }
 
   return jobs;
@@ -773,7 +961,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<<<<<<< HEAD
+  <title>EduJournal Docs-as-Code — Mermaid, PlantUML, Markmap, D2 &amp; AsciiFlow (${total} visninger)</title>
+=======
   <title>EduJournal Docs-as-Code — Diagrammer, PlantUML, Markmap &amp; D2 (${total} visninger)</title>
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
   <style>
     :root {
       --bg-app: #f8fafc;
@@ -800,6 +992,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       --markmap-text: #c2410c;
       --d2-bg: #ecfeff;
       --d2-text: #0e7490;
+<<<<<<< HEAD
+      --ascii-bg: #f1f5f9;
+      --ascii-text: #334155;
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       --auto-bg: #eef2ff;
       --auto-text: #3730a3;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
@@ -1057,6 +1254,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     .type-PUML { background: var(--puml-bg); color: var(--puml-text); }
     .type-MARKMAP { background: var(--markmap-bg); color: var(--markmap-text); }
     .type-D2 { background: var(--d2-bg); color: var(--d2-text); }
+<<<<<<< HEAD
+    .type-ASCII { background: var(--ascii-bg); color: var(--ascii-text); }
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     .badge-auto { background: var(--auto-bg); color: var(--auto-text); }
 
     .sidebar-footer {
@@ -1223,6 +1424,85 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       display: none !important;
     }
 
+<<<<<<< HEAD
+    .dropdown-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 290px;
+      max-width: 390px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dropdown-header {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      padding: 4px 8px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2px;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .dropdown-item:hover {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+    }
+
+    .dropdown-item-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .dropdown-repo-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      flex-shrink: 0;
+    }
+
+    .dropdown-repo-backend { background: #ecfdf5; color: #065f46; }
+    .dropdown-repo-frontend { background: #eff6ff; color: #1d4ed8; }
+    .dropdown-repo-api { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+    .dropdown-repo-release { background: #fef3c7; color: #92400e; }
+
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     .zoom-readout {
       min-width: 56px;
       text-align: center;
@@ -1275,12 +1555,50 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     }
 
     #canvas-viewport,
+<<<<<<< HEAD
+    #markmap-viewport,
+    #ascii-viewport {
+=======
     #markmap-viewport {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       width: 100%;
       height: 100%;
       overflow: hidden;
     }
 
+<<<<<<< HEAD
+    #ascii-viewport {
+      overflow: auto;
+      padding: 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .ascii-paper {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      padding: 24px 28px;
+      max-width: none;
+      margin: auto;
+    }
+
+    .ascii-pre {
+      margin: 0;
+      font-family: "JetBrains Mono", "Cascadia Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.32;
+      color: #0f172a;
+      white-space: pre;
+      tab-size: 4;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     #canvas-viewport {
       cursor: grab;
       user-select: none;
@@ -1452,7 +1770,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
           <div class="brand-title">EduJournal Docs-as-Code</div>
           <span class="count-pill" id="count-pill">${total} / ${total}</span>
         </div>
+<<<<<<< HEAD
+        <div class="brand-sub">Mermaid • PlantUML • Markmap • D2 • AsciiFlow • Codegen</div>
+=======
         <div class="brand-sub">Mermaid • PlantUML • Markmap • D2 • Live Codegen</div>
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         <div class="search-wrap">
           <input
             type="text"
@@ -1469,6 +1791,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
           <button type="button" class="filter-chip" data-filter="PUML">PUML</button>
           <button type="button" class="filter-chip" data-filter="MARKMAP">MARKMAP</button>
           <button type="button" class="filter-chip" data-filter="D2">D2</button>
+<<<<<<< HEAD
+          <button type="button" class="filter-chip" data-filter="ASCII">ASCII</button>
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
           <button type="button" class="filter-chip" data-filter="AUTO">AUTO</button>
         </div>
       </div>
@@ -1512,15 +1838,32 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
               <button type="button" class="btn" id="btn-mm-collapse" title="Fold ind til niveau 2">Fold ind</button>
             </div>
 
+<<<<<<< HEAD
+            <div class="btn-group hidden" id="ascii-controls">
+              <button type="button" class="btn" id="btn-ascii-fit" title="Tilpas AsciiFlow-størrelse til skærm (0)">Tilpas skærm</button>
+              <button type="button" class="btn" id="btn-ascii-100" title="Standard skriftstørrelse (1)">100%</button>
+              <button type="button" class="btn" id="btn-ascii-copy" title="Kopiér hele AsciiFlow-diagrammet til udklipsholder">Kopiér ASCII</button>
+            </div>
+
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             <div class="btn-group">
               <button type="button" class="btn" id="btn-zoom-out" title="Zoom ud (-)">−</button>
               <span class="zoom-readout" id="zoom-readout">100%</span>
               <button type="button" class="btn" id="btn-zoom-in" title="Zoom ind (+)">+</button>
             </div>
 
+<<<<<<< HEAD
+            <div class="dropdown-wrap" id="related-dropdown">
+              <button type="button" class="btn" id="btn-related-links" aria-haspopup="menu" aria-expanded="false" title="Åbn relateret kildekode, Gherkin-specs og workflows på GitHub">Relateret på GitHub ▾</button>
+              <div class="dropdown-menu hidden" id="related-links-menu" role="menu"></div>
+            </div>
+
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             <button type="button" class="btn" id="btn-toggle-source" title="Vis eller skjul rå kildekode (C)">Vis kildekode</button>
             <button type="button" class="btn" id="btn-copy-link" title="Kopiér direkte link til dette diagram">Kopiér link</button>
-            <button type="button" class="btn btn-primary" id="btn-download" title="Download aktuelt diagram som vektor-.svg">Download .svg</button>
+            <button type="button" class="btn btn-primary" id="btn-download" title="Download aktuelt diagram">Download .svg</button>
           </div>
         </div>
 
@@ -1536,6 +1879,14 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
           <div id="markmap-viewport" class="hidden" aria-label="Interaktivt Markmap mindmap">
             <svg id="markmap-svg" class="markmap"></svg>
           </div>
+<<<<<<< HEAD
+          <div id="ascii-viewport" class="hidden" aria-label="AsciiFlow ren-tekst arkitekturdiagram">
+            <div class="ascii-paper">
+              <pre class="ascii-pre" id="ascii-pre"></pre>
+            </div>
+          </div>
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
           <div class="hint-pill" id="hint-pill">Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode</div>
         </div>
 
@@ -1580,6 +1931,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     const svgFitGroup = document.getElementById('svg-fit-group');
     const markmapControls = document.getElementById('markmap-controls');
+<<<<<<< HEAD
+    const asciiControls = document.getElementById('ascii-controls');
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     const btnFitAll = document.getElementById('btn-fit-all');
     const btnFitWidth = document.getElementById('btn-fit-width');
     const btnFitHeight = document.getElementById('btn-fit-height');
@@ -1587,9 +1942,21 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const btnMmFit = document.getElementById('btn-mm-fit');
     const btnMmExpand = document.getElementById('btn-mm-expand');
     const btnMmCollapse = document.getElementById('btn-mm-collapse');
+<<<<<<< HEAD
+    const btnAsciiFit = document.getElementById('btn-ascii-fit');
+    const btnAscii100 = document.getElementById('btn-ascii-100');
+    const btnAsciiCopy = document.getElementById('btn-ascii-copy');
     const btnZoomOut = document.getElementById('btn-zoom-out');
     const btnZoomIn = document.getElementById('btn-zoom-in');
     const zoomReadout = document.getElementById('zoom-readout');
+    const relatedDropdown = document.getElementById('related-dropdown');
+    const btnRelatedLinks = document.getElementById('btn-related-links');
+    const relatedLinksMenu = document.getElementById('related-links-menu');
+=======
+    const btnZoomOut = document.getElementById('btn-zoom-out');
+    const btnZoomIn = document.getElementById('btn-zoom-in');
+    const zoomReadout = document.getElementById('zoom-readout');
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     const btnToggleSource = document.getElementById('btn-toggle-source');
     const btnCopyLink = document.getElementById('btn-copy-link');
     const btnDownload = document.getElementById('btn-download');
@@ -1597,6 +1964,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const viewport = document.getElementById('canvas-viewport');
     const markmapViewport = document.getElementById('markmap-viewport');
     const markmapSvgEl = document.getElementById('markmap-svg');
+<<<<<<< HEAD
+    const asciiViewport = document.getElementById('ascii-viewport');
+    const asciiPre = document.getElementById('ascii-pre');
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     const hintPill = document.getElementById('hint-pill');
 
     const sourceDrawer = document.getElementById('source-drawer');
@@ -1612,6 +1984,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     let activeSvg = null;
     let activeMarkmap = null;
     let activeMarkmapRoot = null;
+<<<<<<< HEAD
+    let asciiFontSize = 14;
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     let camX = 0;
     let camY = 0;
     let zoom = 1;
@@ -1629,9 +2005,73 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       if (type === 'PUML') return 'PlantUML Vektor';
       if (type === 'MARKMAP') return 'Markmap Interaktivt Mindmap';
       if (type === 'D2') return 'D2 Deklarativ Vektor';
+<<<<<<< HEAD
+      if (type === 'ASCII') return 'AsciiFlow Ren-Tekst (IDE / Terminal / AI)';
       return 'Mermaid Vektor';
     }
 
+    function setAsciiFontSize(px) {
+      asciiFontSize = Math.max(8, Math.min(26, Math.round(px * 10) / 10));
+      asciiPre.style.fontSize = asciiFontSize + 'px';
+      zoomReadout.textContent = Math.round((asciiFontSize / 14) * 100) + '%';
+    }
+
+    function fitAscii() {
+      const item = DIAGRAMS[activeIndex];
+      if (!item || item.type !== 'ASCII') return;
+      const availW = Math.max(300, asciiViewport.clientWidth - 116);
+      const availH = Math.max(220, asciiViewport.clientHeight - 116);
+      const cols = Math.max(40, item.cols || 84);
+      const lines = Math.max(12, item.lines || 32);
+      const byW = availW / (cols * 0.62);
+      const byH = availH / (lines * 1.34);
+      setAsciiFontSize(Math.max(10, Math.min(16, Math.min(byW, byH))));
+    }
+
+    function toggleRelatedDropdown(forceOpen) {
+      const willOpen = typeof forceOpen === 'boolean' ? forceOpen : relatedLinksMenu.classList.contains('hidden');
+      relatedLinksMenu.classList.toggle('hidden', !willOpen);
+      btnRelatedLinks.classList.toggle('btn-active', willOpen);
+      btnRelatedLinks.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    function renderRelatedLinksMenu(item) {
+      relatedLinksMenu.innerHTML = '';
+      const links = Array.isArray(item.relatedLinks) ? item.relatedLinks : [];
+      const header = document.createElement('div');
+      header.className = 'dropdown-header';
+      header.textContent = 'Relateret kode, specs & workflows (' + links.length + ')';
+      relatedLinksMenu.appendChild(header);
+
+      for (const link of links) {
+        const a = document.createElement('a');
+        a.className = 'dropdown-item';
+        a.setAttribute('role', 'menuitem');
+        a.href = link.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'dropdown-item-label';
+        lbl.textContent = link.label;
+        a.appendChild(lbl);
+
+        const tag = document.createElement('span');
+        tag.className = 'dropdown-repo-tag dropdown-repo-' + (link.repo || 'api');
+        tag.textContent = link.repo || 'api';
+        a.appendChild(tag);
+
+        a.addEventListener('click', () => toggleRelatedDropdown(false));
+        relatedLinksMenu.appendChild(a);
+      }
+      btnRelatedLinks.disabled = links.length === 0;
+    }
+
+=======
+      return 'Mermaid Vektor';
+    }
+
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
     function getFilteredDiagrams() {
       const q = searchInput.value.trim().toLowerCase();
       return DIAGRAMS.filter((d) => {
@@ -1705,7 +2145,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         sub.textContent =
           item.type === 'MARKMAP'
             ? item.relPath + ' (Interaktivt træ)'
+<<<<<<< HEAD
+            : item.type === 'ASCII'
+              ? item.relPath + ' (' + (item.lines || 0) + ' linjer)'
+              : item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
+=======
             : item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
 
         btn.appendChild(row);
         btn.appendChild(sub);
@@ -1741,6 +2187,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         zoomReadout.textContent = 'FIT';
         return;
       }
+<<<<<<< HEAD
+      if (item && item.type === 'ASCII') {
+        fitAscii();
+        return;
+      }
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpW = Math.max(1, viewport.clientWidth);
       const vpH = Math.max(1, viewport.clientHeight);
       const pad = 80;
@@ -1754,7 +2207,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     function fitHeight() {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
+      if (!item || item.type === 'MARKMAP' || item.type === 'ASCII') return;
+=======
       if (!item || item.type === 'MARKMAP') return;
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpH = Math.max(1, viewport.clientHeight);
       const availH = Math.max(40, vpH - 60);
       zoom = Math.max(0.02, Math.min(availH / item.origH, 4));
@@ -1765,7 +2222,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     function fitWidth() {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
+      if (!item || item.type === 'MARKMAP' || item.type === 'ASCII') return;
+=======
       if (!item || item.type === 'MARKMAP') return;
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpW = Math.max(1, viewport.clientWidth);
       const availW = Math.max(40, vpW - 60);
       zoom = Math.max(0.02, Math.min(availW / item.origW, 1.25));
@@ -1776,7 +2237,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     function fitReadable() {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
+      if (!item || item.type === 'MARKMAP' || item.type === 'ASCII') return;
+=======
       if (!item || item.type === 'MARKMAP') return;
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       const vpW = Math.max(1, viewport.clientWidth);
       const vpH = Math.max(1, viewport.clientHeight);
       const allZoom = Math.min(Math.max(40, vpW - 80) / item.origW, Math.max(40, vpH - 80) / item.origH, 1.5);
@@ -1840,6 +2305,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     }
 
     function zoom100() {
+      const item = DIAGRAMS[activeIndex];
+      if (item && item.type === 'ASCII') {
+        setAsciiFontSize(14);
+        return;
+      }
       zoomAroundPoint(1.0, viewport.clientWidth / 2, viewport.clientHeight / 2);
     }
 
@@ -1905,10 +2375,21 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       activeDimsEl.textContent =
         item.type === 'MARKMAP'
           ? engineDisplayName(item.type) + ' • Klik noder for at folde'
+<<<<<<< HEAD
+          : item.type === 'ASCII'
+            ? engineDisplayName(item.type) + ' • ' + (item.lines || 0) + ' linjer × ' + (item.cols || 0) + ' kolonner'
+            : engineDisplayName(item.type) + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
+      activeNoteEl.textContent = item.note;
+      navIndexEl.textContent = (index + 1) + ' / ' + DIAGRAMS.length;
+
+      toggleRelatedDropdown(false);
+      renderRelatedLinksMenu(item);
+=======
           : engineDisplayName(item.type) + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
       activeNoteEl.textContent = item.note;
       navIndexEl.textContent = (index + 1) + ' / ' + DIAGRAMS.length;
 
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       updateSourceDrawerContent(item);
       destroyActiveMarkmap();
 
@@ -1916,9 +2397,18 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         activeSvg = null;
         viewport.innerHTML = '';
         viewport.classList.add('hidden');
+<<<<<<< HEAD
+        asciiViewport.classList.add('hidden');
+        markmapViewport.classList.remove('hidden');
+        svgFitGroup.classList.add('hidden');
+        asciiControls.classList.add('hidden');
+        markmapControls.classList.remove('hidden');
+        btnDownload.textContent = 'Download .svg';
+=======
         markmapViewport.classList.remove('hidden');
         svgFitGroup.classList.add('hidden');
         markmapControls.classList.remove('hidden');
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Klik node: Fold ind/ud • C: Kildekode';
 
         activeMarkmapRoot = deepClone(item.markmapRoot);
@@ -1932,11 +2422,38 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         requestAnimationFrame(() => {
           safeMarkmapFit();
         });
+<<<<<<< HEAD
+      } else if (item.type === 'ASCII') {
+        activeSvg = null;
+        viewport.innerHTML = '';
+        viewport.classList.add('hidden');
+        markmapViewport.classList.add('hidden');
+        asciiViewport.classList.remove('hidden');
+        svgFitGroup.classList.add('hidden');
+        markmapControls.classList.add('hidden');
+        asciiControls.classList.remove('hidden');
+        btnDownload.textContent = 'Download .txt';
+        hintPill.textContent = '+ / −: Skriftstørrelse • Marker eller kopiér ren tekst • C: Kildekode';
+
+        asciiPre.textContent = item.sourceCode || '';
+        requestAnimationFrame(() => {
+          fitAscii();
+        });
+      } else {
+        markmapViewport.classList.add('hidden');
+        asciiViewport.classList.add('hidden');
+        viewport.classList.remove('hidden');
+        markmapControls.classList.add('hidden');
+        asciiControls.classList.add('hidden');
+        svgFitGroup.classList.remove('hidden');
+        btnDownload.textContent = 'Download .svg';
+=======
       } else {
         markmapViewport.classList.add('hidden');
         viewport.classList.remove('hidden');
         markmapControls.classList.add('hidden');
         svgFitGroup.classList.remove('hidden');
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode';
 
         const svgStart = item.rawSvg.indexOf('<svg');
@@ -2152,8 +2669,31 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         requestAnimationFrame(safeMarkmapFit);
       }
     });
+<<<<<<< HEAD
+    btnAsciiFit.addEventListener('click', fitAscii);
+    btnAscii100.addEventListener('click', () => setAsciiFontSize(14));
+    btnAsciiCopy.addEventListener('click', () => {
+      const item = DIAGRAMS[activeIndex];
+      copyToClipboard(item ? item.sourceCode || '' : '', btnAsciiCopy, 'Kopiér ASCII');
+    });
+    btnRelatedLinks.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleRelatedDropdown();
+    });
+    document.addEventListener('click', (e) => {
+      if (!relatedDropdown.contains(e.target)) {
+        toggleRelatedDropdown(false);
+      }
+    });
+    btnZoomIn.addEventListener('click', () => {
+      const item = DIAGRAMS[activeIndex];
+      if (item && item.type === 'ASCII') {
+        setAsciiFontSize(asciiFontSize + 1.5);
+      } else if (activeMarkmap) {
+=======
     btnZoomIn.addEventListener('click', () => {
       if (activeMarkmap) {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         activeMarkmap.rescale(1.25);
         zoomReadout.textContent = 'ZOOM';
       } else {
@@ -2161,7 +2701,14 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       }
     });
     btnZoomOut.addEventListener('click', () => {
+<<<<<<< HEAD
+      const item = DIAGRAMS[activeIndex];
+      if (item && item.type === 'ASCII') {
+        setAsciiFontSize(asciiFontSize - 1.5);
+      } else if (activeMarkmap) {
+=======
       if (activeMarkmap) {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         activeMarkmap.rescale(0.8);
         zoomReadout.textContent = 'ZOOM';
       } else {
@@ -2179,6 +2726,21 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     btnDownload.addEventListener('click', () => {
       const item = DIAGRAMS[activeIndex];
+<<<<<<< HEAD
+      if (item.type === 'ASCII') {
+        const blob = new Blob([item.sourceCode || ''], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = item.fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
       let svgContent = item.rawSvg || '';
       if (item.type === 'MARKMAP') {
         const clone = markmapSvgEl.cloneNode(true);
@@ -2213,7 +2775,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         return;
       }
 
+<<<<<<< HEAD
+      if (e.key === 'Escape' && !relatedLinksMenu.classList.contains('hidden')) {
+        toggleRelatedDropdown(false);
+      } else if (e.key === 'Escape' && !sourceDrawer.classList.contains('hidden')) {
+=======
       if (e.key === 'Escape' && !sourceDrawer.classList.contains('hidden')) {
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         toggleSourceDrawer(false);
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -2347,6 +2915,10 @@ async function main() {
             sourceCode: job.sourceCode,
             githubBlobUrl: job.githubBlobUrl,
             githubEditUrl: job.githubEditUrl,
+<<<<<<< HEAD
+            relatedLinks: job.relatedLinks || [],
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             origX: 0,
             origY: 0,
             origW: 1200,
@@ -2357,6 +2929,39 @@ async function main() {
           console.log(
             `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (MARKMAP, children=${(root.children || []).length})`
           );
+<<<<<<< HEAD
+        } else if (job.type === "ASCII") {
+          const linesArr = job.sourceCode.replace(/\r\n/g, "\n").trimEnd().split("\n");
+          const lines = linesArr.length;
+          const cols = linesArr.reduce((m, l) => Math.max(m, [...l].length), 0);
+          entry = {
+            index: i,
+            slug: job.slug,
+            groupId: job.groupId,
+            groupLabel: job.groupLabel,
+            relPath: job.relPath,
+            fileName: job.fileName,
+            type: job.type,
+            title: job.title,
+            note: job.note,
+            autoGenerated: Boolean(job.autoGenerated),
+            sourceCode: job.sourceCode,
+            githubBlobUrl: job.githubBlobUrl,
+            githubEditUrl: job.githubEditUrl,
+            relatedLinks: job.relatedLinks || [],
+            origX: 0,
+            origY: 0,
+            origW: cols * 9,
+            origH: lines * 19,
+            lines,
+            cols,
+            rawSvg: "",
+          };
+          console.log(
+            `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (ASCII, ${lines} lines × ${cols} cols)`
+          );
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
         } else {
           let rendered;
           if (job.type === "PUML") {
@@ -2381,6 +2986,10 @@ async function main() {
             sourceCode: job.sourceCode,
             githubBlobUrl: job.githubBlobUrl,
             githubEditUrl: job.githubEditUrl,
+<<<<<<< HEAD
+            relatedLinks: job.relatedLinks || [],
+=======
+>>>>>>> 0a0f7376079b6f6b9b625a7bb6083e021f914a58
             origX: rendered.origX,
             origY: rendered.origY,
             origW: rendered.origW,

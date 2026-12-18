@@ -90,6 +90,8 @@ backend/*
 .env
 .env.prod
 *.txt
+!docs/diagrams/*.ascii.txt
+!overleaf-export/README-OVERLEAF.txt
 *.log
 *.exec
 **/coverage/
