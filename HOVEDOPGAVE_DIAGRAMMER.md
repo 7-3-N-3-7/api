@@ -52,17 +52,26 @@ flowchart TD
     end
 
     subgraph GitHubCI["2. GitHub Actions CI, SDLC & 100% Verification"]
+<<<<<<< HEAD
         LocalTest -- "Valid" --> Push["git push origin feature/..."]
         Push --> CommitSync["SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2)"]
         Push --> BackendTest["Backend Maven Test & Coverage\n• H2 In-Memory + Testcontainers PostgreSQL 16\n• JUnit 5 + Cucumber Java + OpenAPI 3.0.1 SSOT Export"]
         BackendTest --> JaCoCo{"JaCoCo Coverage Gate\n6 tællere = 100% (sdlc:verify)\n/ >= 98% lokal Maven gate?"}
         JaCoCo -- "Under tærskel" --> BuildFail["Build / SDLC Gate Fejler\n(jacoco:check / sdlc:verify)"]
+=======
+        LocalTest -- "Valid" --> Push["⬆️ git push origin feature/..."]
+        Push --> CommitSync["🔄 SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2)"]
+        Push --> BackendTest["☕ Backend Maven Test & Coverage\n• H2 In-Memory (MODE=PostgreSQL) & mocks\n• JUnit 5 + Cucumber Java + OpenAPI 3.0.1 Export"]
+        BackendTest --> JaCoCo{"📊 JaCoCo Coverage Gate\n6 tællere = 100% (sdlc:verify)\n/ >= 98% lokal Maven gate?"}
+        JaCoCo -- "Under tærskel" --> BuildFail["❌ Build / SDLC Gate Fejler\n(jacoco:check / sdlc:verify)"]
+>>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
         BuildFail --> Code
 
         Push --> FrontendTest["Frontend & SDLC Test & E2E\n• ESLint + Vitest 100% @vitest/coverage-istanbul\n• Cucumber.js + Playwright E2E"]
     end
 
     subgraph CDDeploy["3. GHCR Supply Chain, Digest Promotion & Live Release"]
+<<<<<<< HEAD
         JaCoCo -- "= 100% Bestået" --> PRMerge["Pull Request & sdlc:verify Valid Gate\n(Merge til dev -> Done)"]
         FrontendTest --> PRMerge
         CommitSync --> PRMerge
@@ -72,6 +81,17 @@ flowchart TD
         GHCRStaging --> LocalRun["Lokal Docker Compose Verifikation\n(docker-compose.yml + Docker Secrets)"]
         GHCRStaging --> DigestPromote["Digest Promotion (Merge til main -> Released)\n• Ingen rebuild • SHA-256 Digest -> :main\n• Semver Release"]
         DigestPromote --> ProdDeploy["Live Production (DigitalOcean VPS + Watchtower)\n• https://164.90.233.226.nip.io (Traefik TLS)\n• 4 Docker-netværk & read-only Docker Secrets"]
+=======
+        JaCoCo -- "= 100% Bestået" --> PRMerge["🔀 Pull Request & sdlc:verify Valid Gate\n(Merge til dev -> Done)"]
+        FrontendTest --> PRMerge
+        CommitSync --> PRMerge
+
+        PRMerge --> SdlcVerify["🟢 SDLC Verify, OpenAPI & Docs-as-Code Sync\n(sdlc-verify-and-sync.yml + deploy-diagrams-pages.yml)"]
+        PRMerge --> GHCRStaging["🐳 GHCR Staging Build (:dev)\n• SLSA Build Provenance + Trivy SARIF\n• ghcr.io/7-3-n-3-7/{backend,frontend}:dev"]
+        GHCRStaging --> LocalRun["🐳 Lokal Docker Compose Verifikation\n(docker-compose.yml + Docker Secrets)"]
+        GHCRStaging --> DigestPromote["🚀 Digest Promotion (Merge til main -> Released)\n• Ingen rebuild • SHA-256 Digest -> :main\n• Semver Release"]
+        DigestPromote --> ProdDeploy["🌐 Live Production (DigitalOcean VPS + Watchtower)\n• https://164.90.233.226.nip.io (Traefik TLS)\n• 4 Docker-netværk & read-only Docker Secrets"]
+>>>>>>> 173f6adb53640e7830f0d79410d37951c3c7cb6e
     end
 ```
 
