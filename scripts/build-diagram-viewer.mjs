@@ -11,9 +11,11 @@
  *   - Markmap (MARKMAP): docs/mindmaps/*.mm.md (interactive collapsible mindmaps)
  *   - D2 (D2): docs/diagrams/*.d2 (declarative C4 / container architecture diagrams)
  *   - AsciiFlow (ASCII): docs/diagrams/*.ascii.txt (IDE-, terminal- & AI-readable diagrams)
+ *   - OpenAPI 3.0 (OPENAPI): specs/openapi/openapi.json (interactive SSOT API Reference & DTO schemas)
  */
 
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { Transformer } from "markmap-lib";
@@ -35,6 +37,7 @@ const GITHUB_BRANCH = "main";
 const OUT_HTML_PATH = path.join(DOCS_DIAGRAMS_DIR, "diagram-oversigt.html");
 const GENERATED_DIAGRAMS_DIR = path.join(DOCS_DIAGRAMS_DIR, "generated");
 const MINDMAPS_DIR = path.join(ROOT_DIR, "docs", "mindmaps");
+const OPENAPI_SPEC_PATH = path.join(ROOT_DIR, "specs", "openapi", "openapi.json");
 const D3_MIN_JS = path.join(ROOT_DIR, "node_modules", "d3", "dist", "d3.min.js");
 const MARKMAP_VIEW_JS = path.join(
   ROOT_DIR,
@@ -251,6 +254,7 @@ const BE_BLOB = `https://github.com/7-3-N-3-7/backend/blob/${GITHUB_BRANCH}/`;
 const FE_BLOB = `https://github.com/7-3-N-3-7/frontend/blob/${GITHUB_BRANCH}/`;
 const API_RELEASES = `https://github.com/${GITHUB_REPO}/releases`;
 const API_ACTIONS = `https://github.com/${GITHUB_REPO}/actions`;
+const API_PROJECTS = `https://github.com/${GITHUB_REPO}/projects`;
 
 function buildGithubUrls(relPath) {
   const fileOnly = relPath.split("#")[0];
@@ -270,33 +274,46 @@ function resolveRelatedGithubLinks(job) {
     links.push({ repo, label, url });
   };
 
-  if (slug.includes("appointment") || slug.includes("aftale-livscyklus")) {
+  if (slug === "openapi-reference") {
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
+    add("backend", "OpenApiConfig.java", `${BE_BLOB}src/main/java/com/platform/config/OpenApiConfig.java`);
+    add("backend", "OpenApiExportTest.java", `${BE_BLOB}src/test/java/com/platform/core/OpenApiExportTest.java`);
+    add("frontend", "src/generated/api-types.ts", `${FE_BLOB}src/generated/api-types.ts`);
+    add("api", "sdlc-openapi-sync.yml", `${API_BLOB}.github/workflows/sdlc-openapi-sync.yml`);
+    add("api", "GitHub Projects v2 (SDLC Board)", API_PROJECTS);
+  } else if (slug.includes("appointment") || slug.includes("aftale-livscyklus")) {
     add("backend", "AppointmentFeature.java", `${BE_BLOB}src/main/java/com/platform/features/appointment/AppointmentFeature.java`);
     add("frontend", "AppointmentFeature.tsx", `${FE_BLOB}src/features/appointment/AppointmentFeature.tsx`);
     add("frontend", "BookingFeature.tsx", `${FE_BLOB}src/features/booking/BookingFeature.tsx`);
     add("api", "specs/features/appointment.feature", `${API_BLOB}specs/features/appointment.feature`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("clinic-platform") || slug.includes("samtykke-handshake")) {
     add("backend", "ClinicPlatformFeature.java", `${BE_BLOB}src/main/java/com/platform/features/clinic/ClinicPlatformFeature.java`);
     add("frontend", "ClinicPlatformFeature.tsx", `${FE_BLOB}src/features/clinic/ClinicPlatformFeature.tsx`);
     add("api", "specs/features/clinic.feature", `${API_BLOB}specs/features/clinic.feature`);
     add("api", "specs/features/journal.feature", `${API_BLOB}specs/features/journal.feature`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("journal")) {
     add("backend", "JournalFeature.java", `${BE_BLOB}src/main/java/com/platform/features/journal/JournalFeature.java`);
     add("frontend", "JournalFeature.tsx", `${FE_BLOB}src/features/journal/JournalFeature.tsx`);
     add("api", "specs/features/journal.feature", `${API_BLOB}specs/features/journal.feature`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("psychotraumatology")) {
     add("backend", "PsychotraumatologyFeature.java", `${BE_BLOB}src/main/java/com/platform/features/psychotraumatology/PsychotraumatologyFeature.java`);
     add("frontend", "PsychotraumatologyFeature.tsx", `${FE_BLOB}src/features/psychotraumatology/PsychotraumatologyFeature.tsx`);
     add("api", "specs/features/psychotraumatology.feature", `${API_BLOB}specs/features/psychotraumatology.feature`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("i18n")) {
     add("backend", "I18nFeature.java", `${BE_BLOB}src/main/java/com/platform/features/i18n/I18nFeature.java`);
     add("frontend", "I18nFeature.tsx", `${FE_BLOB}src/features/i18n/I18nFeature.tsx`);
     add("api", "specs/features/i18n.feature", `${API_BLOB}specs/features/i18n.feature`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("user")) {
     add("backend", "UserFeature.java", `${BE_BLOB}src/main/java/com/platform/features/user/UserFeature.java`);
     add("backend", "SecurityConfig.java", `${BE_BLOB}src/main/java/com/platform/config/SecurityConfig.java`);
     add("frontend", "UserFeature.tsx", `${FE_BLOB}src/features/user/UserFeature.tsx`);
     add("api", "specs/features/user.feature", `${API_BLOB}specs/features/user.feature`);
+    add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("zero-trust") || slug.includes("deployment")) {
     add("api", "docker-compose.prod.yml", `${API_BLOB}docker-compose.prod.yml`);
     add("api", "EduJournal-realm.prod.json", `${API_BLOB}infrastructure/keycloak/EduJournal-realm.prod.json`);
@@ -387,6 +404,54 @@ function extractFirstHeading(markdown, fallback) {
 
 function collectViewerJobs() {
   const jobs = [];
+
+  // 0. specs/openapi/openapi.json — Interactive OpenAPI 3.0 SSOT Reference
+  if (fs.existsSync(OPENAPI_SPEC_PATH)) {
+    const rawSpec = fs.readFileSync(OPENAPI_SPEC_PATH, "utf8");
+    const parsedSpec = JSON.parse(rawSpec);
+    const normalizedSha256 = crypto
+      .createHash("sha256")
+      .update(rawSpec.replace(/\r\n/g, "\n").trim(), "utf8")
+      .digest("hex");
+    const pathsCount = Object.keys(parsedSpec.paths || {}).length;
+    const schemasCount = Object.keys(parsedSpec.components?.schemas || {}).length;
+    let operationsCount = 0;
+    const tagSet = new Set();
+    for (const pathObj of Object.values(parsedSpec.paths || {})) {
+      if (!pathObj || typeof pathObj !== "object") continue;
+      for (const [method, op] of Object.entries(pathObj)) {
+        if (["get", "post", "put", "patch", "delete", "head", "options"].includes(method.toLowerCase())) {
+          operationsCount += 1;
+          for (const t of op?.tags || []) tagSet.add(t);
+        }
+      }
+    }
+    const relPath = "specs/openapi/openapi.json";
+    jobs.push({
+      slug: "openapi-reference",
+      groupId: "openapi",
+      groupLabel: "specs/openapi/ — Interaktiv OpenAPI 3.0 API-Reference (SSOT) (1)",
+      relPath,
+      fileName: "openapi.json",
+      type: "OPENAPI",
+      title: `${parsedSpec.info?.title || "EduJournal Platform API"} — OpenAPI Reference`,
+      note:
+        `Interaktiv Single Source of Truth OpenAPI ${parsedSpec.openapi || "3.0"} API-reference synkroniseret direkte fra Spring Boot (OpenApiExportTest) og koblet til frontend TypeScript-typer, GitHub Projects v2 (OpenAPI SHA: ${normalizedSha256.slice(0, 12)}) og CI/CD parity-gates.`,
+      autoGenerated: true,
+      sourceCode: rawSpec,
+      openApiSpec: parsedSpec,
+      openApiMeta: {
+        sha256: normalizedSha256,
+        version: parsedSpec.info?.version || "v1",
+        openapiVersion: parsedSpec.openapi || "3.0.1",
+        pathsCount,
+        operationsCount,
+        schemasCount,
+        tagsCount: tagSet.size,
+      },
+      ...buildGithubUrls(relPath),
+    });
+  }
 
   // 1. docs/diagrams/*.mmd (4 existing Mermaid diagrams)
   const docsFiles = fs
@@ -942,7 +1007,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EduJournal Docs-as-Code — Mermaid, PlantUML, Markmap, D2 &amp; AsciiFlow (${total} visninger)</title>
+  <title>EduJournal Docs-as-Code — OpenAPI, Mermaid, PlantUML, Markmap, D2 &amp; AsciiFlow (${total} visninger)</title>
   <style>
     :root {
       --bg-app: #f8fafc;
@@ -971,6 +1036,8 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       --d2-text: #0e7490;
       --ascii-bg: #f1f5f9;
       --ascii-text: #334155;
+      --openapi-bg: #dcfce7;
+      --openapi-text: #15803d;
       --auto-bg: #eef2ff;
       --auto-text: #3730a3;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
@@ -1229,6 +1296,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     .type-MARKMAP { background: var(--markmap-bg); color: var(--markmap-text); }
     .type-D2 { background: var(--d2-bg); color: var(--d2-text); }
     .type-ASCII { background: var(--ascii-bg); color: var(--ascii-text); }
+    .type-OPENAPI { background: var(--openapi-bg); color: var(--openapi-text); }
     .badge-auto { background: var(--auto-bg); color: var(--auto-text); }
 
     .sidebar-footer {
@@ -1524,11 +1592,373 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     #canvas-viewport,
     #markmap-viewport,
-    #ascii-viewport {
+    #ascii-viewport,
+    #openapi-viewport {
       width: 100%;
       height: 100%;
       overflow: hidden;
     }
+
+    #openapi-viewport {
+      overflow-y: auto;
+      padding: 20px 24px 64px;
+      background: #f8fafc;
+    }
+
+    .oa-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .oa-hero {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .oa-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .oa-hero-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .oa-hero-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .oa-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .oa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .oa-pill-green { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .oa-pill-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .oa-pill-amber { background: #fefce8; border-color: #fde68a; color: #854d0e; }
+    .oa-pill-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    a.oa-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    .oa-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .oa-stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .oa-stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .oa-stat-lbl {
+      font-size: 11px;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .oa-filters-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .oa-search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .oa-search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .oa-search-input:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .oa-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .oa-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .oa-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .oa-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .oa-tag-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .oa-tag-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 4px 2px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .oa-tag-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .oa-slice-jump {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+
+    .oa-slice-jump:hover {
+      background: #dbeafe;
+    }
+
+    .oa-op-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .oa-op-summary {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      flex-wrap: wrap;
+    }
+
+    .oa-op-summary:hover {
+      background: #f8fafc;
+    }
+
+    .oa-method {
+      display: inline-block;
+      min-width: 64px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .oa-m-GET { background: #dbeafe; color: #1e40af; }
+    .oa-m-POST { background: #dcfce7; color: #166534; }
+    .oa-m-PUT { background: #fef3c7; color: #92400e; }
+    .oa-m-PATCH { background: #f3e8ff; color: #6b21a8; }
+    .oa-m-DELETE { background: #fee2e2; color: #991b1b; }
+
+    .oa-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .oa-op-id {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-left: auto;
+    }
+
+    .oa-op-body {
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .oa-subhead {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin: 0 0 6px;
+    }
+
+    .oa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .oa-table th,
+    .oa-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .oa-table th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .oa-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .oa-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    .oa-ref-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+
+    .oa-ref-btn:hover {
+      background: #dbeafe;
+    }
+
+    .oa-json-pre {
+      margin: 0;
+      padding: 10px 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .oa-req-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+
+    .oa-status-2xx { background: #dcfce7; color: #166534; }
+    .oa-status-4xx { background: #fef3c7; color: #92400e; }
+    .oa-status-5xx { background: #fee2e2; color: #991b1b; }
 
     #ascii-viewport {
       overflow: auto;
@@ -1731,7 +2161,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
           <div class="brand-title">EduJournal Docs-as-Code</div>
           <span class="count-pill" id="count-pill">${total} / ${total}</span>
         </div>
-        <div class="brand-sub">Mermaid • PlantUML • Markmap • D2 • AsciiFlow • Codegen</div>
+        <div class="brand-sub">OpenAPI • Mermaid • PlantUML • Markmap • D2 • AsciiFlow</div>
         <div class="search-wrap">
           <input
             type="text"
@@ -1744,6 +2174,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         </div>
         <div class="filter-row" id="filter-row" role="group" aria-label="Filtrér efter format">
           <button type="button" class="filter-chip active" data-filter="ALL">Alle</button>
+          <button type="button" class="filter-chip" data-filter="OPENAPI">OPENAPI</button>
           <button type="button" class="filter-chip" data-filter="MMD">MMD</button>
           <button type="button" class="filter-chip" data-filter="PUML">PUML</button>
           <button type="button" class="filter-chip" data-filter="MARKMAP">MARKMAP</button>
@@ -1798,7 +2229,14 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
               <button type="button" class="btn" id="btn-ascii-copy" title="Kopiér hele AsciiFlow-diagrammet til udklipsholder">Kopiér ASCII</button>
             </div>
 
-            <div class="btn-group">
+            <div class="btn-group hidden" id="openapi-controls">
+              <button type="button" class="btn btn-active" id="btn-oa-endpoints" title="Vis REST endpoints grupperet pr. slice/tag">Endpoints</button>
+              <button type="button" class="btn" id="btn-oa-schemas" title="Vis alle OpenAPI DTO-kontrakter (components.schemas)">Schemas</button>
+              <button type="button" class="btn" id="btn-oa-expand" title="Fold alle synlige kort ud">Fold ud</button>
+              <button type="button" class="btn" id="btn-oa-collapse" title="Fold alle kort ind">Fold ind</button>
+            </div>
+
+            <div class="btn-group" id="zoom-controls">
               <button type="button" class="btn" id="btn-zoom-out" title="Zoom ud (-)">−</button>
               <span class="zoom-readout" id="zoom-readout">100%</span>
               <button type="button" class="btn" id="btn-zoom-in" title="Zoom ind (+)">+</button>
@@ -1832,6 +2270,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
               <pre class="ascii-pre" id="ascii-pre"></pre>
             </div>
           </div>
+          <div id="openapi-viewport" class="hidden" aria-label="Interaktiv OpenAPI 3.0 API-reference"></div>
           <div class="hint-pill" id="hint-pill">Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode</div>
         </div>
 
@@ -1877,6 +2316,8 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const svgFitGroup = document.getElementById('svg-fit-group');
     const markmapControls = document.getElementById('markmap-controls');
     const asciiControls = document.getElementById('ascii-controls');
+    const openapiControls = document.getElementById('openapi-controls');
+    const zoomControls = document.getElementById('zoom-controls');
     const btnFitAll = document.getElementById('btn-fit-all');
     const btnFitWidth = document.getElementById('btn-fit-width');
     const btnFitHeight = document.getElementById('btn-fit-height');
@@ -1887,6 +2328,10 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const btnAsciiFit = document.getElementById('btn-ascii-fit');
     const btnAscii100 = document.getElementById('btn-ascii-100');
     const btnAsciiCopy = document.getElementById('btn-ascii-copy');
+    const btnOaEndpoints = document.getElementById('btn-oa-endpoints');
+    const btnOaSchemas = document.getElementById('btn-oa-schemas');
+    const btnOaExpand = document.getElementById('btn-oa-expand');
+    const btnOaCollapse = document.getElementById('btn-oa-collapse');
     const btnZoomOut = document.getElementById('btn-zoom-out');
     const btnZoomIn = document.getElementById('btn-zoom-in');
     const zoomReadout = document.getElementById('zoom-readout');
@@ -1902,6 +2347,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     const markmapSvgEl = document.getElementById('markmap-svg');
     const asciiViewport = document.getElementById('ascii-viewport');
     const asciiPre = document.getElementById('ascii-pre');
+    const openapiViewport = document.getElementById('openapi-viewport');
     const hintPill = document.getElementById('hint-pill');
 
     const sourceDrawer = document.getElementById('source-drawer');
@@ -1918,6 +2364,14 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     let activeMarkmap = null;
     let activeMarkmapRoot = null;
     let asciiFontSize = 14;
+    let oaState = {
+      mode: 'endpoints',
+      query: '',
+      method: 'ALL',
+      tag: 'ALL',
+      expanded: new Set(),
+    };
+    let pendingOpenApiTag = null;
     let camX = 0;
     let camY = 0;
     let zoom = 1;
@@ -1932,11 +2386,716 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     }
 
     function engineDisplayName(type) {
+      if (type === 'OPENAPI') return 'OpenAPI 3.0 Interaktiv API-Reference';
       if (type === 'PUML') return 'PlantUML Vektor';
       if (type === 'MARKMAP') return 'Markmap Interaktivt Mindmap';
       if (type === 'D2') return 'D2 Deklarativ Vektor';
       if (type === 'ASCII') return 'AsciiFlow Ren-Tekst (IDE / Terminal / AI)';
       return 'Mermaid Vektor';
+    }
+
+    const OPENAPI_TAG_TO_DIAGRAM = {
+      'appointment-controller': 'class-diagram-swimlane-appointment',
+      'clinic-platform-controller': 'class-diagram-swimlane-clinic-platform',
+      'journal-controller': 'class-diagram-swimlane-journal',
+      'psychotraumatology-controller': 'class-diagram-swimlane-psychotraumatology',
+      'i-18n-controller': 'class-diagram-swimlane-i18n',
+      'user-controller': 'class-diagram-swimlane-user',
+      'profile-controller': 'class-diagram-swimlane-user',
+      'public-health-controller': 'class-diagram-swimlane-user',
+      'secure-data-controller': 'class-diagram-swimlane-user',
+      'management-controller': 'class-diagram-backend',
+      'finance-controller': 'autogen-backend-classes',
+    };
+
+    function openDiagramBySlug(slug) {
+      const idx = DIAGRAMS.findIndex((d) => d.slug === slug);
+      if (idx !== -1) selectDiagram(idx);
+    }
+
+    function oaSchemaNameFromRef(ref) {
+      if (!ref || typeof ref !== 'string') return '';
+      const parts = ref.split('/');
+      return parts[parts.length - 1] || ref;
+    }
+
+    function oaFormatType(schema) {
+      if (!schema || typeof schema !== 'object') return 'any';
+      if (schema.$ref) return oaSchemaNameFromRef(schema.$ref);
+      if (schema.type === 'array') return 'Array<' + oaFormatType(schema.items) + '>';
+      if (schema.type === 'object' && schema.additionalProperties) {
+        return 'Map<string, ' + (schema.additionalProperties === true ? 'any' : oaFormatType(schema.additionalProperties)) + '>';
+      }
+      if (schema.enum && Array.isArray(schema.enum)) {
+        return (schema.type || 'enum') + ' (' + schema.enum.join(' | ') + ')';
+      }
+      return schema.format ? (schema.type || 'string') + ' (' + schema.format + ')' : (schema.type || 'object');
+    }
+
+    function oaBuildExample(schema, allSchemas, depth) {
+      if (!schema || typeof schema !== 'object' || depth > 3) return null;
+      if (schema.$ref) {
+        const name = oaSchemaNameFromRef(schema.$ref);
+        const resolved = allSchemas && allSchemas[name];
+        return resolved ? oaBuildExample(resolved, allSchemas, depth + 1) : '<' + name + '>';
+      }
+      if (schema.example !== undefined) return schema.example;
+      if (schema.enum && schema.enum.length > 0) return schema.enum[0];
+      if (schema.type === 'array') {
+        return [oaBuildExample(schema.items || { type: 'string' }, allSchemas, depth + 1)];
+      }
+      if (schema.type === 'object' || schema.properties) {
+        const out = {};
+        const props = schema.properties || {};
+        const keys = Object.keys(props).slice(0, 12);
+        for (const k of keys) {
+          out[k] = oaBuildExample(props[k], allSchemas, depth + 1);
+        }
+        return out;
+      }
+      if (schema.type === 'integer' || schema.type === 'number') return 0;
+      if (schema.type === 'boolean') return true;
+      if (schema.format === 'uuid') return '00000000-0000-0000-0000-000000000000';
+      if (schema.format === 'date-time') return '2026-12-18T10:00:00Z';
+      if (schema.format === 'date') return '2026-12-18';
+      return 'string';
+    }
+
+    function oaJumpToSchema(schemaName) {
+      oaState.mode = 'schemas';
+      oaState.query = schemaName;
+      oaState.expanded.add('schema:' + schemaName);
+      btnOaEndpoints.classList.remove('btn-active');
+      btnOaSchemas.classList.add('btn-active');
+      renderOpenApiExplorer(DIAGRAMS[activeIndex]);
+    }
+
+    function oaRenderSchemaTable(schema, allSchemas) {
+      let target = schema;
+      let refName = '';
+      if (schema && schema.$ref) {
+        refName = oaSchemaNameFromRef(schema.$ref);
+        target = allSchemas && allSchemas[refName];
+      }
+      const wrap = document.createElement('div');
+      if (refName) {
+        const refRow = document.createElement('div');
+        refRow.style.marginBottom = '6px';
+        refRow.style.display = 'flex';
+        refRow.style.alignItems = 'center';
+        refRow.style.gap = '6px';
+        const lbl = document.createElement('span');
+        lbl.style.fontSize = '12px';
+        lbl.style.color = '#475569';
+        lbl.textContent = 'DTO-kontrakt:';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'oa-ref-btn';
+        btn.textContent = refName;
+        btn.addEventListener('click', () => oaJumpToSchema(refName));
+        refRow.appendChild(lbl);
+        refRow.appendChild(btn);
+        wrap.appendChild(refRow);
+      }
+      if (!target || !target.properties) {
+        const pre = document.createElement('span');
+        pre.className = 'oa-code';
+        pre.textContent = oaFormatType(schema);
+        wrap.appendChild(pre);
+        return wrap;
+      }
+      const reqSet = new Set(Array.isArray(target.required) ? target.required : []);
+      const table = document.createElement('table');
+      table.className = 'oa-table';
+      const thead = document.createElement('thead');
+      const hr = document.createElement('tr');
+      for (const h of ['Felt', 'Type / Kontrakt', 'Detaljer']) {
+        const th = document.createElement('th');
+        th.textContent = h;
+        hr.appendChild(th);
+      }
+      thead.appendChild(hr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      for (const [propName, propSchema] of Object.entries(target.properties)) {
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        const code = document.createElement('span');
+        code.className = 'oa-code';
+        code.textContent = propName;
+        tdName.appendChild(code);
+        if (reqSet.has(propName)) {
+          const req = document.createElement('span');
+          req.className = 'oa-req-badge';
+          req.textContent = 'required';
+          tdName.appendChild(req);
+        }
+
+        const tdType = document.createElement('td');
+        const nestedRef = propSchema && (propSchema.$ref || (propSchema.items && propSchema.items.$ref));
+        if (nestedRef) {
+          const rName = oaSchemaNameFromRef(nestedRef);
+          if (propSchema.type === 'array') {
+            const arrPrefix = document.createElement('span');
+            arrPrefix.style.fontSize = '11px';
+            arrPrefix.textContent = 'Array<';
+            tdType.appendChild(arrPrefix);
+          }
+          const rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.className = 'oa-ref-btn';
+          rBtn.textContent = rName;
+          rBtn.addEventListener('click', () => oaJumpToSchema(rName));
+          tdType.appendChild(rBtn);
+          if (propSchema.type === 'array') {
+            const arrSuffix = document.createElement('span');
+            arrSuffix.style.fontSize = '11px';
+            arrSuffix.textContent = '>';
+            tdType.appendChild(arrSuffix);
+          }
+        } else {
+          const tSpan = document.createElement('span');
+          tSpan.className = 'oa-code';
+          tSpan.textContent = oaFormatType(propSchema);
+          tdType.appendChild(tSpan);
+        }
+
+        const tdDesc = document.createElement('td');
+        tdDesc.style.color = '#475569';
+        const parts = [];
+        if (propSchema && propSchema.description) parts.push(propSchema.description);
+        if (propSchema && propSchema.format) parts.push('format: ' + propSchema.format);
+        if (propSchema && propSchema.enum) parts.push('values: ' + propSchema.enum.join(', '));
+        tdDesc.textContent = parts.join(' • ') || '—';
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdType);
+        tr.appendChild(tdDesc);
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      return wrap;
+    }
+
+    function renderOpenApiExplorer(item) {
+      if (!item || item.type !== 'OPENAPI' || !item.openApiSpec) return;
+      const spec = item.openApiSpec;
+      const meta = item.openApiMeta || {};
+      const allSchemas = (spec.components && spec.components.schemas) || {};
+
+      const operations = [];
+      const tagCounts = new Map();
+      const methodOrder = ['get', 'post', 'put', 'patch', 'delete'];
+      for (const [p, pathObj] of Object.entries(spec.paths || {})) {
+        if (!pathObj || typeof pathObj !== 'object') continue;
+        for (const m of methodOrder) {
+          const op = pathObj[m];
+          if (!op) continue;
+          const tags = Array.isArray(op.tags) && op.tags.length > 0 ? op.tags : ['default'];
+          const primaryTag = tags[0];
+          tagCounts.set(primaryTag, (tagCounts.get(primaryTag) || 0) + 1);
+          operations.push({
+            id: m.toUpperCase() + ' ' + p,
+            method: m.toUpperCase(),
+            path: p,
+            tag: primaryTag,
+            tags,
+            op,
+          });
+        }
+      }
+
+      const sortedTags = Array.from(tagCounts.keys()).sort();
+      if (oaState.tag !== 'ALL' && !tagCounts.has(oaState.tag)) {
+        oaState.tag = 'ALL';
+      }
+
+      const scrollTopBefore = openapiViewport.scrollTop;
+      openapiViewport.innerHTML = '';
+
+      const container = document.createElement('div');
+      container.className = 'oa-container';
+
+      // Hero Card
+      const hero = document.createElement('section');
+      hero.className = 'oa-hero';
+      const heroTop = document.createElement('div');
+      heroTop.className = 'oa-hero-top';
+
+      const heroLeft = document.createElement('div');
+      const h2 = document.createElement('h2');
+      h2.className = 'oa-hero-title';
+      h2.textContent = (spec.info && spec.info.title) || 'EduJournal Platform API';
+      const desc = document.createElement('p');
+      desc.className = 'oa-hero-desc';
+      desc.textContent = (spec.info && spec.info.description) || '';
+      heroLeft.appendChild(h2);
+      heroLeft.appendChild(desc);
+
+      const badges = document.createElement('div');
+      badges.className = 'oa-badges';
+      const addPill = (text, cls, href) => {
+        const el = document.createElement(href ? 'a' : 'span');
+        el.className = 'oa-pill ' + (cls || '');
+        el.textContent = text;
+        if (href) {
+          el.href = href;
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        }
+        badges.appendChild(el);
+      };
+      addPill('OpenAPI ' + (meta.openapiVersion || spec.openapi || '3.0.1'), 'oa-pill-green');
+      addPill('API ' + (meta.version || 'v1'), 'oa-pill-blue');
+      if (meta.sha256) addPill('SHA-256: ' + meta.sha256.slice(0, 12), 'oa-pill-mono oa-pill-amber');
+      addPill('Auth: Bearer JWT (Keycloak OIDC)', '');
+      addPill('Rå openapi.json ↗', 'oa-pill-blue', './openapi.json');
+      addPill('GitHub Projects v2 ↗', '', 'https://github.com/7-3-N-3-7/api/projects');
+      addPill('Lokal Swagger UI ↗', '', 'http://localhost:8081/swagger-ui.html');
+
+      heroTop.appendChild(heroLeft);
+      heroTop.appendChild(badges);
+      hero.appendChild(heroTop);
+
+      const statsRow = document.createElement('div');
+      statsRow.className = 'oa-stats-row';
+      for (const [val, lbl] of [
+        [String(meta.pathsCount || Object.keys(spec.paths || {}).length), 'REST Paths'],
+        [String(meta.operationsCount || operations.length), 'Operations'],
+        [String(meta.schemasCount || Object.keys(allSchemas).length), 'DTO Schemas'],
+        [String(sortedTags.length), 'Vertical Slice Tags'],
+      ]) {
+        const card = document.createElement('div');
+        card.className = 'oa-stat-card';
+        const v = document.createElement('div');
+        v.className = 'oa-stat-val';
+        v.textContent = val;
+        const l = document.createElement('div');
+        l.className = 'oa-stat-lbl';
+        l.textContent = lbl;
+        card.appendChild(v);
+        card.appendChild(l);
+        statsRow.appendChild(card);
+      }
+      hero.appendChild(statsRow);
+      container.appendChild(hero);
+
+      // Filters Panel
+      const filters = document.createElement('section');
+      filters.className = 'oa-filters-panel';
+
+      const searchRow = document.createElement('div');
+      searchRow.className = 'oa-search-row';
+      const oaSearch = document.createElement('input');
+      oaSearch.type = 'text';
+      oaSearch.id = 'oa-search-input';
+      oaSearch.className = 'oa-search-input';
+      oaSearch.placeholder = oaState.mode === 'endpoints'
+        ? 'Filtrér endpoints efter path, metode, operationId eller tag...'
+        : 'Filtrér DTO schemas efter navn eller feltnavn...';
+      oaSearch.value = oaState.query;
+      oaSearch.addEventListener('input', (e) => {
+        oaState.query = e.target.value;
+        const pos = e.target.selectionStart;
+        renderOpenApiExplorer(item);
+        const nextInput = document.getElementById('oa-search-input');
+        if (nextInput) {
+          nextInput.focus();
+          if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
+        }
+      });
+      searchRow.appendChild(oaSearch);
+
+      if (oaState.mode === 'endpoints') {
+        const methodRow = document.createElement('div');
+        methodRow.className = 'oa-chip-row';
+        for (const m of ['ALL', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'oa-chip' + (oaState.method === m ? ' active' : '');
+          btn.textContent = m === 'ALL' ? 'Alle metoder' : m;
+          btn.addEventListener('click', () => {
+            oaState.method = m;
+            renderOpenApiExplorer(item);
+          });
+          methodRow.appendChild(btn);
+        }
+        searchRow.appendChild(methodRow);
+      }
+      filters.appendChild(searchRow);
+
+      if (oaState.mode === 'endpoints') {
+        const tagRow = document.createElement('div');
+        tagRow.className = 'oa-chip-row';
+        const allTagBtn = document.createElement('button');
+        allTagBtn.type = 'button';
+        allTagBtn.className = 'oa-chip' + (oaState.tag === 'ALL' ? ' active' : '');
+        allTagBtn.textContent = 'Alle slices (' + operations.length + ')';
+        allTagBtn.addEventListener('click', () => {
+          oaState.tag = 'ALL';
+          try { history.replaceState(null, '', '#openapi-reference'); } catch (_) {}
+          renderOpenApiExplorer(item);
+        });
+        tagRow.appendChild(allTagBtn);
+
+        for (const t of sortedTags) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'oa-chip' + (oaState.tag === t ? ' active' : '');
+          btn.dataset.oaTag = t;
+          btn.textContent = t + ' (' + tagCounts.get(t) + ')';
+          btn.addEventListener('click', () => {
+            oaState.tag = t;
+            try { history.replaceState(null, '', '#openapi-reference?tag=' + encodeURIComponent(t)); } catch (_) {}
+            renderOpenApiExplorer(item);
+          });
+          tagRow.appendChild(btn);
+        }
+        filters.appendChild(tagRow);
+      }
+      container.appendChild(filters);
+
+      const q = oaState.query.trim().toLowerCase();
+
+      if (oaState.mode === 'endpoints') {
+        const filteredOps = operations.filter((entry) => {
+          if (oaState.method !== 'ALL' && entry.method !== oaState.method) return false;
+          if (oaState.tag !== 'ALL' && entry.tag !== oaState.tag) return false;
+          if (!q) return true;
+          return (
+            entry.path.toLowerCase().includes(q) ||
+            entry.method.toLowerCase().includes(q) ||
+            entry.tag.toLowerCase().includes(q) ||
+            String(entry.op.operationId || '').toLowerCase().includes(q) ||
+            String(entry.op.summary || '').toLowerCase().includes(q)
+          );
+        });
+
+        if (filteredOps.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Ingen OpenAPI endpoints matcher det valgte filter.';
+          container.appendChild(empty);
+        } else {
+          const byTag = new Map();
+          for (const op of filteredOps) {
+            if (!byTag.has(op.tag)) byTag.set(op.tag, []);
+            byTag.get(op.tag).push(op);
+          }
+
+          for (const [tagName, tagOps] of byTag.entries()) {
+            const sec = document.createElement('section');
+            sec.className = 'oa-tag-section';
+
+            const th = document.createElement('div');
+            th.className = 'oa-tag-header';
+            const tt = document.createElement('span');
+            tt.className = 'oa-tag-title';
+            tt.textContent = tagName + ' (' + tagOps.length + ')';
+            th.appendChild(tt);
+
+            const targetDiagram = OPENAPI_TAG_TO_DIAGRAM[tagName];
+            if (targetDiagram) {
+              const jumpBtn = document.createElement('button');
+              jumpBtn.type = 'button';
+              jumpBtn.className = 'oa-slice-jump';
+              jumpBtn.textContent = 'Åbn Slice-diagram →';
+              jumpBtn.addEventListener('click', () => openDiagramBySlug(targetDiagram));
+              th.appendChild(jumpBtn);
+            }
+            sec.appendChild(th);
+
+            for (const entry of tagOps) {
+              const card = document.createElement('div');
+              card.className = 'oa-op-card';
+              const isExpanded = oaState.expanded.has(entry.id);
+
+              const sumBtn = document.createElement('button');
+              sumBtn.type = 'button';
+              sumBtn.className = 'oa-op-summary';
+              sumBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+
+              const mBadge = document.createElement('span');
+              mBadge.className = 'oa-method oa-m-' + entry.method;
+              mBadge.textContent = entry.method;
+              sumBtn.appendChild(mBadge);
+
+              const pSpan = document.createElement('span');
+              pSpan.className = 'oa-path';
+              pSpan.textContent = entry.path;
+              sumBtn.appendChild(pSpan);
+
+              const opIdSpan = document.createElement('span');
+              opIdSpan.className = 'oa-op-id';
+              opIdSpan.textContent = entry.op.summary || entry.op.operationId || '';
+              sumBtn.appendChild(opIdSpan);
+
+              sumBtn.addEventListener('click', () => {
+                if (oaState.expanded.has(entry.id)) oaState.expanded.delete(entry.id);
+                else oaState.expanded.add(entry.id);
+                renderOpenApiExplorer(item);
+              });
+              card.appendChild(sumBtn);
+
+              if (isExpanded) {
+                const body = document.createElement('div');
+                body.className = 'oa-op-body';
+
+                // Action row: operationId + Copy curl
+                const metaRow = document.createElement('div');
+                metaRow.style.display = 'flex';
+                metaRow.style.alignItems = 'center';
+                metaRow.style.justifyContent = 'space-between';
+                metaRow.style.gap = '8px';
+                metaRow.style.flexWrap = 'wrap';
+                const opMeta = document.createElement('span');
+                opMeta.style.fontSize = '12px';
+                opMeta.style.color = '#475569';
+                opMeta.textContent = 'operationId: ' + (entry.op.operationId || '—');
+                const curlBtn = document.createElement('button');
+                curlBtn.type = 'button';
+                curlBtn.className = 'btn';
+                curlBtn.textContent = 'Kopiér curl';
+                curlBtn.addEventListener('click', () => {
+                  const hasBody = Boolean(entry.op.requestBody);
+                  const cmd = 'curl -X ' + entry.method + ' "http://localhost:8081' + entry.path + '" -H "Authorization: Bearer $JWT_TOKEN"' + (hasBody ? " -H 'Content-Type: application/json' -d '{}'" : '');
+                  copyToClipboard(cmd, curlBtn, 'Kopiér curl');
+                });
+                metaRow.appendChild(opMeta);
+                metaRow.appendChild(curlBtn);
+                body.appendChild(metaRow);
+
+                // Parameters
+                const params = Array.isArray(entry.op.parameters) ? entry.op.parameters : [];
+                if (params.length > 0) {
+                  const pHead = document.createElement('div');
+                  pHead.className = 'oa-subhead';
+                  pHead.textContent = 'Parametre (' + params.length + ')';
+                  body.appendChild(pHead);
+
+                  const pTable = document.createElement('table');
+                  pTable.className = 'oa-table';
+                  const pThead = document.createElement('thead');
+                  const phr = document.createElement('tr');
+                  for (const h of ['Navn', 'Placering', 'Type', 'Beskrivelse']) {
+                    const thEl = document.createElement('th');
+                    thEl.textContent = h;
+                    phr.appendChild(thEl);
+                  }
+                  pThead.appendChild(phr);
+                  pTable.appendChild(pThead);
+
+                  const pTbody = document.createElement('tbody');
+                  for (const prm of params) {
+                    const tr = document.createElement('tr');
+                    const tdN = document.createElement('td');
+                    const nc = document.createElement('span');
+                    nc.className = 'oa-code';
+                    nc.textContent = prm.name;
+                    tdN.appendChild(nc);
+                    if (prm.required) {
+                      const rq = document.createElement('span');
+                      rq.className = 'oa-req-badge';
+                      rq.textContent = 'required';
+                      tdN.appendChild(rq);
+                    }
+                    const tdIn = document.createElement('td');
+                    tdIn.textContent = prm.in || 'query';
+                    const tdT = document.createElement('td');
+                    const tc = document.createElement('span');
+                    tc.className = 'oa-code';
+                    tc.textContent = oaFormatType(prm.schema);
+                    tdT.appendChild(tc);
+                    const tdD = document.createElement('td');
+                    tdD.textContent = prm.description || '—';
+                    tr.appendChild(tdN);
+                    tr.appendChild(tdIn);
+                    tr.appendChild(tdT);
+                    tr.appendChild(tdD);
+                    pTbody.appendChild(tr);
+                  }
+                  pTable.appendChild(pTbody);
+                  body.appendChild(pTable);
+                }
+
+                // Request Body
+                if (entry.op.requestBody && entry.op.requestBody.content) {
+                  const rbHead = document.createElement('div');
+                  rbHead.className = 'oa-subhead';
+                  rbHead.textContent = 'Request Body (application/json)';
+                  body.appendChild(rbHead);
+                  const media = entry.op.requestBody.content['application/json'] || Object.values(entry.op.requestBody.content)[0];
+                  if (media && media.schema) {
+                    body.appendChild(oaRenderSchemaTable(media.schema, allSchemas));
+                    const ex = oaBuildExample(media.schema, allSchemas, 0);
+                    if (ex !== null) {
+                      const pre = document.createElement('pre');
+                      pre.className = 'oa-json-pre';
+                      pre.textContent = JSON.stringify(ex, null, 2);
+                      body.appendChild(pre);
+                    }
+                  }
+                }
+
+                // Responses
+                const responses = entry.op.responses || {};
+                const respKeys = Object.keys(responses);
+                if (respKeys.length > 0) {
+                  const rHead = document.createElement('div');
+                  rHead.className = 'oa-subhead';
+                  rHead.textContent = 'Responses';
+                  body.appendChild(rHead);
+
+                  const rTable = document.createElement('table');
+                  rTable.className = 'oa-table';
+                  const rThead = document.createElement('thead');
+                  const rhr = document.createElement('tr');
+                  for (const h of ['HTTP Status', 'Beskrivelse', 'Respons-schema']) {
+                    const thEl = document.createElement('th');
+                    thEl.textContent = h;
+                    rhr.appendChild(thEl);
+                  }
+                  rThead.appendChild(rhr);
+                  rTable.appendChild(rThead);
+
+                  const rTbody = document.createElement('tbody');
+                  for (const codeKey of respKeys) {
+                    const resp = responses[codeKey] || {};
+                    const tr = document.createElement('tr');
+                    const tdCode = document.createElement('td');
+                    const sb = document.createElement('span');
+                    const statusCls = codeKey.startsWith('2') ? 'oa-status-2xx' : codeKey.startsWith('5') ? 'oa-status-5xx' : 'oa-status-4xx';
+                    sb.className = 'oa-method ' + statusCls;
+                    sb.style.minWidth = '48px';
+                    sb.textContent = codeKey;
+                    tdCode.appendChild(sb);
+
+                    const tdDesc = document.createElement('td');
+                    tdDesc.textContent = resp.description || '—';
+
+                    const tdSchema = document.createElement('td');
+                    const content = resp.content || {};
+                    const media = content['application/json'] || content['*/*'] || Object.values(content)[0];
+                    if (media && media.schema) {
+                      const rRef = media.schema.$ref || (media.schema.items && media.schema.items.$ref);
+                      if (rRef) {
+                        const rName = oaSchemaNameFromRef(rRef);
+                        if (media.schema.type === 'array') {
+                          const pfx = document.createElement('span');
+                          pfx.textContent = 'Array<';
+                          tdSchema.appendChild(pfx);
+                        }
+                        const rBtn = document.createElement('button');
+                        rBtn.type = 'button';
+                        rBtn.className = 'oa-ref-btn';
+                        rBtn.textContent = rName;
+                        rBtn.addEventListener('click', () => oaJumpToSchema(rName));
+                        tdSchema.appendChild(rBtn);
+                        if (media.schema.type === 'array') {
+                          const sfx = document.createElement('span');
+                          sfx.textContent = '>';
+                          tdSchema.appendChild(sfx);
+                        }
+                      } else {
+                        const sc = document.createElement('span');
+                        sc.className = 'oa-code';
+                        sc.textContent = oaFormatType(media.schema);
+                        tdSchema.appendChild(sc);
+                      }
+                    } else {
+                      tdSchema.textContent = '—';
+                    }
+
+                    tr.appendChild(tdCode);
+                    tr.appendChild(tdDesc);
+                    tr.appendChild(tdSchema);
+                    rTbody.appendChild(tr);
+                  }
+                  rTable.appendChild(rTbody);
+                  body.appendChild(rTable);
+                }
+
+                card.appendChild(body);
+              }
+
+              sec.appendChild(card);
+            }
+
+            container.appendChild(sec);
+          }
+        }
+      } else {
+        const schemaNames = Object.keys(allSchemas).sort().filter((name) => {
+          if (!q) return true;
+          if (name.toLowerCase().includes(q)) return true;
+          const props = (allSchemas[name] && allSchemas[name].properties) || {};
+          return Object.keys(props).some((p) => p.toLowerCase().includes(q));
+        });
+
+        if (schemaNames.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Ingen DTO schemas matcher søgningen.';
+          container.appendChild(empty);
+        } else {
+          for (const sName of schemaNames) {
+            const schemaObj = allSchemas[sName];
+            const card = document.createElement('div');
+            card.className = 'oa-op-card';
+            const sKey = 'schema:' + sName;
+            const isExpanded = oaState.expanded.has(sKey);
+
+            const sumBtn = document.createElement('button');
+            sumBtn.type = 'button';
+            sumBtn.className = 'oa-op-summary';
+            sumBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+
+            const badge = document.createElement('span');
+            badge.className = 'oa-method oa-m-GET';
+            badge.textContent = 'DTO';
+            sumBtn.appendChild(badge);
+
+            const nSpan = document.createElement('span');
+            nSpan.className = 'oa-path';
+            nSpan.textContent = sName;
+            sumBtn.appendChild(nSpan);
+
+            const countSpan = document.createElement('span');
+            countSpan.className = 'oa-op-id';
+            const propCount = schemaObj && schemaObj.properties ? Object.keys(schemaObj.properties).length : 0;
+            countSpan.textContent = propCount + ' felter';
+            sumBtn.appendChild(countSpan);
+
+            sumBtn.addEventListener('click', () => {
+              if (oaState.expanded.has(sKey)) oaState.expanded.delete(sKey);
+              else oaState.expanded.add(sKey);
+              renderOpenApiExplorer(item);
+            });
+            card.appendChild(sumBtn);
+
+            if (isExpanded) {
+              const body = document.createElement('div');
+              body.className = 'oa-op-body';
+              body.appendChild(oaRenderSchemaTable(schemaObj, allSchemas));
+              const ex = oaBuildExample(schemaObj, allSchemas, 0);
+              if (ex !== null) {
+                const pre = document.createElement('pre');
+                pre.className = 'oa-json-pre';
+                pre.textContent = JSON.stringify(ex, null, 2);
+                body.appendChild(pre);
+              }
+              card.appendChild(body);
+            }
+
+            container.appendChild(card);
+          }
+        }
+      }
+
+      openapiViewport.appendChild(container);
+      openapiViewport.scrollTop = scrollTopBefore;
     }
 
     function setAsciiFontSize(px) {
@@ -2067,11 +3226,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         const sub = document.createElement('div');
         sub.className = 'diagram-btn-sub';
         sub.textContent =
-          item.type === 'MARKMAP'
-            ? item.relPath + ' (Interaktivt træ)'
-            : item.type === 'ASCII'
-              ? item.relPath + ' (' + (item.lines || 0) + ' linjer)'
-              : item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
+          item.type === 'OPENAPI'
+            ? item.relPath + ' (' + ((item.openApiMeta && item.openApiMeta.operationsCount) || 0) + ' ops / ' + ((item.openApiMeta && item.openApiMeta.schemasCount) || 0) + ' DTOs)'
+            : item.type === 'MARKMAP'
+              ? item.relPath + ' (Interaktivt træ)'
+              : item.type === 'ASCII'
+                ? item.relPath + ' (' + (item.lines || 0) + ' linjer)'
+                : item.relPath + ' (' + Math.round(item.origW) + '×' + Math.round(item.origH) + ')';
 
         btn.appendChild(row);
         btn.appendChild(sub);
@@ -2278,11 +3439,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       activeAutoBadgeEl.classList.toggle('hidden', !item.autoGenerated);
       activePathEl.textContent = item.relPath;
       activeDimsEl.textContent =
-        item.type === 'MARKMAP'
-          ? engineDisplayName(item.type) + ' • Klik noder for at folde'
-          : item.type === 'ASCII'
-            ? engineDisplayName(item.type) + ' • ' + (item.lines || 0) + ' linjer × ' + (item.cols || 0) + ' kolonner'
-            : engineDisplayName(item.type) + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
+        item.type === 'OPENAPI'
+          ? engineDisplayName(item.type) + ' • ' + ((item.openApiMeta && item.openApiMeta.pathsCount) || 0) + ' paths • ' + ((item.openApiMeta && item.openApiMeta.operationsCount) || 0) + ' ops • ' + ((item.openApiMeta && item.openApiMeta.schemasCount) || 0) + ' schemas'
+          : item.type === 'MARKMAP'
+            ? engineDisplayName(item.type) + ' • Klik noder for at folde'
+            : item.type === 'ASCII'
+              ? engineDisplayName(item.type) + ' • ' + (item.lines || 0) + ' linjer × ' + (item.cols || 0) + ' kolonner'
+              : engineDisplayName(item.type) + ' • Originalmål: ' + Math.round(item.origW) + ' × ' + Math.round(item.origH);
       activeNoteEl.textContent = item.note;
       navIndexEl.textContent = (index + 1) + ' / ' + DIAGRAMS.length;
 
@@ -2291,15 +3454,41 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       updateSourceDrawerContent(item);
       destroyActiveMarkmap();
 
-      if (item.type === 'MARKMAP') {
+      if (item.type === 'OPENAPI') {
+        activeSvg = null;
+        viewport.innerHTML = '';
+        viewport.classList.add('hidden');
+        markmapViewport.classList.add('hidden');
+        asciiViewport.classList.add('hidden');
+        openapiViewport.classList.remove('hidden');
+        svgFitGroup.classList.add('hidden');
+        markmapControls.classList.add('hidden');
+        asciiControls.classList.add('hidden');
+        openapiControls.classList.remove('hidden');
+        zoomControls.classList.add('hidden');
+        btnDownload.textContent = 'Download .json';
+        hintPill.textContent = 'Klik endpoint for detaljer • Brug Slice-knap til UML-diagram • C: Rå OpenAPI JSON';
+
+        if (pendingOpenApiTag) {
+          oaState.mode = 'endpoints';
+          oaState.tag = pendingOpenApiTag;
+          pendingOpenApiTag = null;
+          btnOaEndpoints.classList.add('btn-active');
+          btnOaSchemas.classList.remove('btn-active');
+        }
+        renderOpenApiExplorer(item);
+      } else if (item.type === 'MARKMAP') {
         activeSvg = null;
         viewport.innerHTML = '';
         viewport.classList.add('hidden');
         asciiViewport.classList.add('hidden');
+        openapiViewport.classList.add('hidden');
         markmapViewport.classList.remove('hidden');
         svgFitGroup.classList.add('hidden');
         asciiControls.classList.add('hidden');
+        openapiControls.classList.add('hidden');
         markmapControls.classList.remove('hidden');
+        zoomControls.classList.remove('hidden');
         btnDownload.textContent = 'Download .svg';
         hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Klik node: Fold ind/ud • C: Kildekode';
 
@@ -2319,10 +3508,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
         viewport.innerHTML = '';
         viewport.classList.add('hidden');
         markmapViewport.classList.add('hidden');
+        openapiViewport.classList.add('hidden');
         asciiViewport.classList.remove('hidden');
         svgFitGroup.classList.add('hidden');
         markmapControls.classList.add('hidden');
+        openapiControls.classList.add('hidden');
         asciiControls.classList.remove('hidden');
+        zoomControls.classList.remove('hidden');
         btnDownload.textContent = 'Download .txt';
         hintPill.textContent = '+ / −: Skriftstørrelse • Marker eller kopiér ren tekst • C: Kildekode';
 
@@ -2333,10 +3525,13 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       } else {
         markmapViewport.classList.add('hidden');
         asciiViewport.classList.add('hidden');
+        openapiViewport.classList.add('hidden');
         viewport.classList.remove('hidden');
         markmapControls.classList.add('hidden');
         asciiControls.classList.add('hidden');
+        openapiControls.classList.add('hidden');
         svgFitGroup.classList.remove('hidden');
+        zoomControls.classList.remove('hidden');
         btnDownload.textContent = 'Download .svg';
         hintPill.textContent = 'Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode';
 
@@ -2382,7 +3577,11 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       });
 
       try {
-        history.replaceState(null, '', '#' + encodeURIComponent(item.slug));
+        const hashSuffix =
+          item.type === 'OPENAPI' && oaState.tag && oaState.tag !== 'ALL'
+            ? '?tag=' + encodeURIComponent(oaState.tag)
+            : '';
+        history.replaceState(null, '', '#' + encodeURIComponent(item.slug) + hashSuffix);
       } catch (_) {}
     }
 
@@ -2410,9 +3609,16 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       const queryRaw = new URLSearchParams(location.search).get('diagram') || '';
       const candidate = hashRaw || queryRaw;
       if (!candidate) return -1;
-      let decoded = candidate;
+      const qIdx = candidate.indexOf('?');
+      const slugPart = qIdx >= 0 ? candidate.slice(0, qIdx) : candidate;
+      const hashQuery = qIdx >= 0 ? candidate.slice(qIdx + 1) : '';
+      if (hashQuery) {
+        const tagParam = new URLSearchParams(hashQuery).get('tag');
+        if (tagParam) pendingOpenApiTag = tagParam;
+      }
+      let decoded = slugPart;
       try {
-        decoded = decodeURIComponent(candidate);
+        decoded = decodeURIComponent(slugPart);
       } catch (_) {}
       const cleaned = decoded.trim().replace(/\\.pdf$/i, '');
       return DIAGRAMS.findIndex(
@@ -2559,6 +3765,38 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       const item = DIAGRAMS[activeIndex];
       copyToClipboard(item ? item.sourceCode || '' : '', btnAsciiCopy, 'Kopiér ASCII');
     });
+    btnOaEndpoints.addEventListener('click', () => {
+      oaState.mode = 'endpoints';
+      btnOaEndpoints.classList.add('btn-active');
+      btnOaSchemas.classList.remove('btn-active');
+      renderOpenApiExplorer(DIAGRAMS[activeIndex]);
+    });
+    btnOaSchemas.addEventListener('click', () => {
+      oaState.mode = 'schemas';
+      btnOaSchemas.classList.add('btn-active');
+      btnOaEndpoints.classList.remove('btn-active');
+      renderOpenApiExplorer(DIAGRAMS[activeIndex]);
+    });
+    btnOaExpand.addEventListener('click', () => {
+      const item = DIAGRAMS[activeIndex];
+      if (!item || !item.openApiSpec) return;
+      if (oaState.mode === 'endpoints') {
+        for (const [p, pathObj] of Object.entries(item.openApiSpec.paths || {})) {
+          for (const m of ['get', 'post', 'put', 'patch', 'delete']) {
+            if (pathObj && pathObj[m]) oaState.expanded.add(m.toUpperCase() + ' ' + p);
+          }
+        }
+      } else {
+        for (const name of Object.keys((item.openApiSpec.components && item.openApiSpec.components.schemas) || {})) {
+          oaState.expanded.add('schema:' + name);
+        }
+      }
+      renderOpenApiExplorer(item);
+    });
+    btnOaCollapse.addEventListener('click', () => {
+      oaState.expanded.clear();
+      renderOpenApiExplorer(DIAGRAMS[activeIndex]);
+    });
     btnRelatedLinks.addEventListener('click', (e) => {
       e.stopPropagation();
       toggleRelatedDropdown();
@@ -2601,6 +3839,18 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     btnDownload.addEventListener('click', () => {
       const item = DIAGRAMS[activeIndex];
+      if (item.type === 'OPENAPI') {
+        const blob = new Blob([item.sourceCode || '{}'], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = item.fileName || 'openapi.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
       if (item.type === 'ASCII') {
         const blob = new Blob([item.sourceCode || ''], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -2635,13 +3885,14 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     });
 
     document.addEventListener('keydown', (e) => {
-      if (document.activeElement === searchInput) {
+      const tagName = document.activeElement && document.activeElement.tagName;
+      if (tagName === 'INPUT' || tagName === 'TEXTAREA') {
         if (e.key === 'Escape') {
-          if (searchInput.value) {
+          if (document.activeElement === searchInput && searchInput.value) {
             searchInput.value = '';
             renderSidebar();
           } else {
-            searchInput.blur();
+            document.activeElement.blur();
           }
         }
         return;
@@ -2690,7 +3941,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
 
     window.addEventListener('hashchange', () => {
       const idx = resolveDiagramIndexFromLocation();
-      if (idx !== -1 && idx !== activeIndex) {
+      if (idx !== -1 && (idx !== activeIndex || pendingOpenApiTag)) {
         selectDiagram(idx);
       }
     });
@@ -2764,7 +4015,34 @@ async function main() {
       const job = jobs[i];
       try {
         let entry;
-        if (job.type === "MARKMAP") {
+        if (job.type === "OPENAPI") {
+          entry = {
+            index: i,
+            slug: job.slug,
+            groupId: job.groupId,
+            groupLabel: job.groupLabel,
+            relPath: job.relPath,
+            fileName: job.fileName,
+            type: job.type,
+            title: job.title,
+            note: job.note,
+            autoGenerated: Boolean(job.autoGenerated),
+            sourceCode: job.sourceCode,
+            githubBlobUrl: job.githubBlobUrl,
+            githubEditUrl: job.githubEditUrl,
+            relatedLinks: job.relatedLinks || [],
+            origX: 0,
+            origY: 0,
+            origW: 1200,
+            origH: 800,
+            rawSvg: "",
+            openApiSpec: job.openApiSpec,
+            openApiMeta: job.openApiMeta,
+          };
+          console.log(
+            `[${String(i + 1).padStart(2, "0")}/${jobs.length}] OK  ${job.slug} (OPENAPI, ${job.openApiMeta.pathsCount} paths, ${job.openApiMeta.operationsCount} ops, ${job.openApiMeta.schemasCount} schemas)`
+          );
+        } else if (job.type === "MARKMAP") {
           const { root } = markmapTransformer.transform(job.sourceCode);
           if (!root || !root.content) {
             throw new Error(`Markmap transform returned empty root for ${job.relPath}`);

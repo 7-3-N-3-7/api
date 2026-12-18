@@ -12,6 +12,7 @@ on:
       - "infrastructure/diagrams/**/*.mmd"
       - "infrastructure/diagrams/**/*.puml"
       - "HOVEDOPGAVE_DIAGRAMMER.md"
+      - "specs/openapi/openapi.json"
       - "scripts/build-diagram-viewer.mjs"
       - "scripts/generate-code-diagrams.mjs"
       - "scripts/render-diagrams-pdf.mjs"
@@ -32,6 +33,7 @@ on:
       - "infrastructure/diagrams/**/*.mmd"
       - "infrastructure/diagrams/**/*.puml"
       - "HOVEDOPGAVE_DIAGRAMMER.md"
+      - "specs/openapi/openapi.json"
       - "scripts/build-diagram-viewer.mjs"
       - "scripts/generate-code-diagrams.mjs"
       - "scripts/render-diagrams-pdf.mjs"
@@ -60,7 +62,7 @@ concurrency:
 
 jobs:
   build-and-validate:
-    name: Build & Validate Docs-as-Code Portal (Mermaid, PlantUML, Markmap, D2, AsciiFlow)
+    name: Build & Validate Docs-as-Code Portal (OpenAPI, Mermaid, PlantUML, Markmap, D2, AsciiFlow)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control-plane repository (7-3-N-3-7/api)
@@ -105,7 +107,7 @@ jobs:
       - name: Auto-Generate Live Java & TypeScript Code Diagrams + Codebase Markmap
         run: npm run diagrams:generate
 
-      - name: Build Interactive Docs-as-Code Portal (Mermaid + PlantUML + Markmap + D2 + AsciiFlow)
+      - name: Build Interactive Docs-as-Code Portal (OpenAPI + Mermaid + PlantUML + Markmap + D2 + AsciiFlow)
         env:
           REFRESH_RENDERERS: ${{ inputs.refresh_external_renderers != false && 'true' || 'false' }}
         run: |
@@ -138,9 +140,27 @@ jobs:
       - name: Assemble GitHub Pages site artifact
         if: github.event_name != 'pull_request'
         run: |
-          mkdir -p _site/diagrams
+          mkdir -p _site/diagrams _site/openapi _site/specs/openapi
           cp docs/diagrams/diagram-oversigt.html _site/index.html
           cp docs/diagrams/diagram-oversigt.html _site/diagrams/diagram-oversigt.html
+          if [ -f specs/openapi/openapi.json ]; then
+            cp specs/openapi/openapi.json _site/openapi.json
+            cp specs/openapi/openapi.json _site/specs/openapi/openapi.json
+          fi
+          cat <<'EOF' > _site/openapi/index.html
+          <!DOCTYPE html>
+          <html lang="da">
+          <head>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=../#openapi-reference">
+            <title>EduJournal OpenAPI 3.0 Reference</title>
+            <script>window.location.replace("../#openapi-reference" + window.location.search);</script>
+          </head>
+          <body>
+            <p>Viderestiller til <a href="../#openapi-reference">EduJournal OpenAPI 3.0 Reference</a>...</p>
+          </body>
+          </html>
+          EOF
           touch _site/.nojekyll
 
       - name: Setup Pages

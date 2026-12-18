@@ -35,6 +35,7 @@ import {
   replaceSpawnSubIssueTag,
   resolveBranchPlan,
   resolveContractDeliveryPlan,
+  resolveOpenApiDocsUrl,
   resolveTargetRepositories,
   slugifyTitle,
   syncFeatureToIssueBody,
@@ -589,7 +590,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
 
     const liveRes = await bootstrapProject({ rootDir }, { token: "tok_123", log: () => {} });
     expect(liveRes.dryRun).toBe(false);
-    expect(fetchMock).toHaveBeenCalledTimes(13);
+    expect(fetchMock).toHaveBeenCalledTimes(14);
 
     vi.stubGlobal(
       "fetch",
@@ -2962,6 +2963,76 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       // Default baseConfig without containers fallback in rollback
       fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(baseConfig), "utf8");
       expect(planContainerRollback({ rootDir, targetManifestPath: manifestFile, currentVersion: "v1.2.5" }).ok).toBe(true);
+    } finally {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it("resolves Docs-as-Code OpenAPI URLs per slice and links them into GitHub Projects v2 fields and release comments", async () => {
+    expect(resolveOpenApiDocsUrl(baseConfig)).toBe("https://7-3-n-3-7.github.io/api/#openapi-reference");
+    expect(resolveOpenApiDocsUrl(baseConfig, "appointment")).toBe(
+      "https://7-3-n-3-7.github.io/api/#openapi-reference?tag=appointment-controller"
+    );
+    expect(resolveOpenApiDocsUrl(baseConfig, "unknown-slice")).toBe(
+      "https://7-3-n-3-7.github.io/api/#openapi-reference"
+    );
+
+    const customPortalConfig: SdlcConfig = {
+      ...baseConfig,
+      contracts: {
+        openapi: {
+          enabled: true,
+          backendSpecPath: "backend/target/openapi/openapi.json",
+          committedSpecPath: "specs/openapi/openapi.json",
+          frontendTypesPath: "frontend/src/generated/api-types.ts",
+          headerPrefix: "// @openapi-sha256:",
+          skipSdlcTag: "[skip sdlc]",
+          directCommitBranchPrefixes: ["feature/"],
+          prBranches: ["dev", "main"],
+          docsPortalUrl: "https://docs.example.org/portal///",
+        },
+      },
+    };
+    expect(resolveOpenApiDocsUrl(customPortalConfig, "clinic")).toBe(
+      "https://docs.example.org/portal/#openapi-reference?tag=clinic-platform-controller"
+    );
+
+    const seededWithCustomDocs = buildSeedFieldValues({
+      slice: "journal",
+      target: "@fullstack",
+      hasFeatureFile: true,
+      subIssueSummary: "1/1 Done",
+      linkedBranch: "main",
+      docsOpenApiUrl: resolveOpenApiDocsUrl(customPortalConfig, "journal"),
+    });
+    expect(seededWithCustomDocs["Docs & OpenAPI"]).toBe(
+      "https://docs.example.org/portal/#openapi-reference?tag=journal-controller"
+    );
+
+    const manifest = {
+      version: "v1.0.0",
+      channel: "production" as const,
+      sourceBranch: "main",
+      releasedAt: "2026-12-18T00:00:00.000Z",
+      openApiSha256: "abcdef1234567890",
+      issueIds: [42],
+      backend: { repository: "ghcr.io/o/be", digest: "sha256:1111111111111111", gitSha: "aaa", tags: ["main"] },
+      frontend: { repository: "ghcr.io/o/fe", digest: "sha256:2222222222222222", gitSha: "bbb", tags: ["main"] },
+    };
+    expect(buildReleaseNotesMarkdown(manifest, customPortalConfig)).toContain(
+      "https://docs.example.org/portal/#openapi-reference"
+    );
+    expect(
+      buildIssueReleaseComment(manifest, "https://example/rel", "https://docs.example.org/portal/#openapi-reference")
+    ).toContain("Docs & OpenAPI Portal:** https://docs.example.org/portal/#openapi-reference");
+
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "sdlc-docs-openapi-"));
+    try {
+      fs.writeFileSync(path.join(rootDir, "sdlc.config.json"), JSON.stringify(customPortalConfig), "utf8");
+      const boot = await bootstrapProject({ rootDir }, { dryRun: true, log: () => {} });
+      const fieldsOp = boot.operations.find((op) => op.action === "project_v2_fields");
+      const fields = (fieldsOp?.details?.fields as Array<{ name: string }>) || [];
+      expect(fields.some((f) => f.name === "Docs & OpenAPI")).toBe(true);
     } finally {
       fs.rmSync(rootDir, { recursive: true, force: true });
     }

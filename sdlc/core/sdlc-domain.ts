@@ -85,6 +85,31 @@ export interface OpenApiContractConfig {
   skipSdlcTag: string;
   directCommitBranchPrefixes: string[];
   prBranches: string[];
+  docsPortalUrl?: string;
+}
+
+const SLICE_TO_OPENAPI_TAG: Record<string, string> = {
+  appointment: "appointment-controller",
+  clinic: "clinic-platform-controller",
+  journal: "journal-controller",
+  psychotraumatology: "psychotraumatology-controller",
+  i18n: "i-18n-controller",
+  user: "user-controller",
+  management: "management-controller",
+  finance: "finance-controller",
+};
+
+/**
+ * Resolves the live Docs-as-Code OpenAPI Reference URL on GitHub Pages,
+ * optionally deep-linked to a specific Vertical Slice controller tag.
+ */
+export function resolveOpenApiDocsUrl(config: SdlcConfig, slice?: string): string {
+  const rawBase = config.contracts?.openapi?.docsPortalUrl || "https://7-3-n-3-7.github.io/api";
+  const base = rawBase.replace(/\/+$/, "");
+  const tag = slice ? SLICE_TO_OPENAPI_TAG[slice.toLowerCase()] : undefined;
+  return tag
+    ? `${base}/#openapi-reference?tag=${tag}`
+    : `${base}/#openapi-reference`;
 }
 
 export interface ContractsConfig {
@@ -1025,7 +1050,7 @@ export function evaluateSdlcState(
     `| Backend JaCoCo (6 tællere) | ${needBackend ? (beCovOk ? "PASS" : "FAIL") : "N/A"} | ${beCov ? `L:${pct(beCov.line)} B:${pct(beCov.branch)} I:${pct(beCov.instruction)} C:${pct(beCov.complexity)} M:${pct(beCov.method)} Cl:${pct(beCov.clazz)}` : "Ikke kørt"} |`,
     `| Frontend BDD | ${needFrontend ? (feBddOk ? "PASS" : "FAIL") : "N/A"} | ${input.frontend?.cucumber ? `${input.frontend.cucumber.passedScenarios}/${input.frontend.cucumber.totalScenarios} scenarier` : "Ikke kørt"} |`,
     `| Frontend Istanbul (4 tællere) | ${needFrontend ? (feCovOk ? "PASS" : "FAIL") : "N/A"} | ${feCov ? `L:${pct(feCov.line)} S:${pct(feCov.statement)} F:${pct(feCov.function)} B:${pct(feCov.branch)}` : "Ikke kørt"} |`,
-    `| OpenAPI Kontrakt (SSOT) | ${contractEnabled ? (contractsPassed ? "PASS" : "FAIL") : "N/A"} | ${input.contracts?.expectedSha256 ? `sha256:${input.contracts.expectedSha256.slice(0, 12)}` : "Ikke kørt"} |`,
+    `| OpenAPI Kontrakt (SSOT) | ${contractEnabled ? (contractsPassed ? "PASS" : "FAIL") : "N/A"} | ${input.contracts?.expectedSha256 ? `[sha256:${input.contracts.expectedSha256.slice(0, 12)}](${resolveOpenApiDocsUrl(config)})` : "Ikke kørt"} |`,
     `| Hierarkiske Sub-Issues | ${subIssuesOk ? "PASS" : "BLOCKED"} | ${input.subIssues.length - openSubIssues.length}/${input.subIssues.length} Done |`,
   ].join("\n");
 
@@ -1388,7 +1413,7 @@ export function formatSeedSubIssueBody(
 }
 
 /**
- * Builds the 7 custom TEXT field values for a seeded GitHub Projects v2 item.
+ * Builds the 8 custom TEXT field values for a seeded GitHub Projects v2 item.
  */
 export function buildSeedFieldValues(params: {
   slice: string;
@@ -1396,6 +1421,7 @@ export function buildSeedFieldValues(params: {
   hasFeatureFile: boolean;
   subIssueSummary: string;
   linkedBranch: string;
+  docsOpenApiUrl?: string;
 }): Record<string, string> {
   return {
     Slice: params.slice,
@@ -1413,6 +1439,8 @@ export function buildSeedFieldValues(params: {
     "Coverage Gate": !params.hasFeatureFile ? "N/A (Infra)" : "PASS (100%)",
     "Sub-Issues": params.subIssueSummary,
     "Linked Branch": params.linkedBranch,
+    "Docs & OpenAPI":
+      params.docsOpenApiUrl || "https://7-3-n-3-7.github.io/api/#openapi-reference",
   };
 }
 
@@ -1705,6 +1733,7 @@ export function buildReleaseNotesMarkdown(
     `- **Kildebranch:** \`${manifest.sourceBranch}\``,
     `- **Frigivet:** ${manifest.releasedAt}`,
     `- **OpenAPI SSOT SHA-256:** \`${manifest.openApiSha256}\``,
+    `- **Docs-as-Code OpenAPI Reference:** ${resolveOpenApiDocsUrl(config)}`,
     `- **SDLC Issues:** ${issuesText}`,
     `- **Watchtower-politik:** \`${manifest.channel === "staging" ? config.containers?.stagingTag || "dev" : config.containers?.productionTag || "main"}\``,
     "",
@@ -1720,7 +1749,8 @@ export function buildReleaseNotesMarkdown(
  */
 export function buildIssueReleaseComment(
   manifest: ReleaseManifest,
-  releaseUrl: string
+  releaseUrl: string,
+  docsOpenApiUrl?: string
 ): string {
   const header =
     manifest.channel === "staging"
@@ -1735,6 +1765,7 @@ export function buildIssueReleaseComment(
     `- **Status:** ${manifest.channel === "staging" ? "Done (Staging `:dev` klar)" : "Released (Promoted by Digest til `:main`)"}`,
     `- **Release URL:** ${releaseUrl || "N/A"}`,
     `- **OpenAPI SHA-256:** \`${manifest.openApiSha256.slice(0, 12)}\``,
+    `- **Docs & OpenAPI Portal:** ${docsOpenApiUrl || "https://7-3-n-3-7.github.io/api/#openapi-reference"}`,
     `- **Backend Digest:** \`${manifest.backend.repository}@${manifest.backend.digest}\``,
     `- **Frontend Digest:** \`${manifest.frontend.repository}@${manifest.frontend.digest}\``,
   ].join("\n");
