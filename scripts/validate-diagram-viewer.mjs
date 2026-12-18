@@ -3,10 +3,11 @@
  * Validates the built Docs-as-Code portal (docs/diagrams/diagram-oversigt.html):
  *   1. Static checks: zero Git conflict markers, valid JS syntax across all
  *      <script> blocks via vm.Script, valid DIAGRAMS JSON payload, required
- *      slugs across all 4 engines (MMD, PUML, MARKMAP, D2) + AUTO codegen.
+ *      slugs across all 5 engines (MMD, PUML, MARKMAP, D2, ASCII) + AUTO codegen,
+ *      and contextual relatedLinks on every diagram.
  *   2. Optional --browser smoke test: opens the built HTML in headless Chromium
- *      and verifies live rendering, Markmap interactivity, source drawer, and
- *      zero console/page errors across all engines.
+ *      and verifies live rendering, Markmap interactivity, AsciiFlow viewer,
+ *      related GitHub links dropdown, source drawer, and zero console/page errors.
  */
 
 import fs from "node:fs";
@@ -25,15 +26,22 @@ const REQUIRED_SLUGS = [
   "autogen-backend-classes-puml",
   "autogen-frontend-architecture",
   "c4-system-context",
+  "zero-trust-deployment-supply-chain",
   "markmap-edujournal-architecture-map",
+  "markmap-traceability-exam-map",
   "markmap-generated-codebase-map",
+  "ascii-zero-trust-request-flow",
+  "ascii-git-ghcr-release-flow",
 ];
 
 const BROWSER_SMOKE_SLUGS = [
   "backend_class_diagram",
   "generic-sdlc-architecture",
   "markmap-edujournal-architecture-map",
+  "markmap-traceability-exam-map",
   "c4-system-context",
+  "zero-trust-deployment-supply-chain",
+  "ascii-zero-trust-request-flow",
   "autogen-backend-classes",
 ];
 
@@ -66,7 +74,7 @@ function validateStaticHtml() {
   }
 
   const slugSet = new Set();
-  const byType = { MMD: 0, PUML: 0, MARKMAP: 0, D2: 0 };
+  const byType = { MMD: 0, PUML: 0, MARKMAP: 0, D2: 0, ASCII: 0 };
   let autoCount = 0;
 
   for (const d of diagrams) {
@@ -80,11 +88,24 @@ function validateStaticHtml() {
     if (!d.githubBlobUrl || !d.githubEditUrl) {
       throw new Error(`Diagram '${d.slug}' is missing GitHub source links`);
     }
+    if (!Array.isArray(d.relatedLinks) || d.relatedLinks.length < 2) {
+      throw new Error(`Diagram '${d.slug}' is missing contextual relatedLinks`);
+    }
+    for (const rl of d.relatedLinks) {
+      if (!rl.label || !rl.url || !rl.url.startsWith("https://github.com/7-3-N-3-7/")) {
+        throw new Error(`Diagram '${d.slug}' has invalid relatedLink: ${JSON.stringify(rl)}`);
+      }
+    }
     if (d.type === "MARKMAP") {
       if (!d.markmapRoot || !d.markmapRoot.content) {
         throw new Error(`Markmap '${d.slug}' is missing valid markmapRoot`);
       }
       byType.MARKMAP += 1;
+    } else if (d.type === "ASCII") {
+      if (!Number.isFinite(d.lines) || d.lines < 5 || !Number.isFinite(d.cols) || d.cols < 20) {
+        throw new Error(`AsciiFlow '${d.slug}' has invalid line/col metadata (${d.lines}x${d.cols})`);
+      }
+      byType.ASCII += 1;
     } else {
       if (!d.rawSvg || !d.rawSvg.includes("<svg")) {
         throw new Error(`Diagram '${d.slug}' (${d.type}) is missing valid <svg> payload`);
@@ -104,7 +125,7 @@ function validateStaticHtml() {
   }
 
   console.log(
-    `[validate] Static check PASS: ${diagrams.length} items (MMD=${byType.MMD}, PUML=${byType.PUML}, MARKMAP=${byType.MARKMAP}, D2=${byType.D2}, AUTO=${autoCount}), ${scripts.length} scripts valid, 0 conflict markers.`
+    `[validate] Static check PASS: ${diagrams.length} items (MMD=${byType.MMD}, PUML=${byType.PUML}, MARKMAP=${byType.MARKMAP}, D2=${byType.D2}, ASCII=${byType.ASCII}, AUTO=${autoCount}), ${scripts.length} scripts valid, 0 conflict markers.`
   );
   return diagrams;
 }
@@ -146,11 +167,36 @@ async function validateInBrowser(diagrams) {
         if (nodeCount < 3) {
           throw new Error(`Hash #${slug}: expected >= 3 rendered Markmap nodes, got ${nodeCount}`);
         }
+      } else if (expected.type === "ASCII") {
+        const box = await page.locator("#ascii-pre").boundingBox();
+        if (!box || box.width < 200 || box.height < 150) {
+          throw new Error(`Hash #${slug}: AsciiFlow pre has invalid bounding box ${JSON.stringify(box)}`);
+        }
+        const asciiText = await page.locator("#ascii-pre").textContent();
+        if (!asciiText || asciiText.trim().length < 100) {
+          throw new Error(`Hash #${slug}: AsciiFlow content is unexpectedly empty`);
+        }
       } else {
         const box = await page.locator("#canvas-viewport svg").first().boundingBox();
         if (!box || box.width < 100 || box.height < 100) {
           throw new Error(`Hash #${slug}: SVG has invalid bounding box ${JSON.stringify(box)}`);
         }
+      }
+
+      // Verify contextual "Relateret på GitHub" dropdown opens, lists valid links, and closes on Escape
+      await page.locator("#btn-related-links").click();
+      const relatedCount = await page.locator("#related-links-menu a.dropdown-item").count();
+      if (relatedCount < 2) {
+        throw new Error(`Hash #${slug}: expected >= 2 related GitHub links in dropdown, got ${relatedCount}`);
+      }
+      const firstRelatedHref = await page.locator("#related-links-menu a.dropdown-item").first().getAttribute("href");
+      if (!firstRelatedHref || !firstRelatedHref.startsWith("https://github.com/7-3-N-3-7/")) {
+        throw new Error(`Hash #${slug}: invalid related GitHub href '${firstRelatedHref}'`);
+      }
+      await page.keyboard.press("Escape");
+      const menuClosed = await page.locator("#related-links-menu").evaluate((el) => el.classList.contains("hidden"));
+      if (!menuClosed) {
+        throw new Error(`Hash #${slug}: related GitHub dropdown did not close on Escape`);
       }
 
       // Verify source code drawer opens and shows non-empty source + GitHub edit link

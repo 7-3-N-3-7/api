@@ -7,6 +7,7 @@ on:
       - "docs/diagrams/**/*.mmd"
       - "docs/diagrams/**/*.puml"
       - "docs/diagrams/**/*.d2"
+      - "docs/diagrams/**/*.ascii.txt"
       - "docs/mindmaps/**/*.mm.md"
       - "infrastructure/diagrams/**/*.mmd"
       - "infrastructure/diagrams/**/*.puml"
@@ -24,6 +25,7 @@ on:
       - "docs/diagrams/**/*.mmd"
       - "docs/diagrams/**/*.puml"
       - "docs/diagrams/**/*.d2"
+      - "docs/diagrams/**/*.ascii.txt"
       - "docs/diagrams/diagram-oversigt.html"
       - "docs/index.html"
       - "docs/mindmaps/**/*.mm.md"
@@ -58,7 +60,7 @@ concurrency:
 
 jobs:
   build-and-validate:
-    name: Build & Validate Docs-as-Code Portal (Mermaid, PlantUML, Markmap, D2)
+    name: Build & Validate Docs-as-Code Portal (Mermaid, PlantUML, Markmap, D2, AsciiFlow)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control-plane repository (7-3-N-3-7/api)
@@ -103,7 +105,7 @@ jobs:
       - name: Auto-Generate Live Java & TypeScript Code Diagrams + Codebase Markmap
         run: npm run diagrams:generate
 
-      - name: Build Interactive Docs-as-Code Portal (Mermaid + PlantUML + Markmap + D2)
+      - name: Build Interactive Docs-as-Code Portal (Mermaid + PlantUML + Markmap + D2 + AsciiFlow)
         env:
           REFRESH_RENDERERS: ${{ inputs.refresh_external_renderers != false && 'true' || 'false' }}
         run: |

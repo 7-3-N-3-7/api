@@ -2,9 +2,36 @@ name: SDLC Verify & Full-Stack Gate
 
 on:
   push:
-    branches: ["feature/**", "dev", "main"]
+    branches: ["main"]
+    paths-ignore:
+      - "docs/**"
+      - "infrastructure/diagrams/**"
+      - "overleaf-export/**"
+      - "overleaf-export.zip"
+      - "*.tex"
+      - "HOVEDOPGAVE_DIAGRAMMER.md"
+      - "README.md"
+      - "scripts/build-diagram-viewer.mjs"
+      - "scripts/generate-code-diagrams.mjs"
+      - "scripts/render-diagrams-pdf.mjs"
+      - "scripts/validate-diagram-viewer.mjs"
+      - ".github/workflows/deploy-diagrams-pages.yml"
   pull_request:
     branches: ["dev", "main", "feature/**"]
+    types: [opened, synchronize, reopened, closed]
+    paths-ignore:
+      - "docs/**"
+      - "infrastructure/diagrams/**"
+      - "overleaf-export/**"
+      - "overleaf-export.zip"
+      - "*.tex"
+      - "HOVEDOPGAVE_DIAGRAMMER.md"
+      - "README.md"
+      - "scripts/build-diagram-viewer.mjs"
+      - "scripts/generate-code-diagrams.mjs"
+      - "scripts/render-diagrams-pdf.mjs"
+      - "scripts/validate-diagram-viewer.mjs"
+      - ".github/workflows/deploy-diagrams-pages.yml"
   repository_dispatch:
     types: [sdlc-verify]
   workflow_dispatch:
@@ -23,10 +50,16 @@ permissions:
 jobs:
   subissues-sync:
     name: 1. Bottom-Up @spawn-subissue Sync
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.action != 'closed' ||
+      (github.event.pull_request.merged == true && github.base_ref == 'dev')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -37,7 +70,7 @@ jobs:
         env:
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name }}
+          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name }}
         run: |
           ISSUE_ID=$(echo "$BRANCH_NAME" | sed -nE 's#^feature/([0-9]+).*#\1#p')
           if [ -n "$ISSUE_ID" ]; then
@@ -46,16 +79,22 @@ jobs:
 
   backend-verify:
     name: 2a. Backend BDD (Cucumber-JVM) + 100% JaCoCo Gate (6 counters)
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.action != 'closed' ||
+      (github.event.pull_request.merged == true && github.base_ref == 'dev')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control-plane repository (api & specs/features/)
         uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
 
       - name: Resolve matching backend branch
         id: be-ref
         env:
           CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
-          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name }}
+          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name }}
         run: |
           REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/7-3-N-3-7/backend.git"
           RESOLVED="main"
@@ -115,17 +154,22 @@ jobs:
   frontend-verify:
     name: 2b. Frontend + SDLC Core Vitest (100% Istanbul) & Cucumber.js BDD
     needs: [backend-verify]
-    if: always()
+    if: >-
+      always() && (github.event_name != 'pull_request' ||
+      github.event.action != 'closed' ||
+      (github.event.pull_request.merged == true && github.base_ref == 'dev'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control-plane repository (api, sdlc/ & specs/features/)
         uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
 
       - name: Resolve matching frontend branch
         id: fe-ref
         env:
           CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
-          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name }}
+          EFFECTIVE_BRANCH: ${{ inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name }}
         run: |
           REMOTE="https://x-access-token:${CROSS_REPO_TOKEN}@github.com/7-3-N-3-7/frontend.git"
           RESOLVED="main"
@@ -205,11 +249,16 @@ jobs:
   sdlc-gate:
     name: SDLC Full-Stack Gate
     needs: [subissues-sync, backend-verify, frontend-verify]
-    if: always()
+    if: >-
+      always() && (github.event_name != 'pull_request' ||
+      github.event.action != 'closed' ||
+      (github.event.pull_request.merged == true && github.base_ref == 'dev'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control-plane repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref || '' }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -234,8 +283,8 @@ jobs:
         env:
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name }}
-          IS_MERGED: ${{ (github.event_name == 'push' && (github.ref_name == 'dev' || github.ref_name == 'main')) || (github.event_name == 'repository_dispatch' && (github.event.client_payload.branch == 'dev' || github.event.client_payload.branch == 'main')) }}
+          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name }}
+          IS_MERGED: ${{ (github.event_name == 'push' && (github.ref_name == 'dev' || github.ref_name == 'main')) || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'dev') || (github.event_name == 'repository_dispatch' && (github.event.client_payload.branch == 'dev' || github.event.client_payload.branch == 'main')) }}
           SUBISSUES_RESULT: ${{ needs.subissues-sync.result }}
           BE_RESULT: ${{ needs.backend-verify.result }}
           FE_RESULT: ${{ needs.frontend-verify.result }}
@@ -255,15 +304,18 @@ jobs:
         if: >-
           ${{
             success()
-            && github.event_name != 'pull_request'
+            && (
+              github.event_name != 'pull_request'
+              || (github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'dev')
+            )
             && contains(
               fromJSON('["dev","main"]'),
-              inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name
+              inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name
             )
           }}
         env:
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
-          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || github.head_ref || github.ref_name }}
+          BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name }}
         run: |
           RELEASE_MODE="staging"
           if [ "$BRANCH_NAME" = "main" ]; then

@@ -113,11 +113,15 @@
     }%
 }
 
-% Interaktiv GitHub Pages-vektorfremviser (samtlige 40 diagrammer med Pan & Zoom)
-\newcommand{\diagramviewerurl}{https://7-3-n-3-7.github.io/api/diagrams/diagram-oversigt.html}
+% Interaktiv GitHub Pages Docs-as-Code portal (52 visninger med Pan & Zoom)
+\newcommand{\diagramviewerurl}{https://7-3-n-3-7.github.io/api/}
+\makeatletter
+\def\edujournal@strippdf#1.pdf\@nil{\detokenize{#1}}
 \newcommand{\diagramlink}[1]{%
-    \par\vspace{2pt}{\footnotesize\href{\diagramviewerurl\#\detokenize{#1}}{Åbn interaktivt vektor-diagram i fuld opløsning (GitHub Pages)}}%
+    \edef\edujournal@slug{\edujournal@strippdf#1\@nil}%
+    \par\vspace{2pt}{\footnotesize\href{\diagramviewerurl\#\edujournal@slug}{Åbn interaktivt vektor-diagram i fuld opløsning (GitHub Pages)}}%
 }
+\makeatother
 
 % Læsbar vektorfigur i brødteksten
 \newcommand{\bodyfigure}[4]{%
@@ -221,9 +225,9 @@ Case-virksomheden er en anonymiseret dansk sundheds- og psykoterapistartup (omta
 \begin{itemize}[noitemsep]
     \item Studerende: Jesper Oti Vase Kock (\texttt{cph-jk514@stud.ek.dk})
     \item Hovedopgavevejleder: Kim Melkane
-    \item Interaktiv diagramfremviser (GitHub Pages):\newline
-    \href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/diagrams/diagram-oversigt.html}}\newline
-    (vektor-diagrammer med Pan \& Zoom; hver figur i rapporten linker direkte til det tilhørende diagram).
+    \item Interaktiv Docs-as-Code diagramportal (GitHub Pages):\newline
+    \href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/}}\newline
+    (52 interaktive visninger med Pan \& Zoom: Mermaid, PlantUML, D2/C4, interaktive Markmap-mindmaps, AsciiFlow-tekstdiagrammer og live auto-genererede kode-diagrammer; hver figur i rapporten linker direkte til det tilhørende diagram).
     \item Kodebase: 
     \newline {\nolinkurl{https://github.com/7-3-N-3-7/api}}
     \newline {\nolinkurl{https://github.com/7-3-N-3-7/backend}}
@@ -585,6 +589,10 @@ PostgreSQL suppleres i en polyglot databasestrategi af MongoDB 7.0 og Redis 7 p�
 \subsubsection*{Apache Kafka}
 Til asynkron event-streaming på tværs af systemet anvendes Apache Kafka 7.6.0 (\texttt{Platform\allowbreak EventService}) på et dedikeret \texttt{kafka-net}. Fordelen ved Kafka er høj gennemstrømning og løs kobling mellem komponenter, hvilket gør infrastrukturen klar til skalérbar hændelsesdrevet kommunikation og fremtidige mønstre som et Transactional Outbox-flow. Som alternativer blev RabbitMQ, som er lettere til klassiske beskedkøer samt ren synkron HTTP/REST-kommunikation overvejet, hvor sidstnævnte er simplere at drifte, men giver stærkere kobling mellem services. Ulempen ved Kafka er et højt hukommelsesforbrug og betydelig driftskompleksitet, som i et tidligt startup-stadie kan virke tungt i forhold til den aktuelle datamængde.
 
+Figur~\ref{fig:zero_trust_supply_chain} samler den valgte produktionsinfrastruktur og release-sikkerhed i ét samlet D2-overblik: øverst den automatiserede GHCR supply-chain med 100\,\% full-stack CI-gates, SLSA build provenance, Trivy SARIF-scanning, digest-baseret promotion fra \texttt{:dev} til \texttt{:main} uden rebuild samt Watchtower; nederst Zero-Trust-isoleringen i \texttt{docker-compose.prod.yml} på tværs af de fire bridge-netværk (\texttt{public-net}, \texttt{keycloak-net}, \texttt{backend-net} og \texttt{kafka-net}), Traefiks \texttt{strip-bff-identity}-middleware, det rensede Keycloak produktions-realm (\texttt{EduJournal-realm.prod.json}) og read-only Docker Secrets under \texttt{/run/secrets/}.
+
+\bodyfigure{zero-trust-deployment-supply-chain.pdf}{Zero-Trust netværksisolering med 4 isolerede Docker bridge-netværk, Traefik strip-bff-identity, Docker Secrets, Keycloak prod-realm samt GHCR digest-baseret supply-chain-pipeline med SLSA, Trivy SARIF og Watchtower (D2).}{Zero-Trust netværksisolering (4 Docker-netværk) og GHCR digest-baseret release- og supply-chain-pipeline (D2).}{fig:zero_trust_supply_chain}
+
 \subsection{Frontend}
 
 \subsubsection*{Next.js}
@@ -643,6 +651,10 @@ Tabel~\ref{tab:arch_alternatives} sammenligner de tre overordnede arkitekturmuli
 \caption{Sammenligning af overordnede systemarkitekturalternativer.}
 \label{tab:arch_alternatives}
 \end{table}
+
+Figur~\ref{fig:c4_system_context} illustrerer den valgte containeriserede modulære monolit i et C4 System Context- og Container-overblik (modelleret i D2), der viser samspillet mellem aktører, Traefik edge proxy, Next.js~16 Dual-App/BFF, Spring Boot~3.3 API'et med 7 aktive Vertical Slices, det polyglotte persistenslag samt Keycloak IAM.
+
+\bodyfigure{c4-system-context.pdf}{C4 System Context og Container-arkitektur i D2 med aktører, Traefik, Next.js Dual-App/BFF, Spring Boot 3.3 (7 aktive Vertical Slices), Polyglot Persistens og Keycloak IAM.}{C4 System Context- og Container-arkitektur for EduJournal-platformen (D2).}{fig:c4_system_context}
 
 \subsection{Modulstruktur}
 \subsubsection{Package-by-Layer vs. Package-by-Feature (Vertical Slices)}
@@ -1173,7 +1185,7 @@ Daily Scrum \& Planning Poker & Fravalgt & Uden værdi for én udvikler; erstatt
 \midrule
 XP: Pair Programming (m.\ AI), BDD/TDD \& Refactoring & Tilvalgt \& Tilpasset & Delt Gherkin-BDD \cite{smart2023} sikrer, at det rigtige bygges; TDD (JUnit/Vitest) sikrer, at det bygges rigtigt (Bilag~17.3, Figur~\ref{fig:bilag_double_loop_tdd}), mens AI indgår som ``Driver'' i en tilpasset XP Pair Programming-praksis \cite{beck2004}. \\
 \midrule
-Docs-as-Code \& Living Documentation & Tilvalgt & Versionsstyrede Mermaid-/PlantUML-diagrammer i Git (\texttt{infrastructure/diagrams/}) samt Gherkin-kontrakter (Bilag~17.1--17.5) fastholder opdateret teknisk dokumentation til onboarding, arkitektur-review og fejlfinding. \\
+Docs-as-Code \& Living Documentation & Tilvalgt & Versionsstyrede Mermaid-, PlantUML-, D2/C4-, Markmap- og AsciiFlow-diagrammer i Git (\texttt{docs/diagrams/}, \texttt{docs/mindmaps/}, \texttt{infrastructure/diagrams/}) samt auto-genererede live kode-diagrammer og Gherkin-kontrakter (Bilag~17.1--17.5) fastholder opdateret teknisk dokumentation til onboarding, arkitektur-review og fejlfinding. \\
 \bottomrule
 \end{tabularx}
 \caption{Tilvalgte, tilpassede og fravalgte procesteknikker fra Scrum, XP, AI-styring og SDLC-automatisering.}
@@ -1244,7 +1256,34 @@ Ved at kombinere automatiserede test-gates med eksplicitte HITL-kontrolpunkter s
 \subsection{Diagrammer og bilag som teknisk Living Documentation (Docs-as-Code)}
 En central erfaring fra praktikopholdet i case-virksomheden var videnstab ved praktikantskifte som følge af manglende arkitektur- og domænedokumentation (Kapitel~3.1). For at undgå statiske tegninger, der hurtigt forældes i forhold til kodebasen, er dokumentationen i EduJournal tilrettelagt efter ``Docs-as-Code''-princippet.
 
-Samtlige diagrammer vedligeholdes som versionsstyret Mermaid- og PlantUML-kildekode i Git (\texttt{infrastructure/diagrams/} og \texttt{HOVEDOPGAVE\_DIAGRAMMER.md}), eksporteres automatisk til skalerbare vektor-PDF'er i bilagene og udstilles med Pan \& Zoom i den interaktive GitHub Pages-fremviser (\href{\diagramviewerurl}{\texttt{diagram-oversigt.html}}).
+Samtlige diagrammer vedligeholdes som versionsstyret kildekode i Git — Mermaid-, PlantUML-, D2/C4- og AsciiFlow-diagrammer samt interaktive Markmap-mindmaps (\texttt{docs/diagrams/}, \texttt{docs/mindmaps/}, \texttt{infrastructure/diagrams/} og \texttt{HOVEDOPGAVE\_DIAGRAMMER.md}) — eksporteres automatisk til skalerbare vektor-PDF'er i rapport og bilag via \texttt{npm run diagrams:pdf} og udstilles samlet i den interaktive GitHub Pages-portal (\href{\diagramviewerurl}{\nolinkurl{7-3-n-3-7.github.io/api/}}, i alt 52 visninger med Pan \& Zoom, kildekodevisning samt en kontekstuel \textit{Relateret på GitHub}-dropdown direkte til den tilhørende Java-, TypeScript-, Gherkin- eller workflow-fil).
+
+Værktøjsvalget følger en bevidst adskillelse mellem statisk rapport-PDF og interaktiv Living Documentation, opsummeret i Tabel~\ref{tab:docs_as_code_tools}. Ud over de indlejrede vektor-PDF'er i rapporten (afgrænset strengt til de 7 aktive slices i rapportens scope) rummer portalen tre supplerende dokumentationslag, som genereres og valideres automatisk i CI (\texttt{deploy-diagrams-pages.yml} inkl.\ syntakstjek og headless Chromium smoke-tests):
+\begin{itemize}[noitemsep]
+    \item \textbf{Interaktive Markmap-mindmaps (kun portal):} Foldbare overblikstræer over \href{\diagramviewerurl\#markmap-edujournal-architecture-map}{platformarkitektur \& tech stack}, \href{\diagramviewerurl\#markmap-vertical-slices-map}{Vertical Feature Slices}, \href{\diagramviewerurl\#markmap-sdlc-governance-map}{GitHub SDLC \& quality gates}, \href{\diagramviewerurl\#markmap-traceability-exam-map}{krav-til-release sporbarhed (FK/NFK $\rightarrow$ Slice $\rightarrow$ Gate $\rightarrow$ Release)} samt et auto-genereret \href{\diagramviewerurl\#markmap-generated-codebase-map}{live codebase-træ}. Markmap holdes bevidst ude af den statiske print-PDF, da værdien ligger i interaktiv foldning ved onboarding og mundtligt forsvar.
+    \item \textbf{AsciiFlow ren-tekst-arkitektur (\texttt{README.md} \& portal):} Kompakte tekstdiagrammer for \href{\diagramviewerurl\#ascii-zero-trust-request-flow}{Zero-Trust request- og netværksflow} samt \href{\diagramviewerurl\#ascii-git-ghcr-release-flow}{SDLC branch- og GHCR release-pipeline}, som er direkte læsbare i IDE, terminal, Git-diffs og AI-kontekst uden ekstern billedmotor, mens rapportens trykte figurer forbliver ren vektorgrafik.
+    \item \textbf{Auto-genererede live kode-diagrammer:} Udtrækkes direkte fra kildekoden i \texttt{backend} og \texttt{frontend} som \href{\diagramviewerurl\#autogen-backend-classes}{Live Backend Klassediagram (Java~17, Mermaid}/\href{\diagramviewerurl\#autogen-backend-classes-puml}{PlantUML)} og \href{\diagramviewerurl\#autogen-frontend-architecture}{Live Frontend Slice-Arkitektur (TypeScript)}, så den rå kodebase (inkl.\ det eksperimentelle \texttt{FinanceFeature}-udkast uden for rapportens scope) altid kan inspiceres direkte uden manuel synkronisering.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{P{2.4cm} P{3.3cm} Y P{2.8cm}}
+\toprule
+\textbf{Format / Værktøj} & \textbf{Primært anvendelsesområde} & \textbf{Teknisk begrundelse} & \textbf{Placering} \\
+\midrule
+Mermaid \& PlantUML & UML-klasse-, sekvens-, aktivitets-, ER- og tilstandsdiagrammer & Stærk notation til domæne-, adfærds- og sekvensdetaljer samt direkte auto-generering fra Java/TypeScript-kildekode. & Rapport, bilag \& GitHub Pages \\
+\midrule
+D2 & C4-kontekst samt Zero-Trust netværks- og supply-chain-arkitektur & Deklarativ container-layoutmotor med skarpe laggrænser og høj læsbarhed som vektorfigur (Figur~\ref{fig:zero_trust_supply_chain} og \ref{fig:c4_system_context}). & Rapport (2 kernefigurer) \& GitHub Pages \\
+\midrule
+Markmap & Interaktive, foldbare arkitektur-, SDLC- og sporbarhedstræer & Giver hurtigt top-down overblik ved onboarding og mundtligt forsvar; bevidst udeladt fra statisk print-PDF. & Kun GitHub Pages-portal \\
+\midrule
+AsciiFlow & Kompakte flowoversigter i ren UTF-8 tekst & 100\,\% læsbart i IDE, terminal, Git-diffs, \texttt{README.md} og AI-kontekst uden renderer; erstatter ikke trykt vektorgrafik. & \texttt{README.md} \& GitHub Pages \\
+\bottomrule
+\end{tabularx}
+\caption{Flerformat Docs-as-Code strategi med tydelig ansvarsdeling mellem trykt rapport-PDF og interaktiv Living Documentation.}
+\label{tab:docs_as_code_tools}
+\end{table}
 
 I den daglige udviklings- og vedligeholdelsespraksis tjener bilagene (Bilag~17.1--17.6) fire konkrete tekniske dokumentationsformål:
 \begin{itemize}[noitemsep]

@@ -77,7 +77,7 @@
     "aspectRatio": 0.542,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 83351
+    "bytes": 83343
   },
   {
     "slug": "class-diagram-swimlane-clinic-platform",
@@ -93,7 +93,7 @@
     "aspectRatio": 1.188,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 75660
+    "bytes": 75684
   },
   {
     "slug": "class-diagram-swimlane-core",
@@ -109,7 +109,7 @@
     "aspectRatio": 0.747,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 114787
+    "bytes": 114767
   },
   {
     "slug": "class-diagram-swimlane-i18n",
@@ -125,7 +125,7 @@
     "aspectRatio": 0.695,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 81892
+    "bytes": 81909
   },
   {
     "slug": "class-diagram-swimlane-journal",
@@ -141,7 +141,7 @@
     "aspectRatio": 1.211,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 75870
+    "bytes": 75864
   },
   {
     "slug": "class-diagram-swimlane-psychotraumatology",
@@ -157,7 +157,7 @@
     "aspectRatio": 0.905,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 65229
+    "bytes": 65220
   },
   {
     "slug": "class-diagram-swimlane-user",
@@ -173,7 +173,7 @@
     "aspectRatio": 0.948,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 81003
+    "bytes": 80995
   },
   {
     "slug": "deployment-diagram",
@@ -205,7 +205,7 @@
     "aspectRatio": 0.709,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 66760
+    "bytes": 66751
   },
   {
     "slug": "eer-diagram",
@@ -221,7 +221,7 @@
     "aspectRatio": 0.806,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 124232
+    "bytes": 124268
   },
   {
     "slug": "backend_class_diagram",
@@ -240,6 +240,22 @@
     "bytes": 196570
   },
   {
+    "slug": "c4-system-context",
+    "file": "c4-system-context.pdf",
+    "source": "docs/diagrams/c4-system-context.d2",
+    "group": "docs/diagrams",
+    "title": "c4-system-context",
+    "kind": "d2",
+    "rawWidth": 3597,
+    "rawHeight": 1804,
+    "pdfWidthPt": 1203,
+    "pdfHeightPt": 616.5,
+    "aspectRatio": 1.951,
+    "orientation": "landscape",
+    "rasterImageCount": 0,
+    "bytes": 32522
+  },
+  {
     "slug": "core-and-slice-class-diagram",
     "file": "core-and-slice-class-diagram.pdf",
     "source": "docs/diagrams/core-and-slice-class-diagram.mmd",
@@ -253,7 +269,7 @@
     "aspectRatio": 0.767,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 115566
+    "bytes": 115552
   },
   {
     "slug": "double-loop-tdd",
@@ -304,6 +320,22 @@
     "bytes": 43048
   },
   {
+    "slug": "zero-trust-deployment-supply-chain",
+    "file": "zero-trust-deployment-supply-chain.pdf",
+    "source": "docs/diagrams/zero-trust-deployment-supply-chain.d2",
+    "group": "docs/diagrams",
+    "title": "zero-trust-deployment-supply-chain",
+    "kind": "d2",
+    "rawWidth": 3238,
+    "rawHeight": 2151,
+    "pdfWidthPt": 1203,
+    "pdfHeightPt": 808.5,
+    "aspectRatio": 1.488,
+    "orientation": "landscape",
+    "rasterImageCount": 0,
+    "bytes": 43219
+  },
+  {
     "slug": "katalog-05-cicd-pipeline-bdd-tdd",
     "file": "katalog-05-cicd-pipeline-bdd-tdd.pdf",
     "source": "HOVEDOPGAVE_DIAGRAMMER.md",
@@ -327,13 +359,13 @@
     "title": "4. ER-Diagram (`erDiagram`) – PostgreSQL, MongoDB & JGit",
     "kind": "mermaid",
     "rawWidth": 2455,
-    "rawHeight": 3686,
-    "pdfWidthPt": 806.25,
+    "rawHeight": 3687,
+    "pdfWidthPt": 805.5,
     "pdfHeightPt": 1203,
     "aspectRatio": 0.67,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 133793
+    "bytes": 133902
   },
   {
     "slug": "katalog-07-state-samtykke-handshake",
@@ -349,7 +381,7 @@
     "aspectRatio": 0.526,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 45742
+    "bytes": 45740
   },
   {
     "slug": "katalog-08-state-aftale-livscyklus",
@@ -359,13 +391,13 @@
     "title": "5.2 State Machine: Aftale-livscyklus (`Appointment`) med Timefold Solver, JGit & Kafka",
     "kind": "mermaid",
     "rawWidth": 1599,
-    "rawHeight": 1571,
+    "rawHeight": 1591,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 1182.75,
-    "aspectRatio": 1.017,
+    "pdfHeightPt": 1197.75,
+    "aspectRatio": 1.004,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 48005
+    "bytes": 48124
   },
   {
     "slug": "katalog-09-class-fullstack-symmetry",
@@ -381,7 +413,7 @@
     "aspectRatio": 0.557,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 70877
+    "bytes": 70889
   },
   {
     "slug": "katalog-10-activity-core",
@@ -397,7 +429,7 @@
     "aspectRatio": 0.362,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 71993
+    "bytes": 71979
   },
   {
     "slug": "katalog-11-sequence-core",
@@ -429,7 +461,7 @@
     "aspectRatio": 0.523,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 68100
+    "bytes": 68102
   },
   {
     "slug": "katalog-13-sequence-appointment",
@@ -461,7 +493,7 @@
     "aspectRatio": 0.847,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 63302
+    "bytes": 63363
   },
   {
     "slug": "katalog-15-sequence-clinic-platform",
@@ -493,7 +525,7 @@
     "aspectRatio": 2.63,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 72777
+    "bytes": 72787
   },
   {
     "slug": "katalog-17-sequence-i18n",
@@ -525,7 +557,7 @@
     "aspectRatio": 0.995,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 59143
+    "bytes": 59176
   },
   {
     "slug": "katalog-19-sequence-journal",
@@ -557,7 +589,7 @@
     "aspectRatio": 0.547,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 64596
+    "bytes": 64641
   },
   {
     "slug": "katalog-21-sequence-psychotraumatology",
@@ -589,7 +621,7 @@
     "aspectRatio": 0.403,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 68285
+    "bytes": 68275
   },
   {
     "slug": "katalog-23-sequence-user",

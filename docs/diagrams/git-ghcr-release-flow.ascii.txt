@@ -1,0 +1,39 @@
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│            EDUJOURNAL — SDLC BRANCH, CI GATE & GHCR RELEASE PIPELINE             │
+└──────────────────────────────────────────────────────────────────────────────────┘
+
+  GitHub Issue #N (Projects v2)
+        │  npm run sdlc:sync-issue
+        ▼
+  feature/<id>-<slug>  (Træ-isomorf branch; sub-issues -> child branches)
+        │
+        │  Commit-tags: #spec ──► #bdd (Invalid) ──► #tdd ──► #valid
+        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Pull Request -> dev  (sdlc-verify-and-sync.yml)                                  │
+│                                                                                  │
+│   ┌───────────────────────────────┐      ┌───────────────────────────────────┐   │
+│   │ 2a. Backend Gate (Java 17)    │      │ 2b. Frontend & SDLC Core Gate     │   │
+│   │  • JUnit 5 + Cucumber-JVM     │      │  • OpenAPI api-types + tsc        │   │
+│   │  • 100% JaCoCo (6 tællere)    │      │  • Vitest + 100% Istanbul (4)     │   │
+│   │  • OpenApiExportTest (SSOT)   │      │  • Next.js build + Playwright     │   │
+│   └───────────────┬───────────────┘      └─────────────────┬─────────────────┘   │
+│                   └───────────────────┬────────────────────┘                     │
+│                                       ▼                                          │
+│              SDLC Full-Stack Gate (Sub-Issues + OpenAPI SHA-256)                 │
+└───────────────────────────────────────┬──────────────────────────────────────────┘
+                                        │ Merge til dev  -> Status: Done
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Staging Release (sdlc-release-and-ghcr.yml — mode: staging)                      │
+│  • Bygger & pusher ghcr.io/7-3-n-3-7/{backend,frontend}:dev                      │
+│  • SLSA Build Provenance + Trivy Vulnerability SARIF + staging-latest            │
+└───────────────────────────────────────┬──────────────────────────────────────────┘
+                                        │ Promote -> main (INGEN REBUILD!)
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Production Release (mode: promote) & Auto-Deploy                                 │
+│  • Kopierer verificeret SHA-256 digest -> :main + Semver tag (v0.1.0)            │
+│  • Opdaterer Issues -> Status: Released                                          │
+│  • Watchtower (rolling restart)  |  Ved fejl: mode=rollback til tidligere digest │
+└──────────────────────────────────────────────────────────────────────────────────┘

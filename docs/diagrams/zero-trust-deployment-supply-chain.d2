@@ -1,0 +1,228 @@
+direction: down
+
+title: {
+  label: "EduJournal — Zero-Trust Netværksisolering & GHCR Supply Chain (D2)"
+  near: top-center
+  shape: text
+  style: {
+    font-size: 22
+    bold: true
+    font-color: "#0F172A"
+  }
+}
+
+supply_chain: "CI/CD Supply Chain & Immutable Release (.github/workflows/)" {
+  grid-columns: 4
+  style: {
+    fill: "#F8FAFC"
+    stroke: "#475569"
+    stroke-width: 2
+    border-radius: 12
+  }
+
+  ci_gate: "1. SDLC Full-Stack Gate\n100% JaCoCo + 100% Istanbul\n+ Fælles Gherkin & OpenAPI SSOT" {
+    style: {
+      fill: "#EFF6FF"
+      stroke: "#2563EB"
+      border-radius: 8
+    }
+  }
+
+  staging: "2. GHCR Staging (:dev)\nSLSA Build Provenance\n+ Trivy SARIF + OpenAPI Export" {
+    style: {
+      fill: "#ECFEFF"
+      stroke: "#0891B2"
+      border-radius: 8
+    }
+  }
+
+  promote: "3. Digest Promotion (:main)\nIngen Rebuild • SHA-256 Digest\n+ Semver Release (v0.1.0)" {
+    style: {
+      fill: "#ECFDF5"
+      stroke: "#059669"
+      border-radius: 8
+    }
+  }
+
+  watchtower: "4. Watchtower Auto-Deploy\nOpt-in Label + Rolling Restart\n& Deterministisk Rollback" {
+    style: {
+      fill: "#F5F3FF"
+      stroke: "#7C3AED"
+      border-radius: 8
+    }
+  }
+
+  ci_gate -> staging: "Merge til dev"
+  staging -> promote: "Verificeret digest"
+  promote -> watchtower: "ghcr.io/...:main"
+}
+
+internet: "Klient / Terapeut / Admin\n(HTTPS :443)" {
+  shape: person
+  style: {
+    fill: "#FFFFFF"
+    stroke: "#475569"
+  }
+}
+
+runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede Bridge-Netværk)" {
+  style: {
+    fill: "#F0F9FF"
+    stroke: "#0284C7"
+    stroke-width: 2
+    border-radius: 14
+  }
+
+  public_net: "1. public-net (DMZ / TLS Edge)" {
+    style: {
+      fill: "#FFF7ED"
+      stroke: "#EA580C"
+      border-radius: 10
+    }
+
+    traefik: "Traefik v3 Edge Proxy\nLet's Encrypt TLS (:80 -> :443)\nMiddleware: strip-bff-identity\n(Stripper X-Auth-* på /api)" {
+      style: {
+        fill: "#FFEDD5"
+        stroke: "#C2410C"
+        border-radius: 8
+      }
+    }
+
+    frontend: "Next.js 16 BFF (:3000)\nghcr.io/7-3-n-3-7/frontend:main\nHTTP-only NextAuth Cookies\nProxy: /api/backend/[...path]" {
+      style: {
+        fill: "#EFF6FF"
+        stroke: "#2563EB"
+        border-radius: 8
+      }
+    }
+
+    backend: "Spring Boot 3.3 API (:8081)\nghcr.io/7-3-n-3-7/backend:main\nJWT Resource Server + 7 Slices\nOpenAPI & Finance slået fra i prod" {
+      style: {
+        fill: "#ECFDF5"
+        stroke: "#059669"
+        border-radius: 8
+      }
+    }
+
+    traefik -> frontend: "UI & BFF"
+    traefik -> backend: "/api/v1 (stripped X-Auth-*)"
+    frontend -> backend: "Internal HTTP + Bearer JWT"
+  }
+
+  keycloak_net: "2. keycloak-net (IAM-Isolering)" {
+    style: {
+      fill: "#FEFCE8"
+      stroke: "#CA8A04"
+      border-radius: 10
+    }
+
+    keycloak: "Keycloak 24.0.4 (/auth)\nSanitized Prod Realm\n(EduJournal-realm.prod.json)" {
+      style: {
+        fill: "#FEF3C7"
+        stroke: "#D97706"
+        border-radius: 8
+      }
+    }
+
+    keycloak_init: "keycloak-init (One-Shot)\ninit-keycloak.sh\nInjekterer client secrets" {
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#D97706"
+        border-radius: 8
+      }
+    }
+
+    auth_db: "PostgreSQL 16 (auth-db)\nKun på keycloak-net\n(auth_db_data)" {
+      shape: cylinder
+      style: {
+        fill: "#FFFBEB"
+        stroke: "#B45309"
+      }
+    }
+
+    keycloak_init -> keycloak: "Admin API init"
+    keycloak -> auth_db: "JDBC :5432"
+  }
+
+  backend_net: "3. backend-net (Intern Datazone — 0 Port-Eksponering)" {
+    grid-columns: 2
+    style: {
+      fill: "#ECFDF5"
+      stroke: "#059669"
+      border-radius: 10
+    }
+
+    business_db: "PostgreSQL 16 (business-db)\nKlinik, Aftaler, PCL-5\n(business_db_data)" {
+      shape: cylinder
+      style: {
+        fill: "#EFF6FF"
+        stroke: "#1D4ED8"
+      }
+    }
+
+    mongodb: "MongoDB 7.0\ni18n Sprogordbøger\n(mongo_data)" {
+      shape: cylinder
+      style: {
+        fill: "#FFFFFF"
+        stroke: "#047857"
+      }
+    }
+
+    redis: "Redis 7 (L2-Cache)\n32 MB allkeys-lru\n(redis_data)" {
+      shape: cylinder
+      style: {
+        fill: "#FEF2F2"
+        stroke: "#DC2626"
+      }
+    }
+
+    jgit_vol: "Eclipse JGit Volume\n/app/journal-repo\n(journal_repo_data)" {
+      shape: cylinder
+      style: {
+        fill: "#FEFCE8"
+        stroke: "#CA8A04"
+      }
+    }
+  }
+
+  kafka_net: "4. kafka-net (Streaming-Profil)" {
+    style: {
+      fill: "#F5F3FF"
+      stroke: "#7C3AED"
+      border-radius: 10
+    }
+
+    kafka: "Apache Kafka 7.6 & ZooKeeper\n(profiles: [streaming])\nAsynkrone domæneevents" {
+      shape: queue
+      style: {
+        fill: "#EDE9FE"
+        stroke: "#6D28D9"
+      }
+    }
+  }
+
+  secrets: "Docker Secrets (Read-Only)\n/run/secrets/* via entrypoint-secrets.sh\n(0 adgangskoder i Git/klartekst)" {
+    style: {
+      fill: "#FEF2F2"
+      stroke: "#B91C1C"
+      border-radius: 8
+    }
+  }
+
+  public_net.traefik -> keycloak_net.keycloak: "/auth OIDC"
+  public_net.frontend -> keycloak_net.keycloak: "Token Exchange"
+  public_net.backend -> keycloak_net.keycloak: "JWKS Validering"
+  public_net.backend -> backend_net.business_db: "JPA / SQL"
+  public_net.backend -> backend_net.mongodb: "i18n Docs"
+  public_net.backend -> backend_net.redis: "Cache"
+  public_net.backend -> backend_net.jgit_vol: "SHA-1 Commits"
+  public_net.backend -> kafka_net.kafka: "Events (valgfri)"
+  secrets -> public_net.frontend: "NextAuth + OIDC"
+  secrets -> public_net.backend: "DB/API secrets"
+  secrets -> keycloak_net.keycloak_init: "Client secrets"
+  secrets -> backend_net.business_db: "POSTGRES_*_FILE"
+}
+
+internet -> runtime.public_net.traefik: "HTTPS :443"
+supply_chain.watchtower -> runtime.public_net.frontend: "Rolling update :main"
+supply_chain.watchtower -> runtime.public_net.backend: "Rolling update :main"
