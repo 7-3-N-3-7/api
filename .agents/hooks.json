@@ -1,0 +1,16 @@
+{
+  "edujournal-branch-protection": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/edujournal-branch-guard.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
