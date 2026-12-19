@@ -98,6 +98,7 @@ jobs:
       - name: Scan for Bottom-Up @spawn-subissue Tags
         env:
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name }}
         run: |
@@ -399,6 +400,7 @@ jobs:
       - name: Evaluate SDLC State Machine & Sync GitHub Projects v2
         env:
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           BRANCH_NAME: ${{ inputs.target_branch || github.event.client_payload.branch || ((github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) && github.base_ref) || github.head_ref || github.ref_name }}
           IS_MERGED: ${{ (github.event_name == 'push' && (github.ref_name == 'dev' || github.ref_name == 'main')) || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'dev') || (github.event_name == 'repository_dispatch' && (github.event.client_payload.branch == 'dev' || github.event.client_payload.branch == 'main')) }}
