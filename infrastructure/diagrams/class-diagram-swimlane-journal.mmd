@@ -42,8 +42,14 @@ classDiagram
             #validateBeforeCreate(JournalEntryDto dto) void
         }
 
+        class JournalAuditPort {
+            <<public interface>>
+            +recordAuditEntry(...) String
+            +readPublicAuditHistory(String) List~AuditCommitDto~
+        }
+
         class JournalGitService {
-            <<Service JGit>>
+            <<package-private Service JGit>>
             -ReentrantLock gitWriteLock
             +init() void
             +commitJournalEntryWithHash(String patientId, String content, String msg, String author, String branch) String
@@ -52,7 +58,8 @@ classDiagram
         }
 
         class JournalPort {
-            <<interface>>
+            <<public interface>>
+            +findSnapshotsByClientUuidOrderByTimestampDesc(UUID) List~JournalEntrySnapshot~
         }
         class JournalEntryRepository {
             <<package-private>>
@@ -65,7 +72,7 @@ classDiagram
         }
 
         class JournalEntry {
-            <<Entity journal_entries>>
+            <<package-private Entity journal_entries>>
             -UUID id
             -UUID clientUuid
             -UUID appointmentId
@@ -79,7 +86,7 @@ classDiagram
         }
 
         class TherapistClinicalNote {
-            <<Entity therapist_clinical_notes>>
+            <<package-private Entity therapist_clinical_notes>>
             -UUID id
             -UUID clientUuid
             -UUID authorTherapistUuid
@@ -90,7 +97,7 @@ classDiagram
         }
 
         class TherapistNote {
-            <<Entity therapist_notes>>
+            <<package-private Entity therapist_notes>>
             -UUID id
             -UUID clientUuid
             -UUID therapistUuid
@@ -116,6 +123,7 @@ classDiagram
     BaseRepository <|-- TherapistClinicalNoteRepository : udvider
     BaseRepository <|-- TherapistNoteRepository : udvider
     JournalPort <|.. JournalEntryRepository : implementerer
+    JournalAuditPort <|.. JournalGitService : implementerer
     Identifiable <|.. JournalEntry : implementerer
     Identifiable <|.. TherapistClinicalNote : implementerer
     Identifiable <|.. TherapistNote : implementerer

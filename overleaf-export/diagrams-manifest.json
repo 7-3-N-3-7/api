@@ -38,14 +38,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-backend",
     "kind": "mermaid",
-    "rawWidth": 2518,
-    "rawHeight": 2136,
+    "rawWidth": 2547,
+    "rawHeight": 2354,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 1023.75,
-    "aspectRatio": 1.175,
+    "pdfHeightPt": 1113.75,
+    "aspectRatio": 1.08,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 61881
+    "bytes": 64655
   },
   {
     "slug": "class-diagram-frontend",
@@ -54,14 +54,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-frontend",
     "kind": "mermaid",
-    "rawWidth": 1133,
-    "rawHeight": 1674,
-    "pdfWidthPt": 822.75,
+    "rawWidth": 1167,
+    "rawHeight": 1738,
+    "pdfWidthPt": 816,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.684,
+    "aspectRatio": 0.678,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 47405
+    "bytes": 48019
   },
   {
     "slug": "class-diagram-swimlane-appointment",
@@ -70,14 +70,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-swimlane-appointment",
     "kind": "mermaid",
-    "rawWidth": 1563,
-    "rawHeight": 2957,
-    "pdfWidthPt": 643.5,
+    "rawWidth": 1481,
+    "rawHeight": 2937,
+    "pdfWidthPt": 615,
     "pdfHeightPt": 1203.75,
-    "aspectRatio": 0.535,
+    "aspectRatio": 0.511,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 83758
+    "bytes": 88070
   },
   {
     "slug": "class-diagram-swimlane-clinic-platform",
@@ -86,14 +86,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-swimlane-clinic-platform",
     "kind": "mermaid",
-    "rawWidth": 2372,
+    "rawWidth": 3377,
     "rawHeight": 1519,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 777.75,
-    "aspectRatio": 1.547,
+    "pdfHeightPt": 549,
+    "aspectRatio": 2.191,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 74494
+    "bytes": 80150
   },
   {
     "slug": "class-diagram-swimlane-core",
@@ -109,7 +109,7 @@
     "aspectRatio": 0.747,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 114590
+    "bytes": 114553
   },
   {
     "slug": "class-diagram-swimlane-i18n",
@@ -125,7 +125,7 @@
     "aspectRatio": 0.695,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 81689
+    "bytes": 81634
   },
   {
     "slug": "class-diagram-swimlane-journal",
@@ -134,14 +134,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-swimlane-journal",
     "kind": "mermaid",
-    "rawWidth": 2229,
+    "rawWidth": 2869,
     "rawHeight": 1833,
     "pdfWidthPt": 1203,
-    "pdfHeightPt": 993,
-    "aspectRatio": 1.211,
-    "orientation": "portrait",
+    "pdfHeightPt": 774.75,
+    "aspectRatio": 1.553,
+    "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 76656
+    "bytes": 81524
   },
   {
     "slug": "class-diagram-swimlane-psychotraumatology",
@@ -150,14 +150,14 @@
     "group": "infrastructure/diagrams",
     "title": "class-diagram-swimlane-psychotraumatology",
     "kind": "mermaid",
-    "rawWidth": 1651,
+    "rawWidth": 1663,
     "rawHeight": 1842,
-    "pdfWidthPt": 1080.75,
+    "pdfWidthPt": 1089,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.898,
+    "aspectRatio": 0.905,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 69206
+    "bytes": 69280
   },
   {
     "slug": "class-diagram-swimlane-user",
@@ -173,7 +173,7 @@
     "aspectRatio": 0.958,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 80708
+    "bytes": 80665
   },
   {
     "slug": "deployment-diagram",
@@ -205,7 +205,7 @@
     "aspectRatio": 0.709,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 66536
+    "bytes": 66521
   },
   {
     "slug": "eer-diagram",
@@ -221,7 +221,7 @@
     "aspectRatio": 0.806,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 122957
+    "bytes": 122856
   },
   {
     "slug": "backend_class_diagram",
@@ -262,14 +262,14 @@
     "group": "docs/diagrams",
     "title": "core-and-slice-class-diagram",
     "kind": "mermaid",
-    "rawWidth": 1924,
-    "rawHeight": 2521,
-    "pdfWidthPt": 922.5,
-    "pdfHeightPt": 1203,
-    "aspectRatio": 0.767,
+    "rawWidth": 2878,
+    "rawHeight": 2653,
+    "pdfWidthPt": 1203.75,
+    "pdfHeightPt": 1110.75,
+    "aspectRatio": 1.084,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 115357
+    "bytes": 124080
   },
   {
     "slug": "double-loop-tdd",
@@ -294,14 +294,14 @@
     "group": "docs/diagrams",
     "title": "fullstack-symmetry",
     "kind": "mermaid",
-    "rawWidth": 2040,
-    "rawHeight": 2200,
-    "pdfWidthPt": 1117.5,
+    "rawWidth": 2133,
+    "rawHeight": 2321,
+    "pdfWidthPt": 1107.75,
     "pdfHeightPt": 1203,
-    "aspectRatio": 0.929,
+    "aspectRatio": 0.921,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 43824
+    "bytes": 44306
   },
   {
     "slug": "generic-sdlc-architecture",
@@ -365,7 +365,7 @@
     "aspectRatio": 0.668,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 132519
+    "bytes": 132587
   },
   {
     "slug": "katalog-07-state-samtykke-handshake",
@@ -381,7 +381,7 @@
     "aspectRatio": 0.526,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 45532
+    "bytes": 45533
   },
   {
     "slug": "katalog-08-state-aftale-livscyklus",
@@ -397,7 +397,7 @@
     "aspectRatio": 1.004,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 47912
+    "bytes": 47915
   },
   {
     "slug": "katalog-09-class-fullstack-symmetry",
@@ -413,7 +413,7 @@
     "aspectRatio": 0.56,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 73376
+    "bytes": 73375
   },
   {
     "slug": "katalog-10-activity-core",
@@ -429,7 +429,7 @@
     "aspectRatio": 0.362,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 71825
+    "bytes": 71827
   },
   {
     "slug": "katalog-11-sequence-core",
@@ -461,7 +461,7 @@
     "aspectRatio": 0.528,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 68410
+    "bytes": 68452
   },
   {
     "slug": "katalog-13-sequence-appointment",
@@ -493,7 +493,7 @@
     "aspectRatio": 0.847,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 62733
+    "bytes": 62679
   },
   {
     "slug": "katalog-15-sequence-clinic-platform",
@@ -525,7 +525,7 @@
     "aspectRatio": 2.63,
     "orientation": "landscape",
     "rasterImageCount": 0,
-    "bytes": 72622
+    "bytes": 72597
   },
   {
     "slug": "katalog-17-sequence-i18n",
@@ -557,7 +557,7 @@
     "aspectRatio": 0.936,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 59079
+    "bytes": 59074
   },
   {
     "slug": "katalog-19-sequence-journal",
@@ -589,7 +589,7 @@
     "aspectRatio": 0.597,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 65288
+    "bytes": 65213
   },
   {
     "slug": "katalog-21-sequence-psychotraumatology",
@@ -621,7 +621,7 @@
     "aspectRatio": 0.292,
     "orientation": "portrait",
     "rasterImageCount": 0,
-    "bytes": 73219
+    "bytes": 73324
   },
   {
     "slug": "katalog-23-sequence-user",
