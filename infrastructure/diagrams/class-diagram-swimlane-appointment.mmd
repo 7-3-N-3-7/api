@@ -52,12 +52,24 @@ classDiagram
 
         class AppointmentPort {
             <<interface>>
-            +findByClientUuid(UUID clientUuid) List~Appointment~
-            +findByTherapistUuid(UUID therapistUuid) List~Appointment~
+            +findSnapshotsByClientUuid(UUID clientUuid) List~AppointmentSnapshot~
+            +findSnapshotsByTherapistUuid(UUID therapistUuid) List~AppointmentSnapshot~
+            +linkJournalEntry(UUID appointmentId, UUID journalEntryId) void
+        }
+
+        class AppointmentSnapshot {
+            <<record>>
+            +UUID id
+            +UUID clientUuid
+            +UUID therapistUuid
+            +UUID serviceId
+            +LocalDateTime startTime
+            +LocalDateTime endTime
+            +String status
         }
 
         class Appointment {
-            <<Entity appointments>>
+            <<package-private Entity appointments>>
             -UUID id
             -UUID clientUuid
             -UUID therapistUuid
@@ -115,6 +127,7 @@ classDiagram
     BaseService <|-- AppointmentService : nedarver fra
     BaseRepository <|-- AppointmentRepository : udvider
     AppointmentPort <|.. AppointmentRepository : implementerer
+    AppointmentPort ..> AppointmentSnapshot : returnerer read-only record
     Identifiable <|.. Appointment : implementerer
 
     AppointmentController --> AppointmentService : delegerer til

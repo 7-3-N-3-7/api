@@ -295,10 +295,11 @@ jobs:
           name: backend-verification-reports
           path: backend/target
 
-      - name: Verify OpenAPI TypeScript Contract & Typecheck
+      - name: Verify OpenAPI TypeScript Contract, ESLint Boundaries & Typecheck
         working-directory: frontend
         run: |
           npm run check:api-types
+          npm run lint
           npx tsc --noEmit
         
       - name: Verify Control-Plane OpenAPI Parity

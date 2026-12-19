@@ -33,19 +33,19 @@ publishEvent(topic, action, payloadId)"]
             SliceApp["AppointmentFeature
 /api/v1/appointments
 + TimefoldBookingService & ReentrantLock
-+ AppointmentPort"]
++ AppointmentPort (AppointmentSnapshot)"]
             SliceClinic["clinic/* (10 package-private filer)
 /api/v1/clinic & /api/public
-+ CVR, GDPR-filter & Handshakes
++ package-private Entities + GDPR-filter
 + HandshakePort, ProviderProfilePort, ServiceLookupPort"]
             SliceJournal["JournalFeature
 /api/v1/journals
-+ JournalGitService (JGit + ReentrantLock)
-+ INTERNAL_MEDICAL_NOTES & JournalPort"]
++ package-private JournalGitService & Entities
++ JournalPort (Snapshots) & JournalAuditPort"]
             SlicePsycho["PsychotraumatologyFeature
 /api/v1/psychotraumatology/tests
 + PCL-5 (0-80, cutoff 33) + HandshakePort
-+ PsychotraumatologyPort"]
++ PsychotraumatologyPort (Pcl5TestSnapshot)"]
         end
 
         subgraph OpsSlices ["Identitet, Lokalisering & Ledelse Slices"]
@@ -83,10 +83,11 @@ journal-repo (SHA-1)")]
     SliceMgmt -->|"2. Nedarver BaseController / BaseService"| CoreTier
     SliceI18n -->|"3. Bruger Identifiable & ErrorCode"| DomainCore
 
-    SliceApp -.->|"Port-kontrakt (ProviderProfilePort)"| SliceClinic
-    SliceJournal -.->|"Port-kontrakt (HandshakePort)"| SliceClinic
-    SlicePsycho -.->|"Port-kontrakt (HandshakePort)"| SliceClinic
-    SliceClinic -.->|"Port-kontrakt (PsychotraumatologyPort)"| SlicePsycho
+    SliceApp -.->|"Read-Only Port (ProviderProfilePort, ServiceLookupPort)"| SliceClinic
+    SliceApp -.->|"Read-Only Port (JournalAuditPort)"| SliceJournal
+    SliceJournal -.->|"Read-Only Port (HandshakePort)"| SliceClinic
+    SlicePsycho -.->|"Read-Only Port (HandshakePort)"| SliceClinic
+    SliceClinic -.->|"Read-Only Port (PsychotraumatologyPort)"| SlicePsycho
 
     ConfigTier -.->|"JWT-beskyttelse, Cache & Events"| SliceTier
     ClinicalSlices -->|"Spring Data JPA & JGit"| PgDb

@@ -64,7 +64,7 @@ classDiagram
     class AppointmentController {
       <<Controller>>
       +route /api/v1/appointments
-      +dtos 5 record contracts
+      +dtos 6 record contracts
     }
   }
 
@@ -87,7 +87,7 @@ classDiagram
     class ClinicPlatformController {
       <<Controller>>
       +route /api/v1
-      +dtos 19 record contracts
+      +dtos 22 record contracts
     }
     class ClinicPlatformService {
       <<Service>>
@@ -168,6 +168,9 @@ classDiagram
     class TherapistNote {
       <<Entity>>
     }
+    class JournalAuditPort {
+      <<Port>>
+    }
     class JournalGitService {
       <<Service>>
     }
@@ -189,7 +192,7 @@ classDiagram
     class JournalController {
       <<Controller>>
       +route /api/v1/journals
-      +dtos 8 record contracts
+      +dtos 10 record contracts
     }
   }
 
@@ -226,7 +229,7 @@ classDiagram
     class PsychotraumatologyController {
       <<Controller>>
       +route /api/v1/psychotraumatology/tests
-      +dtos 1 record contracts
+      +dtos 2 record contracts
     }
   }
 
@@ -304,6 +307,7 @@ classDiagram
   Identifiable <|.. TherapistClinicalNote
   Identifiable <|.. TherapistNote
   Identifiable <|.. UserEntity
+  JournalAuditPort <|.. JournalGitService
   JournalPort <|-- JournalEntryRepository
   ProviderProfilePort <|-- ProviderProfileRepository
   PsychotraumatologyPort <|-- PsychotraumatologyTestRepository

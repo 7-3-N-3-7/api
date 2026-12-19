@@ -40,12 +40,12 @@ classDiagram
 
         class HandshakePort {
             <<external Port fra clinic>>
-            +findByClientUuidAndTherapistUuid(UUID c, UUID t) Optional
+            +findHandshake(UUID c, UUID t) Optional~HandshakeSnapshot~
         }
 
         class PsychotraumatologyPort {
-            <<interface>>
-            +findByClientUuid(UUID clientUuid) List~PsychotraumatologyTest~
+            <<public interface>>
+            +findSnapshotsByClientUuid(UUID clientUuid) List~Pcl5TestSnapshot~
         }
 
         class PsychotraumatologyTestRepository {
@@ -54,7 +54,7 @@ classDiagram
         }
 
         class PsychotraumatologyTest {
-            <<Entity psychotraumatology_tests>>
+            <<package-private Entity psychotraumatology_tests>>
             -UUID id
             -UUID clientUuid
             -UUID therapistUuid
