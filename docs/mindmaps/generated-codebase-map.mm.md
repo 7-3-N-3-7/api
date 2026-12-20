@@ -12,13 +12,13 @@
 - Controllers: AppointmentController
 - Services: TimefoldBookingService, AppointmentService
 - Entities: Appointment
-- DTO Records: 5
+- DTO Records: 6
 ### ClinicFeature
 - REST: `/api/v1`
 - Controllers: ClinicPlatformController
 - Services: ClinicPlatformService
 - Entities: ClientProfile, Organisation, ProviderProfile, Service, ClientTherapistHandshake
-- DTO Records: 19
+- DTO Records: 22
 ### FinanceFeature
 - REST: `/api/v1/finance`
 - Controllers: FinanceController
@@ -35,7 +35,7 @@
 - Controllers: JournalController
 - Services: JournalGitService, JournalService
 - Entities: JournalEntry, TherapistClinicalNote, TherapistNote
-- DTO Records: 8
+- DTO Records: 10
 ### ManagementFeature
 - REST: `/api/v1/management/kpis`
 - Controllers: ManagementController
@@ -47,7 +47,7 @@
 - Controllers: PsychotraumatologyController
 - Services: PsychotraumatologyService
 - Entities: PsychotraumatologyTest
-- DTO Records: 1
+- DTO Records: 2
 ### UserFeature
 - REST: `/api/users`, `/api/v1/users`, `/api/v1/user`, `/api/v1/public`, `/api/v1/secure-data`
 - Controllers: UserController, ProfileController, PublicHealthController, SecureDataController
