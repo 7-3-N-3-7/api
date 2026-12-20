@@ -5,16 +5,16 @@ classDiagram
 
   namespace FrontendCore {
     class authGateway {
-      <<CoreModule>>
+      <<CorePackage>>
     }
     class baseDomainCore {
-      <<CoreModule>>
+      <<CorePackage>>
       +class BaseApiService
       +class FrontendDomainException
       +component DomainGuard
     }
     class baseUiCore {
-      <<CoreModule>>
+      <<CorePackage>>
       +component AuthProvider
       +component ConfirmActionDialog
       +component PortalWorkspaceShell
@@ -25,166 +25,168 @@ classDiagram
       +hook useOptionalAuth()
     }
     class bffHmac {
-      <<CoreModule>>
+      <<CorePackage>>
     }
-    class GeneratedApiTypes {
-      <<OpenAPI_SSOT>>
+    class EduJournalContracts {
+      <<OpenAPI_SSOT_DeepReadonly>>
+      +@edujournal/contracts
+      +DeepReadonly~T~
       +src/generated/api-types.ts
     }
   }
 
   namespace Slice_Appointment {
     class AppointmentApiService {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class AppointmentFeature {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
       +view AppointmentFeatureView
       +view BookingFeatureView
     }
     class AppointmentForm {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class AppointmentList {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class BookingCalendarPickers {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class TimefoldSlotPicker {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class WeeklyScheduleEditor {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class appointmentCopy {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class appointmentTypes {
-      <<VerticalSlice>>
-      +dtos 8 OpenAPI DTOs
+      <<WorkspaceSlice>>
+      +dtos 8 DeepReadonly DTOs
     }
     class appointmentUtils {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
     }
     class useAppointmentController {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
       +hook useAppointmentController()
     }
     class useClinicBookingDirectory {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
       +hook useClinicBookingDirectory()
     }
     class useWeeklyScheduleState {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
       +hook useWeeklyScheduleState()
     }
     class weeklyScheduleUtils {
-      <<VerticalSlice>>
-    }
-  }
-
-  namespace Slice_Booking {
-    class BookingFeature {
-      <<VerticalSlice>>
-      +view BookingFeatureView
-      +dtos 1 OpenAPI DTOs
+      <<WorkspaceSlice>>
     }
   }
 
   namespace Slice_Clinic {
     class ClinicPlatformFeature {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
       +view ClientConsentAndProfileView
       +view ClientMarketplaceView
       +view ClientPortalWorkspace
       +view ClinicPlatformFeatureView
       +view ConnectedPortalWorkspaceShell
       +view ProfileSettingsWorkspace
-      +dtos 14 OpenAPI DTOs
-    }
-  }
-
-  namespace Slice_Finance {
-    class FinanceFeature {
-      <<VerticalSlice>>
-      +view FinanceFeatureView
-      +dtos 12 OpenAPI DTOs
-    }
-  }
-
-  namespace Slice_I18n {
-    class I18nFeature {
-      <<VerticalSlice>>
-      +view CachedI18nProvider
-      +view I18nFeatureView
-      +view LanguageSwitcher
-      +hook useI18nCache()
-      +hook useUiLocale()
-      +dtos 2 OpenAPI DTOs
-    }
-  }
-
-  namespace Slice_Journal {
-    class JournalFeature {
-      <<VerticalSlice>>
-      +view JournalFeatureView
-      +dtos 5 OpenAPI DTOs
-    }
-  }
-
-  namespace Slice_Landing {
-    class LandingFeature {
-      <<VerticalSlice>>
-      +view LandingFeatureView
-    }
-  }
-
-  namespace Slice_Management {
-    class ManagementFeature {
-      <<VerticalSlice>>
-      +view ManagementFeatureView
-      +dtos 1 OpenAPI DTOs
-    }
-  }
-
-  namespace Slice_Psychotraumatology {
-    class PsychotraumatologyFeature {
-      <<VerticalSlice>>
-      +view PsychotraumatologyFeatureView
-      +dtos 1 OpenAPI DTOs
+      +dtos 14 DeepReadonly DTOs
     }
   }
 
   namespace Slice_User {
     class UserFeature {
-      <<VerticalSlice>>
+      <<WorkspaceSlice>>
       +view UserFeatureView
-      +dtos 2 OpenAPI DTOs
+      +dtos 2 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_Landing {
+    class LandingFeature {
+      <<WorkspaceSlice>>
+      +view LandingFeatureView
+    }
+  }
+
+  namespace Slice_Journal {
+    class JournalFeature {
+      <<WorkspaceSlice>>
+      +view JournalFeatureView
+      +dtos 5 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_Booking {
+    class BookingFeature {
+      <<WorkspaceSlice>>
+      +view BookingFeatureView
+      +dtos 1 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_I18n {
+    class I18nFeature {
+      <<WorkspaceSlice>>
+      +view CachedI18nProvider
+      +view I18nFeatureView
+      +view LanguageSwitcher
+      +hook useI18nCache()
+      +hook useUiLocale()
+      +dtos 2 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_Finance {
+    class FinanceFeature {
+      <<WorkspaceSlice>>
+      +view FinanceFeatureView
+      +dtos 12 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_Psychotraumatology {
+    class PsychotraumatologyFeature {
+      <<WorkspaceSlice>>
+      +view PsychotraumatologyFeatureView
+      +dtos 1 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_Management {
+    class ManagementFeature {
+      <<WorkspaceSlice>>
+      +view ManagementFeatureView
+      +dtos 1 DeepReadonly DTOs
     }
   }
 
   baseDomainCore <|-- AppointmentApiService : extends BaseApiService
-  appointmentTypes ..> GeneratedApiTypes : imports components
+  appointmentTypes ..> EduJournalContracts : imports DeepReadonly DTOs
   useAppointmentController --> baseUiCore : useBaseCrud / UI
   baseDomainCore <|-- ClinicPlatformFeature : extends BaseApiService
   ClinicPlatformFeature --> baseUiCore : useBaseCrud / UI
-  ClinicPlatformFeature ..> GeneratedApiTypes : imports components
-  baseDomainCore <|-- FinanceFeature : extends BaseApiService
-  FinanceFeature --> baseUiCore : useBaseCrud / UI
-  FinanceFeature ..> GeneratedApiTypes : imports components
-  baseDomainCore <|-- I18nFeature : extends BaseApiService
-  I18nFeature --> baseUiCore : useBaseCrud / UI
-  I18nFeature ..> GeneratedApiTypes : imports components
-  baseDomainCore <|-- JournalFeature : extends BaseApiService
-  JournalFeature --> baseUiCore : useBaseCrud / UI
-  JournalFeature ..> GeneratedApiTypes : imports components
-  baseDomainCore <|-- ManagementFeature : extends BaseApiService
-  ManagementFeature --> baseUiCore : useBaseCrud / UI
-  ManagementFeature ..> GeneratedApiTypes : imports components
-  baseDomainCore <|-- PsychotraumatologyFeature : extends BaseApiService
-  PsychotraumatologyFeature --> baseUiCore : useBaseCrud / UI
-  PsychotraumatologyFeature ..> GeneratedApiTypes : imports components
+  ClinicPlatformFeature ..> EduJournalContracts : imports DeepReadonly DTOs
   baseDomainCore <|-- UserFeature : extends BaseApiService
   UserFeature --> baseUiCore : useBaseCrud / UI
-  UserFeature ..> GeneratedApiTypes : imports components
+  UserFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- JournalFeature : extends BaseApiService
+  JournalFeature --> baseUiCore : useBaseCrud / UI
+  JournalFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- I18nFeature : extends BaseApiService
+  I18nFeature --> baseUiCore : useBaseCrud / UI
+  I18nFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- FinanceFeature : extends BaseApiService
+  FinanceFeature --> baseUiCore : useBaseCrud / UI
+  FinanceFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- PsychotraumatologyFeature : extends BaseApiService
+  PsychotraumatologyFeature --> baseUiCore : useBaseCrud / UI
+  PsychotraumatologyFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- ManagementFeature : extends BaseApiService
+  ManagementFeature --> baseUiCore : useBaseCrud / UI
+  ManagementFeature ..> EduJournalContracts : imports DeepReadonly DTOs

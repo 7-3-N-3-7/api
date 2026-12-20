@@ -50,12 +50,15 @@ classDiagram
 
         class ProviderProfilePort {
             <<public interface>>
+            +findProviderProfile(UUID) Optional~ProviderProfileSnapshot~
         }
         class HandshakePort {
             <<public interface>>
+            +findHandshake(UUID, UUID) Optional~HandshakeSnapshot~
         }
         class ServiceLookupPort {
             <<public interface>>
+            +findServiceSnapshotById(UUID) Optional~ServiceSnapshot~
         }
 
         class ClinicRepositories {
@@ -77,7 +80,7 @@ classDiagram
         }
 
         class ClinicEntities {
-            <<public JPA Entities>>
+            <<package-private JPA Entities>>
             +ClientProfile (client_profiles)
             +Organisation (organisations, CVR/IBAN)
             +ProviderProfile (provider_profiles)
