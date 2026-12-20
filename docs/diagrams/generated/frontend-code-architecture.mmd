@@ -86,14 +86,6 @@ classDiagram
     }
   }
 
-  namespace Slice_Booking {
-    class BookingFeature {
-      <<WorkspaceSlice>>
-      +view BookingFeatureView
-      +dtos 1 DeepReadonly DTOs
-    }
-  }
-
   namespace Slice_Clinic {
     class ClinicPlatformFeature {
       <<WorkspaceSlice>>
@@ -107,11 +99,34 @@ classDiagram
     }
   }
 
-  namespace Slice_Finance {
-    class FinanceFeature {
+  namespace Slice_User {
+    class UserFeature {
       <<WorkspaceSlice>>
-      +view FinanceFeatureView
-      +dtos 12 DeepReadonly DTOs
+      +view UserFeatureView
+      +dtos 2 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_Landing {
+    class LandingFeature {
+      <<WorkspaceSlice>>
+      +view LandingFeatureView
+    }
+  }
+
+  namespace Slice_Journal {
+    class JournalFeature {
+      <<WorkspaceSlice>>
+      +view JournalFeatureView
+      +dtos 5 DeepReadonly DTOs
+    }
+  }
+
+  namespace Slice_Booking {
+    class BookingFeature {
+      <<WorkspaceSlice>>
+      +view BookingFeatureView
+      +dtos 1 DeepReadonly DTOs
     }
   }
 
@@ -127,26 +142,11 @@ classDiagram
     }
   }
 
-  namespace Slice_Journal {
-    class JournalFeature {
+  namespace Slice_Finance {
+    class FinanceFeature {
       <<WorkspaceSlice>>
-      +view JournalFeatureView
-      +dtos 5 DeepReadonly DTOs
-    }
-  }
-
-  namespace Slice_Landing {
-    class LandingFeature {
-      <<WorkspaceSlice>>
-      +view LandingFeatureView
-    }
-  }
-
-  namespace Slice_Management {
-    class ManagementFeature {
-      <<WorkspaceSlice>>
-      +view ManagementFeatureView
-      +dtos 1 DeepReadonly DTOs
+      +view FinanceFeatureView
+      +dtos 12 DeepReadonly DTOs
     }
   }
 
@@ -158,11 +158,11 @@ classDiagram
     }
   }
 
-  namespace Slice_User {
-    class UserFeature {
+  namespace Slice_Management {
+    class ManagementFeature {
       <<WorkspaceSlice>>
-      +view UserFeatureView
-      +dtos 2 DeepReadonly DTOs
+      +view ManagementFeatureView
+      +dtos 1 DeepReadonly DTOs
     }
   }
 
@@ -172,21 +172,21 @@ classDiagram
   baseDomainCore <|-- ClinicPlatformFeature : extends BaseApiService
   ClinicPlatformFeature --> baseUiCore : useBaseCrud / UI
   ClinicPlatformFeature ..> EduJournalContracts : imports DeepReadonly DTOs
-  baseDomainCore <|-- FinanceFeature : extends BaseApiService
-  FinanceFeature --> baseUiCore : useBaseCrud / UI
-  FinanceFeature ..> EduJournalContracts : imports DeepReadonly DTOs
-  baseDomainCore <|-- I18nFeature : extends BaseApiService
-  I18nFeature --> baseUiCore : useBaseCrud / UI
-  I18nFeature ..> EduJournalContracts : imports DeepReadonly DTOs
-  baseDomainCore <|-- JournalFeature : extends BaseApiService
-  JournalFeature --> baseUiCore : useBaseCrud / UI
-  JournalFeature ..> EduJournalContracts : imports DeepReadonly DTOs
-  baseDomainCore <|-- ManagementFeature : extends BaseApiService
-  ManagementFeature --> baseUiCore : useBaseCrud / UI
-  ManagementFeature ..> EduJournalContracts : imports DeepReadonly DTOs
-  baseDomainCore <|-- PsychotraumatologyFeature : extends BaseApiService
-  PsychotraumatologyFeature --> baseUiCore : useBaseCrud / UI
-  PsychotraumatologyFeature ..> EduJournalContracts : imports DeepReadonly DTOs
   baseDomainCore <|-- UserFeature : extends BaseApiService
   UserFeature --> baseUiCore : useBaseCrud / UI
   UserFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- JournalFeature : extends BaseApiService
+  JournalFeature --> baseUiCore : useBaseCrud / UI
+  JournalFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- I18nFeature : extends BaseApiService
+  I18nFeature --> baseUiCore : useBaseCrud / UI
+  I18nFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- FinanceFeature : extends BaseApiService
+  FinanceFeature --> baseUiCore : useBaseCrud / UI
+  FinanceFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- PsychotraumatologyFeature : extends BaseApiService
+  PsychotraumatologyFeature --> baseUiCore : useBaseCrud / UI
+  PsychotraumatologyFeature ..> EduJournalContracts : imports DeepReadonly DTOs
+  baseDomainCore <|-- ManagementFeature : extends BaseApiService
+  ManagementFeature --> baseUiCore : useBaseCrud / UI
+  ManagementFeature ..> EduJournalContracts : imports DeepReadonly DTOs

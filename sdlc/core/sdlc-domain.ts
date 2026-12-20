@@ -1476,6 +1476,9 @@ export function parseCommitTagActions(
   options: { defaultRepo?: string; branch?: string } = {}
 ): CommitTagAction[] {
   const defaultRepo = options.defaultRepo || config.repositories?.controlPlane || "7-3-N-3-7/api";
+  const isProtectedBranch =
+    options.branch === config.branches.integration ||
+    options.branch === config.branches.release;
   const rawTags = config.projectBoard.commitStatusTags || DEFAULT_COMMIT_STATUS_TAGS;
   const tagMap = new Map<string, { status: ProjectStatus; tag: string }>();
 
@@ -1485,6 +1488,7 @@ export function parseCommitTagActions(
       key &&
       status !== "Done" &&
       status !== "Released" &&
+      (!isProtectedBranch || status === "Regression") &&
       config.projectBoard.statuses.includes(status)
     ) {
       tagMap.set(key, { status, tag: `#${key}` });

@@ -41,6 +41,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'bootstrap' }}
         env:
           SDLC_PROJECT_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: npm run sdlc:bootstrap
 
@@ -54,6 +55,7 @@ jobs:
           }}
         env:
           SDLC_PROJECT_TOKEN: "${{ secrets.SDLC_PROJECT_TOKEN || github.token }}"
+          GH_TOKEN: "${{ secrets.SDLC_PROJECT_TOKEN || github.token }}"
           GITHUB_REPOSITORY: "${{ github.repository }}"
           ISSUE_NUMBER: "${{ github.event.issue.number || inputs.issue_number }}"
           ISSUE_TITLE: "${{ github.event.issue.title }}"

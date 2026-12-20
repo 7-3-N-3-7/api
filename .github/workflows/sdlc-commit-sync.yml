@@ -2,6 +2,9 @@ name: SDLC Commit Tag Sync
 
 on:
   push:
+    branches-ignore:
+      - dev
+      - main
   repository_dispatch:
     types: [sdlc-commit-sync]
   workflow_dispatch:

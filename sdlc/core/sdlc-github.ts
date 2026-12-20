@@ -238,8 +238,12 @@ export function loadSdlcConfig(rootDir: string): SdlcConfig {
   return JSON.parse(fs.readFileSync(configPath, "utf8")) as SdlcConfig;
 }
 
-function defaultRunGh(args: string[]): string {
-  return execFileSync("gh", args, { encoding: "utf8" }).trim();
+function createDefaultRunGh(token: string): (args: string[]) => string {
+  return (args: string[]): string =>
+    execFileSync("gh", args, {
+      encoding: "utf8",
+      env: token ? { ...process.env, GH_TOKEN: token } : process.env,
+    }).trim();
 }
 
 function defaultRunCommand(command: string, args: string[], cwd: string): string {
@@ -280,7 +284,7 @@ function resolveContext(rootDir: string, deps: SdlcAdapterDeps) {
     owner: deps.repoOwner || envOwner,
     repo: deps.repoName || envName,
     dryRunLogPath: deps.dryRunLogPath || path.join(rootDir, ".sdlc-dry-run-log.json"),
-    runGh: deps.runGh || defaultRunGh,
+    runGh: deps.runGh || createDefaultRunGh(token),
     runCommand: deps.runCommand || defaultRunCommand,
     graphql: deps.graphql || defaultGraphql,
     log: deps.log || ((msg: string) => console.log(msg)),
@@ -1783,7 +1787,7 @@ async function syncCommitIssueOnProjectV2(
     status: ProjectStatus;
     textFields: Record<string, string>;
   }
-): Promise<{ found: boolean; state: string | null }> {
+): Promise<{ found: boolean; state: string | null; skippedClosed: boolean }> {
   const data = await ctx.graphql<{
     issueRepo: { issue: { id: string; state: string } | null };
     projectRepo: { projectsV2?: { nodes?: RawProjectNode[] } };
@@ -1826,7 +1830,10 @@ async function syncCommitIssueOnProjectV2(
   );
   const issue = data.issueRepo.issue;
   if (!issue?.id) {
-    return { found: false, state: null };
+    return { found: false, state: null, skippedClosed: false };
+  }
+  if (issue.state === "CLOSED" && params.status !== "Regression") {
+    return { found: true, state: issue.state, skippedClosed: true };
   }
   const projectNode = data.projectRepo.projectsV2?.nodes?.find(
     (p) => p.title === config.projectTitle
@@ -1840,7 +1847,7 @@ async function syncCommitIssueOnProjectV2(
       params.textFields
     );
   }
-  return { found: true, state: issue.state };
+  return { found: true, state: issue.state, skippedClosed: false };
 }
 
 /**
@@ -1919,6 +1926,15 @@ export async function syncCommitTags(
           ctx.log(`Issue ${action.repo}#${action.issueId} not found; skipping commit tag sync.`);
           summaryRows.push(
             `| ${action.repo}#${action.issueId} | ${action.status} | \`${action.tag}\` | Not found (skipped) | ${shaDisplay} |`
+          );
+          continue;
+        }
+        if (syncRes.skippedClosed) {
+          ctx.log(
+            `Issue ${action.repo}#${action.issueId} is closed; skipping non-regression status '${action.status}'.`
+          );
+          summaryRows.push(
+            `| ${action.repo}#${action.issueId} | ${action.status} | \`${action.tag}\` | Closed (skipped) | ${shaDisplay} |`
           );
           continue;
         }
