@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -1905,8 +1906,38 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
       ).map((a) => a.issueId)
     ).toEqual([88]);
     expect(
-      parseCommitTagActions([{ message: "wip #tdd" }], multiConfig, { branch: "dev" })
+      parseCommitTagActions([{ message: "wip #tdd" }], multiConfig, { branch: "chore/no-issue" })
     ).toEqual([]);
+
+    // Protected trunk branches (dev / main) ignore replayed feature lifecycle tags but still permit #regression
+    expect(
+      parseCommitTagActions(
+        [
+          {
+            sha: "sq12345",
+            message: "Dev (#123)\n\n* feat: boundaries #121 #bdd\n* fix: gate #121 #valid",
+          },
+        ],
+        multiConfig,
+        { branch: "main" }
+      )
+    ).toEqual([]);
+    expect(
+      parseCommitTagActions(
+        [{ sha: "sq54321", message: "feat(#121): squash merge #121 #tdd #valid" }],
+        multiConfig,
+        { branch: "dev" }
+      )
+    ).toEqual([]);
+    expect(
+      parseCommitTagActions(
+        [{ sha: "reg9999", message: "fix: hotfix rollback #121 #regression" }],
+        multiConfig,
+        { branch: "main" }
+      )
+    ).toEqual([
+      expect.objectContaining({ issueId: 121, status: "Regression", tag: "#regression" }),
+    ]);
 
     // Custom commitStatusTags filtering (empty key, Done forbidden, invalid status, leading #, repo without slash)
     const customConfig: SdlcConfig = {
@@ -2054,7 +2085,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
     const dryRes = await syncCommitTags(
       {
         rootDir,
-        branch: "dev",
+        branch: "feature/42-sync",
         sourceRepo: "7-3-N-3-7/backend",
         commits: [
           { sha: "deadbeef1234567", message: "feat: finish backend#17 api#42 #valid" },
@@ -2067,24 +2098,38 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
     expect(dryRes.operations.some((o) => o.action === "close_issue")).toBe(false);
     expect(dryLogs.some((m) => m.includes("[DRY-RUN] SDLC Commit Tag Sync"))).toBe(true);
 
+    // 2b. Protected trunk branch (main) ignores replayed feature tags from squash merges
+    const trunkRes = await syncCommitTags(
+      {
+        rootDir,
+        branch: "main",
+        commits: [{ sha: "8b7f939", message: "Dev (#123)\n\n* fix: #121 #valid" }],
+      },
+      { dryRun: true, log: () => {} }
+    );
+    expect(trunkRes.actions).toEqual([]);
+
     // 3. Live mode covering:
     //    - OPEN #42 #valid -> update Project v2 + comment, keep open (Done stays CI-only)
     //    - CLOSED #44 #regression -> update Project v2 + comment + reopen
+    //    - CLOSED #46 #valid -> skip Project v2 mutation, comment, and reopen
     //    - OPEN #45 #tdd -> update Project v2 (projectNode missing branch) + comment, keep open
     //    - Missing issue #404 -> skip comment/reopen cleanly
     //    - Thrown GraphQL error on #500 -> catch & log without throwing
     const ghCalls: string[][] = [];
     const liveLogs: string[] = [];
+    const projectUpdatedIssues: string[] = [];
     const liveRes = await syncCommitTags(
       {
         rootDir,
-        branch: "dev",
+        branch: "feature/42-sync",
         commits: [
           {
             sha: "cafe1234567890",
             message: [
               "fix: #42 #valid",
               "fix: #44 #regression",
+              "fix: #46 #valid",
               "feat: #45 #tdd",
               "fix: #404 #bdd",
               "fix: #500 #valid",
@@ -2109,7 +2154,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
             if (num === 404) {
               return { issueRepo: { issue: null }, projectRepo: { projectsV2: { nodes: [] } } } as T;
             }
-            const state = num === 44 ? "CLOSED" : "OPEN";
+            const state = num === 44 || num === 46 ? "CLOSED" : "OPEN";
             const projectNodes =
               num === 45
                 ? []
@@ -2137,6 +2182,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
             } as T;
           }
           if (query.includes("addProjectV2ItemById")) {
+            projectUpdatedIssues.push(String(vars.contentId));
             return { addProjectV2ItemById: { item: { id: "IT_1" } } } as T;
           }
           return { updateProjectV2ItemFieldValue: { projectV2Item: { id: "IT_1" } } } as T;
@@ -2145,25 +2191,74 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
     );
 
     expect(liveRes.operations.some((o) => o.action === "reopen_issue" && o.details.issueId === 44)).toBe(true);
+    expect(liveRes.operations.some((o) => o.action === "reopen_issue" && o.details.issueId === 46)).toBe(false);
+    expect(projectUpdatedIssues).not.toContain("I_46");
     expect(ghCalls.some((c) => c[1] === "close")).toBe(false);
     expect(ghCalls.some((c) => c[1] === "reopen" && c[2] === "44")).toBe(true);
+    expect(ghCalls.some((c) => c[2] === "46")).toBe(false);
     expect(ghCalls.some((c) => c[2] === "404")).toBe(false);
+    expect(liveLogs.some((m) => m.includes("Issue 7-3-N-3-7/api#46 is closed"))).toBe(true);
     expect(liveLogs.some((m) => m.includes("Issue 7-3-N-3-7/api#404 not found"))).toBe(true);
     expect(liveLogs.some((m) => m.includes("Commit tag sync failed for 7-3-N-3-7/api#500"))).toBe(true);
+
+    // 3b. Default gh runner forwards resolved token as GH_TOKEN (and falls back to process.env when empty)
+    const execMock = vi.mocked(execFileSync);
+    execMock.mockClear();
+    const issueBody =
+      "### Vertical Slice\ncore\n### Target\n@fullstack\n### Gherkin Specification\n```gherkin\nFeature: Token Forwarding\n  Scenario: Passes GH_TOKEN\n    Given a token\n    When synced\n    Then gh receives GH_TOKEN\n```";
+    await syncIssueToFeature(
+      { rootDir, issueId: 91, title: "Token Forwarding", body: issueBody },
+      {
+        dryRun: false,
+        token: "ghp_forwarded_token",
+        log: () => {},
+        graphql: async () => {
+          throw new Error("skip project sync");
+        },
+      }
+    );
+    expect(execMock).toHaveBeenCalledWith(
+      "gh",
+      expect.any(Array),
+      expect.objectContaining({
+        encoding: "utf8",
+        env: expect.objectContaining({ GH_TOKEN: "ghp_forwarded_token" }),
+      })
+    );
+    execMock.mockClear();
+    await syncIssueToFeature(
+      { rootDir, issueId: 92, title: "Empty Token Env", body: issueBody },
+      {
+        dryRun: false,
+        token: "",
+        log: () => {},
+        graphql: async () => {
+          throw new Error("skip project sync");
+        },
+      }
+    );
+    expect(execMock).toHaveBeenCalledWith(
+      "gh",
+      expect.any(Array),
+      expect.objectContaining({
+        encoding: "utf8",
+        env: process.env,
+      })
+    );
 
     // 4. CLI commit-sync via --event-file and --message flags
     const eventPath = path.join(rootDir, "push-event.json");
     fs.writeFileSync(
       eventPath,
       JSON.stringify({
-        ref: "refs/heads/dev",
+        ref: "refs/heads/feature/42-sync",
         repository: { full_name: "7-3-N-3-7/frontend" },
         commits: [{ id: "fe01234", message: "feat: ui #42 #valid" }],
       }),
       "utf8"
     );
     process.env.GITHUB_REPOSITORY = "7-3-N-3-7/api";
-    process.env.GITHUB_REF_NAME = "dev";
+    process.env.GITHUB_REF_NAME = "feature/42-sync";
     expect(await runCli(["commit-sync", "--root", rootDir, "--event-file", eventPath, "--dry-run"], { log: () => {} })).toBe(0);
     delete process.env.GITHUB_REPOSITORY;
     delete process.env.GITHUB_REF_NAME;
@@ -2179,7 +2274,7 @@ describe("sdlc-github adapter, GraphQL live path, --dry-run, and CLI", () => {
           "--sha",
           "1234567",
           "--branch",
-          "dev",
+          "feature/42-sync",
           "--repo",
           "7-3-N-3-7/api",
           "--dry-run",
