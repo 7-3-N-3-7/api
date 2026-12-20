@@ -24,8 +24,8 @@ PsychotraumatologyFeature.java"]
             JavaSliceOps["ManagementFeature.java
 UserFeature.java & I18nFeature.java"]
             JavaNote["Backend-indkapsling:
-Service, Repository & Controller er package-private.
-Kun DTO, Entity & Port eksponeres."]
+Alle Entities, Services, Repositories & Controllers er package-private.
+Kun smalle Port-interfaces og read-only record-DTO'er/Snapshots eksponeres."]
         end
 
         BackendSlices -->|"nedarver fra BaseService & BaseController"| BackendCore
@@ -44,32 +44,32 @@ buildLoginUrl() & initiateLogin()"]
             TsLandingFeature -->|"1. Trigger login-redirect"| TsAuthGateway
         end
 
-        subgraph DashboardCore ["apps/dashboard (Port 5174) & src/core (2-Fils Core + Next.js BFF :3000)"]
+        subgraph DashboardCore ["apps/dashboard (:5174), packages/contracts & packages/core (Next.js BFF :3000)"]
             direction LR
-            TsDomainCore["baseDomainCore.ts
-• HasId<ID> & UserRole
+            TsDomainCore["@edujournal/core/domain & @edujournal/contracts
+• DeepReadonly<T> & OpenAPI SSOT DTOs
 • ErrorCode & ProblemDetail (RFC 7807)
 • DomainGuard & BaseApiService<DTO, ID>"]
-            TsUiCore["baseUiCore.tsx
+            TsUiCore["@edujournal/core/ui
 • AuthProvider & RoleGuard
 • useBaseCrud<DTO, ID>()
 • ProblemAlert & PortalWorkspaceShell"]
             TsUiCore -->|"afhænger af"| TsDomainCore
         end
 
-        subgraph FrontendSlices ["src/features/* (Rollebeskyttede Vertical Slices & modul-private ApiServices)"]
+        subgraph FrontendSlices ["packages/feature-* (10 Workspace-pakker med package.json exports & ESLint Gate)"]
             direction LR
-            TsSliceBooking["appointment/* (14 modulære filer)
-BookingFeature.tsx
-ClinicPlatformFeature.tsx"]
-            TsSliceClinical["JournalFeature.tsx
-PsychotraumatologyFeature.tsx
+            TsSliceBooking["@edujournal/feature-appointment (14 filer)
+@edujournal/feature-booking
+@edujournal/feature-clinic"]
+            TsSliceClinical["@edujournal/feature-journal
+@edujournal/feature-psychotraumatology
 (RoleGuard: PROVIDER / CLIENT)"]
-            TsSliceOps["ManagementFeature.tsx
-UserFeature.tsx & I18nFeature.tsx"]
+            TsSliceOps["@edujournal/feature-management
+@edujournal/feature-user & feature-i18n"]
             TsNote["Frontend-indkapsling:
-Hver <Name>ApiService er modul-privat (ingen export).
-Views isoleres via <RoleGuard allowed={[...]} />."]
+package.json 'exports' blokerer deep imports fysisk.
+ESLint no-restricted-imports + DeepReadonly DTO'er håndhæves i CI."]
         end
 
         TsAuthGateway -.->|"2. OIDC / Portal Redirect (:5173 -> :5174/?roleHint=...)"| TsUiCore

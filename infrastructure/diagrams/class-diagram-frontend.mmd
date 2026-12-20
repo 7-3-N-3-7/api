@@ -21,52 +21,52 @@ Locale routing (da, en, de, es, fr)
 & NEXT_LOCALE cookie"]
     end
 
-    subgraph CoreTier ["3. Konsolideret 2-Fils Frontend Core (apps/dashboard :5174 & src/core)"]
+    subgraph CoreTier ["3. Workspace Core & Read-Only Contracts (packages/core & packages/contracts)"]
         direction LR
-        UiCore["baseUiCore.tsx
+        UiCore["@edujournal/core/ui (baseUiCore.tsx)
 • AuthProvider & useAuth()
 • RoleGuard allowed={...}
 • useBaseCrud<DTO, ID>()
 • ProblemAlert & PortalWorkspaceShell"]
-        DomainCore["baseDomainCore.ts
-• HasId<ID> & PageResponse<DTO>
+        DomainCore["@edujournal/core/domain & @edujournal/contracts
+• DeepReadonly<T> OpenAPI SSOT DTOs
 • UserRole & expandRoleAliases()
 • ErrorCode & ProblemDetail (RFC 7807)
 • DomainGuard & BaseApiService<DTO, ID>"]
-        UiCore -->|"2. Bruger typer & fejlhåndtering"| DomainCore
+        UiCore -->|"2. Bruger read-only typer & fejlhåndtering"| DomainCore
     end
 
-    subgraph SlicesTier ["4. Rollebeskyttede Vertical Slices (src/features/* — modul-private ApiServices)"]
+    subgraph SlicesTier ["4. Workspace Vertical Slices (packages/feature-* — package.json exports + ESLint Gate)"]
         direction TB
         subgraph ClientProvider ["Klient & Behandler Slices"]
             direction LR
-            FApp["appointment/* (14 modulære filer)
-AppointmentApiService + hooks
+            FApp["@edujournal/feature-appointment (14 filer)
+AppointmentApiService skjult bag exports
 Timefold slots & vagtplan"]
-            FBook["BookingFeature.tsx
+            FBook["@edujournal/feature-booking
 BookingFeatureView
-(Alias til Booking-flow)"]
-            FClinic["ClinicPlatformFeature.tsx
+(Komponerer feature-appointment)"]
+            FClinic["@edujournal/feature-clinic
 ClinicPlatformApiService
 CVR-validering, ydelser & handshakes"]
         end
 
         subgraph ClinicalDocs ["Klinisk Dokumentation & Screening"]
             direction LR
-            FJournal["JournalFeature.tsx
+            FJournal["@edujournal/feature-journal
 JournalApiService
 Journal-tidslinje & JGit diff"]
-            FPsycho["PsychotraumatologyFeature.tsx
+            FPsycho["@edujournal/feature-psychotraumatology
 PsychotraumatologyApiService
 PCL-5 spørgsmål & severity scoring"]
         end
 
         subgraph IdentityAdmin ["Identitet, Ledelse & System"]
             direction LR
-            FMgmt["ManagementFeature.tsx
+            FMgmt["@edujournal/feature-management
 ManagementApiService
 Ledelses-KPI'er (RoleGuard: MANAGEMENT)"]
-            FUserI18n["UserFeature.tsx & I18nFeature.tsx
+            FUserI18n["@edujournal/feature-user & feature-i18n
 Brugerprofil, sprogskifter
 & CachedI18nProvider"]
         end

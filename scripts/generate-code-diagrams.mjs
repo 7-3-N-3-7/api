@@ -19,6 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
 const BACKEND_JAVA_DIR = path.join(ROOT_DIR, "backend", "src", "main", "java", "com", "platform");
 const FRONTEND_SRC_DIR = path.join(ROOT_DIR, "frontend", "src");
+const FRONTEND_PACKAGES_DIR = path.join(ROOT_DIR, "frontend", "packages");
 const SPECS_FEATURES_DIR = path.join(ROOT_DIR, "specs", "features");
 const OPENAPI_PATH = path.join(ROOT_DIR, "specs", "openapi", "openapi.json");
 const GENERATED_DIR = path.join(ROOT_DIR, "docs", "diagrams", "generated");
@@ -435,9 +436,19 @@ function buildBackendPlantUml(parsedFiles) {
 function parseTsFile(filePath) {
   const src = fs.readFileSync(filePath, "utf8");
   const relPath = path.relative(path.join(ROOT_DIR, "frontend"), filePath).replace(/\\/g, "/");
-  const isCore = relPath.startsWith("src/core/");
-  const featureMatch = relPath.match(/^src\/features\/([^/]+)\//);
-  const sliceName = isCore ? "core" : featureMatch ? featureMatch[1] : "other";
+  const isContracts = relPath.startsWith("packages/contracts/src/");
+  const isCore = relPath.startsWith("packages/core/src/") || relPath.startsWith("src/core/");
+  const pkgFeatureMatch = relPath.match(/^packages\/feature-([^/]+)\/src\//);
+  const legacyFeatureMatch = relPath.match(/^src\/features\/([^/]+)\//);
+  const sliceName = isContracts
+    ? "contracts"
+    : isCore
+      ? "core"
+      : pkgFeatureMatch
+        ? pkgFeatureMatch[1]
+        : legacyFeatureMatch
+          ? legacyFeatureMatch[1]
+          : "other";
   const moduleName = path.basename(filePath, path.extname(filePath));
 
   const views = new Set();
@@ -467,11 +478,12 @@ function parseTsFile(filePath) {
 
   const usesBaseApi = /\bextends\s+BaseApiService\b/.test(src);
   const usesBaseCrud = /\buseBaseCrud\b/.test(src);
-  const usesOpenApiTypes = /generated\/api-types/.test(src);
+  const usesOpenApiTypes = /generated\/api-types|@edujournal\/contracts/.test(src);
 
   return {
     filePath,
     relPath,
+    isContracts,
     isCore,
     sliceName,
     moduleName,
@@ -487,10 +499,24 @@ function parseTsFile(filePath) {
 }
 
 function scanFrontend() {
+  const isSource = (fullPath, name) =>
+    /\.(ts|tsx)$/.test(name) &&
+    !/\.test\.(ts|tsx)$/.test(name) &&
+    !fullPath.replace(/\\/g, "/").endsWith("packages/core/src/index.ts");
+
+  if (fs.existsSync(FRONTEND_PACKAGES_DIR)) {
+    const pkgDirs = fs
+      .readdirSync(FRONTEND_PACKAGES_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => path.join(FRONTEND_PACKAGES_DIR, d.name, "src"))
+      .filter((srcDir) => fs.existsSync(srcDir));
+    const files = pkgDirs.flatMap((dir) => walkFiles(dir, isSource));
+    if (files.length > 0) return files.map(parseTsFile);
+  }
+
   const coreDir = path.join(FRONTEND_SRC_DIR, "core");
   const featuresDir = path.join(FRONTEND_SRC_DIR, "features");
   if (!fs.existsSync(coreDir) && !fs.existsSync(featuresDir)) return null;
-  const isSource = (_, name) => /\.(ts|tsx)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name);
   const files = [...walkFiles(coreDir, isSource), ...walkFiles(featuresDir, isSource)];
   if (files.length === 0) return null;
   return files.map(parseTsFile);
@@ -506,20 +532,22 @@ function buildFrontendMermaid(tsFiles) {
   ];
 
   const coreModules = tsFiles.filter((f) => f.isCore);
-  const featureModules = tsFiles.filter((f) => !f.isCore);
+  const featureModules = tsFiles.filter((f) => !f.isCore && !f.isContracts);
 
   lines.push("  namespace FrontendCore {");
   for (const m of coreModules) {
     const id = sanitizeId(m.moduleName);
     lines.push(`    class ${id} {`);
-    lines.push("      <<CoreModule>>");
+    lines.push("      <<CorePackage>>");
     for (const c of m.classes.slice(0, 6)) lines.push(`      +class ${c}`);
     for (const v of m.views.slice(0, 6)) lines.push(`      +component ${v}`);
     for (const h of m.hooks.slice(0, 4)) lines.push(`      +hook ${h}()`);
     lines.push("    }");
   }
-  lines.push("    class GeneratedApiTypes {");
-  lines.push("      <<OpenAPI_SSOT>>");
+  lines.push("    class EduJournalContracts {");
+  lines.push("      <<OpenAPI_SSOT_DeepReadonly>>");
+  lines.push("      +@edujournal/contracts");
+  lines.push("      +DeepReadonly~T~");
   lines.push("      +src/generated/api-types.ts");
   lines.push("    }");
   lines.push("  }");
@@ -539,15 +567,15 @@ function buildFrontendMermaid(tsFiles) {
     for (const m of mods) {
       const id = sanitizeId(m.moduleName);
       lines.push(`    class ${id} {`);
-      lines.push("      <<VerticalSlice>>");
+      lines.push("      <<WorkspaceSlice>>");
       for (const v of m.views.slice(0, 6)) lines.push(`      +view ${v}`);
       for (const h of m.hooks.slice(0, 3)) lines.push(`      +hook ${h}()`);
-      if (m.dtos.length > 0) lines.push(`      +dtos ${m.dtos.length} OpenAPI DTOs`);
+      if (m.dtos.length > 0) lines.push(`      +dtos ${m.dtos.length} DeepReadonly DTOs`);
       lines.push("    }");
 
       if (m.usesBaseApi) relations.push(`  baseDomainCore <|-- ${id} : extends BaseApiService`);
       if (m.usesBaseCrud) relations.push(`  ${id} --> baseUiCore : useBaseCrud / UI`);
-      if (m.usesOpenApiTypes) relations.push(`  ${id} ..> GeneratedApiTypes : imports components`);
+      if (m.usesOpenApiTypes) relations.push(`  ${id} ..> EduJournalContracts : imports DeepReadonly DTOs`);
     }
     lines.push("  }");
     lines.push("");
@@ -640,13 +668,13 @@ function buildCodebaseMarkmap(backendFiles, frontendFiles, featureSpecs, openApi
   }
 
   if (frontendFiles && frontendFiles.length > 0) {
-    const featureMods = frontendFiles.filter((f) => !f.isCore);
+    const featureMods = frontendFiles.filter((f) => !f.isCore && !f.isContracts);
     const frontendSlices = new Map();
     for (const m of featureMods) {
       if (!frontendSlices.has(m.sliceName)) frontendSlices.set(m.sliceName, []);
       frontendSlices.get(m.sliceName).push(m);
     }
-    lines.push(`## Frontend TypeScript / React (${frontendSlices.size} Slices)`);
+    lines.push(`## Frontend TypeScript / React (${frontendSlices.size} Workspace Slices + ESLint Gate)`);
     for (const [sliceName, mods] of frontendSlices) {
       const title =
         mods.find((m) => m.moduleName.endsWith("Feature"))?.moduleName ||
@@ -655,11 +683,11 @@ function buildCodebaseMarkmap(backendFiles, frontendFiles, featureSpecs, openApi
       const hooks = [...new Set(mods.flatMap((m) => m.hooks))].sort();
       const dtos = [...new Set(mods.flatMap((m) => m.dtos))].sort();
       const usesOpenApiTypes = mods.some((m) => m.usesOpenApiTypes);
-      lines.push(`### ${title}`);
-      if (mods.length > 1) lines.push(`- Moduler: ${mods.length} filer`);
+      lines.push(`### @edujournal/feature-${sliceName} (${title})`);
+      if (mods.length > 1) lines.push(`- Moduler: ${mods.length} interne filer bag \`package.json\` \`"exports"\``);
       if (views.length > 0) lines.push(`- Views: ${views.slice(0, 5).map((v) => `\`${v}\``).join(", ")}`);
       if (hooks.length > 0) lines.push(`- Hooks: ${hooks.map((h) => `\`${h}()\``).join(", ")}`);
-      lines.push(`- OpenAPI DTOs: ${dtos.length} (${usesOpenApiTypes ? "SSOT-bundet" : "lokal"})`);
+      lines.push(`- DeepReadonly DTOs: ${dtos.length} (${usesOpenApiTypes ? "SSOT via @edujournal/contracts" : "lokal"})`);
     }
     lines.push("");
   }
