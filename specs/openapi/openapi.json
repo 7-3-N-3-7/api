@@ -1073,9 +1073,7 @@
             "type" : "boolean"
           },
           "translations" : {
-            "additionalProperties" : {
-              "type" : "object"
-            },
+            "additionalProperties" : { },
             "type" : "object"
           },
           "updatedAt" : {
@@ -1430,10 +1428,7 @@
             "type" : "integer"
           },
           "sort" : {
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            },
-            "type" : "array"
+            "$ref" : "#/components/schemas/SortObject"
           },
           "totalElements" : {
             "format" : "int64",
@@ -1479,10 +1474,7 @@
             "type" : "integer"
           },
           "sort" : {
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            },
-            "type" : "array"
+            "$ref" : "#/components/schemas/SortObject"
           },
           "totalElements" : {
             "format" : "int64",
@@ -1528,10 +1520,7 @@
             "type" : "integer"
           },
           "sort" : {
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            },
-            "type" : "array"
+            "$ref" : "#/components/schemas/SortObject"
           },
           "totalElements" : {
             "format" : "int64",
@@ -1577,10 +1566,7 @@
             "type" : "integer"
           },
           "sort" : {
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            },
-            "type" : "array"
+            "$ref" : "#/components/schemas/SortObject"
           },
           "totalElements" : {
             "format" : "int64",
@@ -1626,10 +1612,7 @@
             "type" : "integer"
           },
           "sort" : {
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            },
-            "type" : "array"
+            "$ref" : "#/components/schemas/SortObject"
           },
           "totalElements" : {
             "format" : "int64",
@@ -1675,10 +1658,7 @@
             "type" : "integer"
           },
           "sort" : {
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            },
-            "type" : "array"
+            "$ref" : "#/components/schemas/SortObject"
           },
           "totalElements" : {
             "format" : "int64",
@@ -1730,10 +1710,7 @@
             "type" : "boolean"
           },
           "sort" : {
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            },
-            "type" : "array"
+            "$ref" : "#/components/schemas/SortObject"
           },
           "unpaged" : {
             "type" : "boolean"
@@ -1936,9 +1913,7 @@
       "ReplaceTranslationsRequestDto" : {
         "properties" : {
           "translations" : {
-            "additionalProperties" : {
-              "type" : "object"
-            },
+            "additionalProperties" : { },
             "type" : "object"
           }
         },
@@ -2093,20 +2068,14 @@
       },
       "SortObject" : {
         "properties" : {
-          "ascending" : {
+          "empty" : {
             "type" : "boolean"
           },
-          "direction" : {
-            "type" : "string"
-          },
-          "ignoreCase" : {
+          "sorted" : {
             "type" : "boolean"
           },
-          "nullHandling" : {
-            "type" : "string"
-          },
-          "property" : {
-            "type" : "string"
+          "unsorted" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -2610,10 +2579,12 @@
               "THERAPIST",
               "ADMIN"
             ],
+            "minLength" : 1,
             "pattern" : "^(CLIENT|ADMIN|THERAPIST)$",
             "type" : "string"
           },
           "username" : {
+            "minLength" : 1,
             "type" : "string"
           }
         },
@@ -3008,7 +2979,7 @@
     "title" : "EduJournal Platform API",
     "version" : "v1"
   },
-  "openapi" : "3.0.1",
+  "openapi" : "3.1.0",
   "paths" : {
     "/api/users" : {
       "get" : {
@@ -5052,9 +5023,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "additionalProperties" : {
-                    "type" : "object"
-                  },
+                  "additionalProperties" : { },
                   "type" : "object"
                 }
               }
