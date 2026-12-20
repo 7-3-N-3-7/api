@@ -256,6 +256,7 @@ async function defaultGraphql<T>(
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      // Required opt-in header for GitHub's native Sub-Issues GraphQL API (e.g., addSubIssue).
       "GraphQL-Features": "sub_issues",
     },
     body: JSON.stringify({ query, variables }),
@@ -269,6 +270,8 @@ async function defaultGraphql<T>(
 }
 
 function resolveContext(rootDir: string, deps: SdlcAdapterDeps) {
+  // Prefer SDLC_PROJECT_TOKEN over GITHUB_TOKEN (default Actions token lacks Projects v2 and
+  // cross-repo scopes); default to safe dry-run mode when no token is configured.
   const token =
     deps.token ?? process.env.SDLC_PROJECT_TOKEN ?? process.env.GITHUB_TOKEN ?? "";
   const dryRun = deps.dryRun ?? !token;
@@ -644,6 +647,8 @@ export async function bootstrapProject(
       (s) => !projectMeta.statusOptionIds[s]
     );
     if (missingStatuses.length > 0) {
+      // Preserve existing option IDs in updateProjectV2Field so active board items keep their
+      // current status assignments instead of being cleared when new columns are added.
       const existingOptions = Object.entries(projectMeta.statusOptionIds).map(([name, id]) => ({
         id,
         name,
@@ -697,6 +702,8 @@ export async function bootstrapProject(
   return { projectTitle: config.projectTitle, dryRun: false, operations, projectMeta };
 }
 
+// Tree-isomorphic branch mirroring across target child repos; falls back to the integration
+// branch (dev) if the parent baseBranch does not yet exist in a given child repo.
 function syncChildRepoBranches(
   target: SpecTarget,
   branchPlan: BranchPlan,
@@ -824,6 +831,8 @@ export async function syncIssueToFeature(
   return { featurePath: featureRelPath, branchPlan, nextStatus, operations };
 }
 
+// Bottom-up Sub-Issue spawning: child branches always fork from options.parentBranch
+// (never directly from trunk) and replace @spawn-sub-issue tags in place.
 export async function spawnSubIssues(
   options: SpawnSubIssuesOptions,
   deps: SdlcAdapterDeps = {}
@@ -937,6 +946,7 @@ export function syncOpenApiContracts(
   const paths = resolveOpenApiPaths(options.rootDir, config);
 
   if (!options.skipBackendBuild) {
+    // Skip JaCoCo: running only OpenApiExportTest would otherwise fail the backend's 100% coverage gate.
     ctx.runCommand(
       "mvn",
       ["-B", "test", "-Dtest=OpenApiExportTest", "-Djacoco.skip=true"],
@@ -1064,6 +1074,7 @@ export async function recordContainerRelease(
   const config = loadSdlcConfig(options.rootDir);
   const ctx = resolveContext(options.rootDir, deps);
   let validation: ReleaseManifestValidationResult;
+  // Validate rollbacks against the release's archived OpenAPI spec rather than the evolved trunk.
   if (options.manifest.channel === "rollback") {
     let archivedSha: string | null = null;
     const archiveReasons: string[] = [];
@@ -1217,6 +1228,8 @@ export function planContainerRollback(
     };
   }
 
+  // Re-validate the rollback target against its archived OpenAPI spec (not current trunk),
+  // then re-tag verified immutable GHCR digests via imagetools without rebuilding images.
   const previous = JSON.parse(raw) as ReleaseManifest;
   let archivedSha: string | null = null;
   if (
@@ -1321,6 +1334,7 @@ export async function verifyWorkspaceAndSync(
     {
       issueId: issueId ?? 0,
       target: options.target || (config.specs.fullstackTag as SpecTarget),
+      // Integration/release trunk branches (dev/main) are spec-valid without a feature/<id> name.
       specValid: isTrunkBranch || issueId !== null,
       hasLinkedBranch: Boolean(options.branch),
       hasImplementationCommits: options.hasImplementationCommits ?? true,
@@ -1388,6 +1402,7 @@ export async function verifyWorkspaceAndSync(
         "OpenAPI SHA": contracts?.expectedSha256 ? contracts.expectedSha256.slice(0, 12) : "N/A",
         "Docs & OpenAPI": resolveOpenApiDocsUrl(config),
       });
+      // Cross-issue regression propagation: flag any other @issue-<id> whose Cucumber scenario failed on this branch.
       for (const brokenId of evaluation.brokenIssueIds) {
         if (brokenId !== issueId) {
           await syncIssueOnProjectV2(config, ctx, brokenId, "Regression", {
@@ -1931,6 +1946,7 @@ export async function syncCommitTags(
           "--body",
           commentBody,
         ]);
+        // Auto-reopen closed issues when a commit tag moves them back to an active or Regression status.
         if (syncRes.state === "CLOSED") {
           operations.push({
             action: "reopen_issue",

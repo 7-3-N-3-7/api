@@ -57,6 +57,8 @@ function validateStaticHtml() {
     throw new Error("Git merge conflict markers found in docs/diagrams/diagram-oversigt.html");
   }
 
+  // Compile-only syntax check via vm.Script (no execution) catches broken inline <script>
+  // escaping across embedded d3, markmap-view, and viewer app blocks.
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   if (scripts.length < 3) {
     throw new Error(`Expected at least 3 <script> blocks (d3, markmap-view, app), found ${scripts.length}`);
@@ -159,6 +161,7 @@ async function validateInBrowser(diagrams) {
     pageErrors.push(String(err));
   });
 
+  // Load directly over file:// (no HTTP server) to enforce the zero-CDN standalone offline HTML contract.
   const baseUrl = pathToFileURL(HTML_PATH).href;
 
   try {

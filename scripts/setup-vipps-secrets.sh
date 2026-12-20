@@ -46,6 +46,8 @@ if [ -z "$INPUT_CLIENT_ID" ] || [ -z "$INPUT_CLIENT_SECRET" ] || [ -z "$INPUT_SU
   exit 1
 fi
 
+# Pass credentials to Python via environment variables instead of argv to avoid shell-quoting issues;
+# assumes a trusted single-admin host (note: the curl health check below passes headers on argv).
 export INPUT_MSN INPUT_PUBLIC_URL INPUT_CLINIC_IBAN INPUT_THERAPIST_IBAN INPUT_MGMT_IBAN
 export INPUT_CLIENT_ID INPUT_CLIENT_SECRET INPUT_SUB_KEY ENV_FILE
 
@@ -114,6 +116,8 @@ else
   echo "[OK] Vipps Production Access Token godkendt!"
 fi
 
+# WARNING: Targets local dev docker-compose.yml and .env (NOT docker-compose.prod.yml / --env-file .env.prod
+# or Docker /run/secrets); assumes a trusted single-admin workstation.
 echo "[..] Genstarter backend med opdaterede Docker Secrets..."
 (cd "$ROOT_DIR" && docker compose up -d backend)
 

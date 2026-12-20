@@ -1,3 +1,5 @@
+# LOCAL DEV ONLY: insecure Traefik dashboard (--api.insecure=true), host-published DB/broker ports,
+# and dev fallback secrets here are disabled/hardened in docker-compose.prod.yml.
 networks:
   public-net:
     driver: bridge
@@ -21,6 +23,7 @@ services:
     container_name: traefik
     restart: unless-stopped
     command:
+      # LOCAL DEV ONLY: exposes unauthenticated Traefik dashboard on :8080.
       - "--api.insecure=true"
       - "--providers.file.directory=/etc/traefik/dynamic"
       - "--providers.file.watch=true"
@@ -35,6 +38,7 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
     networks:
       public-net:
+        # Container-side alias keeps OIDC JWT issuer (http://platform.localhost/auth/...) identical between browser and containers.
         aliases:
           - platform.localhost
 
@@ -105,6 +109,7 @@ services:
       - backend-net
       - keycloak-net
     healthcheck:
+      # Pure bash /dev/tcp HTTP probe because the Keycloak 24 image omits curl and wget.
       test:
         [
           "CMD-SHELL",
@@ -152,6 +157,7 @@ services:
       - "3000:3000"
     environment:
       - BACKEND_INTERNAL_URL=http://backend:8081
+      # LOCAL DEV ONLY fallback; production injects bff_hmac_secret strictly via Docker secrets.
       - BFF_HMAC_SECRET=${BFF_HMAC_SECRET:-local-dev-bff-hmac-secret-32-bytes-minimum}
     networks:
     - public-net
@@ -190,6 +196,7 @@ services:
     environment:
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=${KEYCLOAK_ISSUER:-http://platform.localhost/auth/realms/EduJournal}
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=${KEYCLOAK_ISSUER:-http://platform.localhost/auth/realms/EduJournal}/protocol/openid-connect/certs
+      # LOCAL DEV ONLY fallback; must match frontend's BFF_HMAC_SECRET (prod uses Docker secrets).
       - BFF_HMAC_SECRET=${BFF_HMAC_SECRET:-local-dev-bff-hmac-secret-32-bytes-minimum}
     networks:
     - public-net
@@ -325,6 +332,8 @@ services:
       /run/secrets/kafka_offsets_topic_replication_factor) && exec
       /etc/confluent/docker/run"
 
+# Maps host .env values into /run/secrets/* files so local dev exercises the same
+# entrypoint-secrets.sh / *_FILE secret-loading contract as production.
 secrets:
   kafka_listener_security_protocol_map:
     environment: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP

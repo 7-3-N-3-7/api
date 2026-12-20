@@ -384,6 +384,8 @@ function resolveRelatedGithubLinks(job) {
   return links;
 }
 
+// Prevent embedded third-party JS bundles (d3, markmap-view) from prematurely closing
+// the surrounding <script> tag or opening an HTML comment block.
 function escapeInlineScript(code) {
   return code
     .replace(/<\/script/gi, "<\\/script")
@@ -409,6 +411,8 @@ function collectViewerJobs() {
   if (fs.existsSync(OPENAPI_SPEC_PATH)) {
     const rawSpec = fs.readFileSync(OPENAPI_SPEC_PATH, "utf8");
     const parsedSpec = JSON.parse(rawSpec);
+    // Normalize CRLF -> LF and trim outer whitespace for the viewer's OpenAPI SHA-256 display
+    // (note: sdlc-domain.ts computeNormalizedSha256 hashes without .trim()).
     const normalizedSha256 = crypto
       .createHash("sha256")
       .update(rawSpec.replace(/\r\n/g, "\n").trim(), "utf8")
@@ -965,6 +969,7 @@ async function renderMermaidForViewer(page, index, diagramCode) {
         svgEl.setAttribute("viewBox", `0 0 ${origW} ${origH}`);
       }
 
+      // Make the SVG fluid to its container while preserving natural aspect ratio via viewBox.
       svgEl.setAttribute("width", "100%");
       svgEl.removeAttribute("height");
       svgEl.style.maxWidth = `${origW}px`;
@@ -993,6 +998,7 @@ async function renderMermaidForViewer(page, index, diagramCode) {
 
 function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
   const total = diagrams.length;
+  // Escape <, >, and Unicode line separators so embedded SVG/OpenAPI JSON cannot break out of <script>.
   const safeJson = JSON.stringify(diagrams)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -3241,6 +3247,8 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       }
     }
 
+    // Pan and zoom by rewriting SVG viewBox (up to 2500% / 25x in zoomAroundPoint) instead of
+    // CSS transform scaling so vector lines and text stay razor-sharp at high zoom levels.
     function updateCamera() {
       if (!activeSvg) return;
       const vpW = Math.max(1, viewport.clientWidth);
@@ -3330,6 +3338,8 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
       }
     }
 
+    // Compensate for cross-OS font metric differences in Mermaid foreignObject labels:
+    // expand overflowing edge/cluster labels and gently downscale clipped node labels (>= 0.75).
     function autoFitForeignObjects(svgEl) {
       if (!svgEl) return;
       const fos = svgEl.querySelectorAll('foreignObject');

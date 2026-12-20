@@ -48,6 +48,8 @@ function sanitizeId(raw) {
   return String(raw).replace(/[^A-Za-z0-9_]/g, "_");
 }
 
+// Zero-dependency convention-driven Java regex scanner (not a full AST):
+// classifies types by Spring/JPA annotations and naming suffixes.
 function parseJavaFile(filePath) {
   const src = fs.readFileSync(filePath, "utf8");
   const relPath = path.relative(path.join(ROOT_DIR, "backend"), filePath).replace(/\\/g, "/");
@@ -112,7 +114,7 @@ function parseJavaFile(filePath) {
 
       const extractTypeNames = (clause) => {
         if (!clause) return [];
-        // Strip generic type params <...>
+        // Strip generic type params <...> (assumes non-nested generics in extends/implements clauses).
         const noGenerics = clause.replace(/<[^>]*>/g, "");
         return noGenerics
           .split(",")
@@ -155,6 +157,7 @@ function parseJavaFile(filePath) {
         routes,
       });
     } else if (!trimmed.startsWith("import ") && !trimmed.startsWith("package ")) {
+      // Reset buffered annotations on non-declaration lines so method/field annotations do not leak onto later types.
       pendingAnnotations.length = 0;
     }
   }
@@ -433,6 +436,8 @@ function buildBackendPlantUml(parsedFiles) {
   return lines.join("\n");
 }
 
+// Convention-driven regex scanner (no AST): components require a known UI suffix,
+// DTOs must end in Dto, and Core edges are inferred from BaseApiService/useBaseCrud/@edujournal/contracts.
 function parseTsFile(filePath) {
   const src = fs.readFileSync(filePath, "utf8");
   const relPath = path.relative(path.join(ROOT_DIR, "frontend"), filePath).replace(/\\/g, "/");
@@ -498,6 +503,8 @@ function parseTsFile(filePath) {
   };
 }
 
+// Prefer monorepo workspace packages (packages/*/src) over the legacy src/{core,features} layout;
+// exclude unit tests and the core root re-export barrel to avoid duplicate diagram nodes.
 function scanFrontend() {
   const isSource = (fullPath, name) =>
     /\.(ts|tsx)$/.test(name) &&

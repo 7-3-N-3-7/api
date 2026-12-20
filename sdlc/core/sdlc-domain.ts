@@ -1,3 +1,7 @@
+/**
+ * Pure, Zero-IO SDLC domain core (no fs, env, or network side effects).
+ * All GitHub CLI/GraphQL and filesystem I/O lives in sdlc-github.ts.
+ */
 import crypto from "node:crypto";
 
 export type ProjectStatus =
@@ -595,6 +599,8 @@ export function extractFeatureMetadata(
   };
 }
 
+// Walk contiguous @tag lines above the scenario to swap @spawn-sub-issue in place;
+// if absent, insert a new indented tag line so re-runs stay idempotent.
 export function replaceSpawnSubIssueTag(
   featureText: string,
   scenarioTitle: string,
@@ -700,6 +706,8 @@ export function parseCucumberJsonReport(
       const scenarioTags = (element.tags || [])
         .map((t) => t.name || "")
         .filter(Boolean);
+      // Treat 0-step scenarios or any non-"passed" step (skipped/undefined/pending) as failed
+      // so empty or unimplemented specs cannot silently pass the BDD gate.
       const steps = element.steps || [];
       const hasFailed =
         steps.length === 0 ||
@@ -738,6 +746,8 @@ export function parseCucumberJsonReport(
   };
 }
 
+// Strip nested <package> blocks so only the 6 report-level aggregate <counter> tags remain;
+// 0-total counters default to 1.0 (100%) to avoid false failures on branchless code.
 export function parseJacocoXmlReport(xmlText: string): JacocoCoverageMetrics {
   const withoutPackages = xmlText.replace(/<package\b[\s\S]*?<\/package>/g, "");
   const counters: Record<string, number> = {};
@@ -789,6 +799,7 @@ function pct(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
 
+// Normalize CRLF to LF before hashing so Windows and Linux checkouts yield identical OpenAPI SHA-256 digests.
 export function computeNormalizedSha256(content: string): string {
   return crypto
     .createHash("sha256")
@@ -901,6 +912,11 @@ export function isTerminalSubIssueStatus(status: ProjectStatus): boolean {
   return status === "Done" || status === "Released";
 }
 
+// State precedence:
+// 1) Regression (previously Done + failing required BDD/OpenAPI or broken @issue-<id>) trumps Done.
+// 2) Done (merged & canMerge) / Valid Gate (spec valid + all 6 JaCoCo + 4 Istanbul + OpenAPI SHA + all Sub-Issues Done/Released).
+// 3) Inner TDD (any passing BDD, implementation commits, or existing/open Sub-Issues keep parent here).
+// 4) Invalid (Outer BDD) -> Spec Ready -> Backlog.
 export function evaluateSdlcState(
   input: SdlcEvaluationInput,
   config: SdlcConfig
@@ -1325,6 +1341,7 @@ export function injectSeedIssueTags(
     }
   }
 
+  // Iterate bottom-to-top so splicing tag lines does not shift earlier scenario indices.
   for (let i = scenarioMatches.length - 1; i >= 0; i--) {
     const entry = scenarioMatches[i];
     upsertHeaderTags(lines, entry.idx, featureIdx + 1, stripPrefixes, [
@@ -1479,6 +1496,8 @@ export function parseCommitTagActions(
   const rawTags = config.projectBoard.commitStatusTags || DEFAULT_COMMIT_STATUS_TAGS;
   const tagMap = new Map<string, { status: ProjectStatus; tag: string }>();
 
+  // Governance invariant: commit tags may never transition cards to terminal Done or Released;
+  // only CI verification gates and GHCR promotion can set terminal statuses.
   for (const [rawKey, status] of Object.entries(rawTags)) {
     const key = rawKey.trim().toLowerCase().replace(/^#/, "");
     if (
@@ -1569,6 +1588,8 @@ export function parseCommitTagActions(
       }
     }
 
+    // Carry the commit's final status tag onto untagged issue refs (or the branch's issue ID
+    // if no line matched explicitly); finalByKey keeps idempotent last-write-wins per issue.
     if (lastStatusMatch) {
       if (unmatchedIssues.length > 0) {
         for (const ref of unmatchedIssues) {

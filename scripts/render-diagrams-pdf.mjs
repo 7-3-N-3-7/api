@@ -35,6 +35,8 @@ export const EXCLUDED_INFRA_SLUGS = new Set([
   "class-diagram-swimlane-finance",
 ]);
 
+// Positionally coupled 1:1 with the Mermaid blocks in HOVEDOPGAVE_DIAGRAMMER.md;
+// inserting or reordering blocks there requires updating this slug list in lockstep.
 export const KATALOG_SLUGS = [
   "katalog-05-cicd-pipeline-bdd-tdd",
   "katalog-06-er-diagram-polyglot",
@@ -59,6 +61,8 @@ export const KATALOG_SLUGS = [
   "katalog-25-sequence-landing-to-roleguard",
 ];
 
+// Escape <placeholder> tokens (preserving whitelisted formatting tags) so Mermaid htmlLabels
+// does not parse them as unknown HTML elements and silently drop the text.
 export function sanitizeFlowchartPlaceholders(code) {
   const withoutInit = code.replace(/^\s*%%\{[\s\S]*?\}%%\s*/u, "").trimStart();
   if (!/^(?:flowchart|graph|stateDiagram(?:-v2)?|erDiagram)\b/i.test(withoutInit)) {
@@ -73,6 +77,7 @@ export function sanitizeFlowchartPlaceholders(code) {
   });
 }
 
+// Convert literal \n escapes to <br/> for diagram types that do not break lines on raw \n.
 export function normalizeMermaidLineBreaks(code) {
   const withoutInit = code.replace(/^\s*%%\{[\s\S]*?\}%%\s*/u, "").trimStart();
   if (!/^(?:sequenceDiagram|stateDiagram(?:-v2)?)\b/i.test(withoutInit)) {
@@ -259,6 +264,8 @@ function countPdfPages(pdfBuffer) {
   return matches ? matches.length : 0;
 }
 
+// CI regression guard against Chromium Skia silently rasterizing SVG filters/masks;
+// scans raw latin1 PDF dictionaries and rejects embedded /Image objects >128px.
 function findLargeRasterImages(pdfBuffer) {
   const raw = pdfBuffer.toString("latin1");
   const matches = raw.match(/<<[^>]*?\/Subtype\s*\/Image[^>]*?>>/g) || [];
@@ -480,6 +487,8 @@ async function renderMermaidSvgInPage(context, mermaidJsContent, job) {
     // Chromium printToPDF scale range is [0.1, 2.0]
     const clampedScale = Math.max(0.1, scale);
 
+    // Single-page retry loop: Chromium sub-pixel layout rounding can spill onto a 2nd page,
+    // so grow extraPad across up to 3 attempts until the PDF fits strictly on 1 page.
     let extraPad = 4;
     let pdfBuffer;
     let pageCount = 0;
@@ -567,7 +576,8 @@ async function renderStaticSvgInPage(context, rawSvgText, job) {
         await document.fonts.ready;
       }
 
-      // For D2 SVGs, insert crisp opaque vector label pills behind edge labels (replacing removed <mask>)
+      // D2 uses SVG <mask> to cut gaps behind edge labels, which Chromium Skia rasterizes;
+      // after stripping <mask>, insert opaque vector <rect> pills to keep labels readable and 100% vector.
       if (isD2) {
         const ns = "http://www.w3.org/2000/svg";
         const edgeLabels = svgEl.querySelectorAll("text.text-italic");
@@ -634,6 +644,8 @@ async function renderStaticSvgInPage(context, rawSvgText, job) {
       };
     }, { maxDim: MAX_PDF_DIM_PX, padPx: PAD_PX });
 
+    // Single-page retry loop: Chromium sub-pixel layout rounding can spill onto a 2nd page,
+    // so grow extraPad across up to 3 attempts until the PDF fits strictly on 1 page.
     let extraPad = 4;
     let pdfBuffer;
     let pageCount = 0;

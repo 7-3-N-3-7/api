@@ -5,6 +5,8 @@ x-logging: &default-logging
     max-file: "2"
 
 networks:
+  # Explicit network name matches Traefik's --providers.docker.network=edujournal_public-net
+  # to prevent 504 routing errors on multi-homed containers (backend, keycloak).
   public-net:
     name: edujournal_public-net
     driver: bridge
@@ -46,6 +48,8 @@ services:
       - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
       - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
       - "--log.level=INFO"
+    # Zero-Trust edge: Traefik is the ONLY service publishing host ports (80/443);
+    # all app and stateful containers remain strictly internal.
     ports:
       - "80:80"
       - "443:443"
@@ -54,6 +58,7 @@ services:
       - "traefik_letsencrypt:/letsencrypt"
     networks:
       public-net:
+        # Internal DNS aliases avoid VPS hairpin-NAT failures on container-to-container HTTPS calls (e.g., NextAuth -> Keycloak).
         aliases:
           - "${DOMAIN:-164.90.233.226.nip.io}"
           - "platform.${DOMAIN:-164.90.233.226.nip.io}"
@@ -72,6 +77,8 @@ services:
       - "${DOCKER_CONFIG_DIR:-/root/.docker}:/root/.docker:ro"
     environment:
       - DOCKER_CONFIG=/root/.docker
+      # Opt-in only: auto-updates ONLY frontend & backend (labeled watchtower.enable=true),
+      # never stateful databases, Keycloak, or Traefik.
       - WATCHTOWER_LABEL_ENABLE=true
       - WATCHTOWER_CLEANUP=true
       - WATCHTOWER_POLL_INTERVAL=${WATCHTOWER_POLL_INTERVAL:-600}
@@ -229,7 +236,9 @@ services:
     logging: *default-logging
     environment:
       - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC
+      # Disable Kafka auto-configuration unless the optional "streaming" profile is enabled.
       - SPRING_AUTOCONFIGURE_EXCLUDE=${SPRING_AUTOCONFIGURE_EXCLUDE-org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration}
+      # Split OIDC: validate public HTTPS iss claim while fetching JWKS over internal backend-net (avoids startup TLS loopback).
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=${KEYCLOAK_ISSUER:-https://${DOMAIN:-164.90.233.226.nip.io}/auth/realms/EduJournal}
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/auth/realms/EduJournal/protocol/openid-connect/certs
       - JOURNAL_GIT_REPO_PATH=/app/journal-repo
@@ -259,6 +268,9 @@ services:
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.priority=90"
+      # Zero-Trust anti-spoofing defense: empty customrequestheaders values instruct Traefik v3 to strip
+      # all 7 external X-Auth-* headers from the internet; trusted Next.js BFF calls hit http://backend:8081
+      # directly over public-net with HMAC-signed identity headers.
       - "traefik.http.routers.backend.middlewares=strip-bff-identity"
       - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-User-Uuid="
       - "traefik.http.middlewares.strip-bff-identity.headers.customrequestheaders.X-Auth-Username="
@@ -310,6 +322,7 @@ services:
     networks:
       - backend-net
     healthcheck:
+      # Double-dollar ($$) escapes Compose host interpolation so secret files are read inside the container shell.
       test: ["CMD-SHELL", "pg_isready -U $$(cat /run/secrets/postgres_user) -d $$(cat /run/secrets/postgres_db)"]
       interval: 5s
       timeout: 5s
@@ -347,6 +360,8 @@ services:
     networks:
       - backend-net
 
+  # Optional "streaming" profile keeps ZooKeeper & Kafka off the default lean VPS footprint;
+  # $$ defers /run/secrets/* expansion to the container shell before exec hands off PID 1.
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.0
     container_name: zookeeper

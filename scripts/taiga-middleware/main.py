@@ -1,3 +1,5 @@
+"""LEGACY / UNUSED (Sprint 1-2 prototype): Replaced by sdlc/core/. Not wired into Compose or CI. Do not deploy without Taiga HMAC verification."""
+
 import os
 import re
 import requests
@@ -9,6 +11,7 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 GITHUB_REPO_FRONTEND = os.getenv("GITHUB_REPO_FRONTEND")
 GITHUB_REPO_BACKEND = os.getenv("GITHUB_REPO_BACKEND")
 
+# WARNING: No X-TAIGA-WEBHOOK-SIGNATURE HMAC verification; do not expose publicly.
 @app.post("/taiga-webhook")
 async def taiga_webhook(request: Request):
     payload = await request.json()
