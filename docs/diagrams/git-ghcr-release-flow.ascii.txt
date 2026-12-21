@@ -13,8 +13,8 @@
 │ Pull Request -> dev  (sdlc-verify-and-sync.yml)                                  │
 │                                                                                  │
 │   ┌───────────────────────────────┐      ┌───────────────────────────────────┐   │
-│   │ 2a. Backend Gate (Java 17)    │      │ 2b. Frontend & SDLC Core Gate     │   │
-│   │  • JUnit 5 + Cucumber-JVM     │      │  • OpenAPI api-types + tsc        │   │
+│   │ 2a. Backend Gate (Java 25)    │      │ 2b. Frontend & SDLC Core Gate     │   │
+│   │  • JUnit 6 + Cucumber-JVM 8   │      │  • OpenAPI api-types + tsc        │   │
 │   │  • 100% JaCoCo (6 tællere)    │      │  • Vitest + 100% Istanbul (4)     │   │
 │   │  • OpenApiExportTest (SSOT)   │      │  • Next.js build + Playwright     │   │
 │   └───────────────┬───────────────┘      └─────────────────┬─────────────────┘   │

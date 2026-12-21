@@ -91,6 +91,15 @@ classDiagram
             +update(UUID id, DTO dto) DTO
             +deleteById(UUID id) void
         }
+
+        class GitBranchStorage {
+            <<JGitPlumbing>>
+            -ReentrantReadWriteLock rwLock
+            +initRepository(String repoPath) Git
+            +appendAndCommit(Git, String branch, Map files, ...) String
+            +readBranchCommits(Git, String path, List allowedBranches) List~BranchCommit~
+            +listBranches(Git) List~String~
+        }
     }
 
     namespace com_platform_config {

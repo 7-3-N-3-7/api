@@ -11,7 +11,7 @@
  *   - Markmap (MARKMAP): docs/mindmaps/*.mm.md (interactive collapsible mindmaps)
  *   - D2 (D2): docs/diagrams/*.d2 (declarative C4 / container architecture diagrams)
  *   - AsciiFlow (ASCII): docs/diagrams/*.ascii.txt (IDE-, terminal- & AI-readable diagrams)
- *   - OpenAPI 3.0 (OPENAPI): specs/openapi/openapi.json (interactive SSOT API Reference & DTO schemas)
+ *   - OpenAPI 3.1 (OPENAPI): specs/openapi/openapi.json (interactive SSOT API Reference & DTO schemas)
  */
 
 import { spawnSync } from "node:child_process";
@@ -61,11 +61,11 @@ const DOCS_META = {
   },
   "double-loop-tdd": {
     title: "Outside-In Double-Loop TDD",
-    note: "Flowchart over Outside-In Double-Loop TDD-arbejdsgangen, der kobler det ydre BDD/Cucumber-loop (API-kontrakt & RFC 7807) med det indre JUnit 5/Mockito-loop (isoleret domænelogik).",
+    note: "Flowchart over Outside-In Double-Loop TDD-arbejdsgangen, der kobler det ydre BDD/Cucumber-loop (API-kontrakt & RFC 7807) med det indre JUnit 6/Mockito-loop (isoleret domænelogik).",
   },
   "fullstack-symmetry": {
     title: "1:1 Full-Stack Arkitektursymmetri",
-    note: "Arkitekturdiagram der illustrerer 1:1 full-stack symmetrien mellem Java/Spring Boot-backenden og den todelte TypeScript/React-frontend (apps/landing Zero-Trust Gateway + apps/dashboard med 2-fils Core og rollebeskyttede Vertical Slices).",
+    note: "Arkitekturdiagram der illustrerer 1:1 full-stack symmetrien mellem Java 25 / Spring Boot 4.2.1-backenden og den todelte TypeScript/React-frontend (apps/landing Zero-Trust Gateway + apps/dashboard med 2-fils Core og rollebeskyttede Vertical Slices).",
   },
   "generic-sdlc-architecture": {
     title: "Generisk GitHub SDLC-Framework",
@@ -77,12 +77,12 @@ const GENERATED_META = {
   "backend-code-class-diagram": {
     mmdSlug: "autogen-backend-classes",
     pumlSlug: "autogen-backend-classes-puml",
-    mmdTitle: "Live Backend Klassediagram (Auto-genereret fra Java 17)",
+    mmdTitle: "Live Backend Klassediagram (Auto-genereret fra Java 25)",
     mmdNote:
-      "Auto-genereret Mermaid-klassediagram udtrukket direkte fra Java 17-kildekoden i 7-3-N-3-7/backend (Core, Config og alle Vertical Feature Slices inkl. REST-ruter og DTO-kontrakter).",
+      "Auto-genereret Mermaid-klassediagram udtrukket direkte fra Java 25-kildekoden i 7-3-N-3-7/backend (Core inkl. GitBranchStorage, Config og alle Vertical Feature Slices inkl. REST-ruter og DTO-kontrakter).",
     pumlTitle: "Live Backend Klassediagram (Auto-genereret PlantUML)",
     pumlNote:
-      "Auto-genereret PlantUML-klassediagram udtrukket direkte fra Java 17-kildekoden i 7-3-N-3-7/backend og renderet automatisk i CI.",
+      "Auto-genereret PlantUML-klassediagram udtrukket direkte fra Java 25-kildekoden i 7-3-N-3-7/backend og renderet automatisk i CI.",
   },
   "frontend-code-architecture": {
     mmdSlug: "autogen-frontend-architecture",
@@ -95,7 +95,7 @@ const GENERATED_META = {
 const MINDMAP_META = {
   "edujournal-architecture-map": {
     title: "EduJournal Platform Arkitektur & Tech Stack (Markmap)",
-    note: "Interaktivt, foldbart Markmap-mindmap over hele EduJournal-platformen: Dual-App Frontend, Spring Boot 3.3 Vertical Slices, Polyglot Persistens og GHCR Supply Chain.",
+    note: "Interaktivt, foldbart Markmap-mindmap over hele EduJournal-platformen: Dual-App Frontend, Spring Boot 4.2.1 (Java 25 LTS / Jakarta EE 11) Vertical Slices, Virtual Threads & HikariCP, Polyglot Persistens og GHCR Supply Chain.",
   },
   "sdlc-governance-map": {
     title: "Generisk GitHub SDLC & Quality Gates (Markmap)",
@@ -111,7 +111,7 @@ const MINDMAP_META = {
   },
   "generated-codebase-map": {
     title: "Live Codebase Map — Slices, REST, BDD & OpenAPI (Auto-genereret)",
-    note: "Auto-genereret interaktivt Markmap-træ bygget direkte fra live Java-slices, TypeScript-views, OpenAPI 3.0.1 SSOT og fælles Gherkin .feature-specifikationer.",
+    note: "Auto-genereret interaktivt Markmap-træ bygget direkte fra live Java 25-slices, TypeScript-views, OpenAPI 3.1.0 SSOT og fælles Gherkin .feature-specifikationer.",
   },
 };
 
@@ -148,7 +148,7 @@ const INFRA_META = {
   },
   "class-diagram-backend": {
     title: "Samlet Backend Arkitekturoverblik",
-    note: "Samlet backend-arkitekturoverblik (Java 17 / Spring Boot 3.3), der viser samspillet mellem 2-fils Core-laget, tværgående sikkerheds-/cache-/event-services og alle 7 aktive indkapslede Vertical Slices i opgavens scope inkl. ManagementFeature.",
+    note: "Samlet backend-arkitekturoverblik (Java 25 LTS / Spring Boot 4.2.1 / Jakarta EE 11), der viser samspillet mellem 2-fils CRUD Core-laget + GitBranchStorage, tværgående sikkerheds-/cache-/event-services og alle 7 aktive indkapslede Vertical Slices i opgavens scope inkl. ManagementFeature.",
   },
   "class-diagram-frontend": {
     title: "Frontend Dual-App & Slice Arkitektur",
@@ -164,7 +164,7 @@ const INFRA_META = {
   },
   "class-diagram-swimlane-core": {
     title: "Swimlane 0: Generic 2-Fils Core Framework",
-    note: "Detaljeret UML-klassediagram for Swimlane 0: Det generiske 2-fils Core-framework (BaseDomainCore og BaseWebCore) samt tværgående sikkerheds-, cache- og event-komponenter.",
+    note: "Detaljeret UML-klassediagram for Swimlane 0: Det generiske 2-fils CRUD Core-framework (BaseDomainCore og BaseWebCore), GitBranchStorage (fysiske JGit refs/heads/*) samt tværgående sikkerheds-, cache- og event-komponenter.",
   },
   "class-diagram-swimlane-i18n": {
     title: "Swimlane 6: I18n & MongoDB Sprogordbog",
@@ -172,7 +172,7 @@ const INFRA_META = {
   },
   "class-diagram-swimlane-journal": {
     title: "Swimlane 2: Journal & JGit Versionsstyring",
-    note: "Detaljeret UML-klassediagram for Swimlane 2: Patientjournaler, fortrolige terapeutnoter og uforanderlig JGit-versionsstyring (/api/v1/journals) i JournalFeature.",
+    note: "Detaljeret UML-klassediagram for Swimlane 2: Patientjournaler, fortrolige terapeutnoter og uforanderlig JGit-versionsstyring på fysiske Git-branches (refs/heads/*) via GitBranchStorage (/api/v1/journals) i JournalFeature.",
   },
   "class-diagram-swimlane-psychotraumatology": {
     title: "Swimlane 3: Psykotraumatologi (PCL-5)",
@@ -198,7 +198,7 @@ const INFRA_META = {
 
 const KATALOG_NOTES = {
   "katalog-05-cicd-pipeline-bdd-tdd":
-    "Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over GitHub Actions commit-tag-synk, 100 % JaCoCo/Istanbul gates og OpenAPI 3.0.1 SSOT til GHCR :dev staging (SLSA + Trivy SARIF), SHA-256 digest promotion til :main (Released) og Watchtower live-deployment på DigitalOcean VPS.",
+    "Samlet CI/CD- og SDLC-pipeline fra lokal BDD/TDD-kodning over GitHub Actions commit-tag-synk, 100 % JaCoCo/Istanbul gates og OpenAPI 3.1.0 SSOT til GHCR :dev staging (SLSA + Trivy SARIF), SHA-256 digest promotion til :main (Released) og Watchtower live-deployment på DigitalOcean VPS.",
   "katalog-06-er-diagram-polyglot":
     "Komplet Polyglot ER-diagram for PostgreSQL (business-db), MongoDB (i18n_dictionaries) og Eclipse JGit (journal-repo).",
   "katalog-07-state-samtykke-handshake":
@@ -288,13 +288,14 @@ function resolveRelatedGithubLinks(job) {
     add("api", "specs/features/appointment.feature", `${API_BLOB}specs/features/appointment.feature`);
     add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("clinic-platform") || slug.includes("samtykke-handshake")) {
-    add("backend", "ClinicPlatformFeature.java", `${BE_BLOB}src/main/java/com/platform/features/clinic/ClinicPlatformFeature.java`);
+    add("backend", "ClinicPlatformService.java", `${BE_BLOB}src/main/java/com/platform/features/clinic/ClinicPlatformService.java`);
     add("frontend", "ClinicPlatformFeature.tsx", `${FE_BLOB}src/features/clinic/ClinicPlatformFeature.tsx`);
     add("api", "specs/features/clinic.feature", `${API_BLOB}specs/features/clinic.feature`);
     add("api", "specs/features/journal.feature", `${API_BLOB}specs/features/journal.feature`);
     add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else if (slug.includes("journal")) {
     add("backend", "JournalFeature.java", `${BE_BLOB}src/main/java/com/platform/features/journal/JournalFeature.java`);
+    add("backend", "GitBranchStorage.java", `${BE_BLOB}src/main/java/com/platform/core/GitBranchStorage.java`);
     add("frontend", "JournalFeature.tsx", `${FE_BLOB}src/features/journal/JournalFeature.tsx`);
     add("api", "specs/features/journal.feature", `${API_BLOB}specs/features/journal.feature`);
     add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
@@ -367,7 +368,8 @@ function resolveRelatedGithubLinks(job) {
     add("backend", "BaseWebCore.java", `${BE_BLOB}src/main/java/com/platform/core/BaseWebCore.java`);
     add("backend", "AppointmentFeature.java", `${BE_BLOB}src/main/java/com/platform/features/appointment/AppointmentFeature.java`);
     add("backend", "JournalFeature.java", `${BE_BLOB}src/main/java/com/platform/features/journal/JournalFeature.java`);
-    add("backend", "ClinicPlatformFeature.java", `${BE_BLOB}src/main/java/com/platform/features/clinic/ClinicPlatformFeature.java`);
+    add("backend", "GitBranchStorage.java", `${BE_BLOB}src/main/java/com/platform/core/GitBranchStorage.java`);
+    add("backend", "ClinicPlatformService.java", `${BE_BLOB}src/main/java/com/platform/features/clinic/ClinicPlatformService.java`);
     add("api", "specs/openapi/openapi.json", `${API_BLOB}specs/openapi/openapi.json`);
   } else {
     add("api", "docker-compose.prod.yml", `${API_BLOB}docker-compose.prod.yml`);
@@ -405,7 +407,7 @@ function extractFirstHeading(markdown, fallback) {
 function collectViewerJobs() {
   const jobs = [];
 
-  // 0. specs/openapi/openapi.json — Interactive OpenAPI 3.0 SSOT Reference
+  // 0. specs/openapi/openapi.json — Interactive OpenAPI 3.1 SSOT Reference
   if (fs.existsSync(OPENAPI_SPEC_PATH)) {
     const rawSpec = fs.readFileSync(OPENAPI_SPEC_PATH, "utf8");
     const parsedSpec = JSON.parse(rawSpec);
@@ -430,7 +432,7 @@ function collectViewerJobs() {
     jobs.push({
       slug: "openapi-reference",
       groupId: "openapi",
-      groupLabel: "specs/openapi/ — Interaktiv OpenAPI 3.0 API-Reference (SSOT) (1)",
+      groupLabel: "specs/openapi/ — Interaktiv OpenAPI 3.1 API-Reference (SSOT) (1)",
       relPath,
       fileName: "openapi.json",
       type: "OPENAPI",
@@ -2270,7 +2272,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
               <pre class="ascii-pre" id="ascii-pre"></pre>
             </div>
           </div>
-          <div id="openapi-viewport" class="hidden" aria-label="Interaktiv OpenAPI 3.0 API-reference"></div>
+          <div id="openapi-viewport" class="hidden" aria-label="Interaktiv OpenAPI 3.1 API-reference"></div>
           <div class="hint-pill" id="hint-pill">Scroll: Zoom • Træk: Panorér • Dobbeltklik: 2× Zoom • C: Kildekode</div>
         </div>
 
@@ -2386,7 +2388,7 @@ function buildHtmlDocument(diagrams, d3Bundle, markmapViewBundle) {
     }
 
     function engineDisplayName(type) {
-      if (type === 'OPENAPI') return 'OpenAPI 3.0 Interaktiv API-Reference';
+      if (type === 'OPENAPI') return 'OpenAPI 3.1 Interaktiv API-Reference';
       if (type === 'PUML') return 'PlantUML Vektor';
       if (type === 'MARKMAP') return 'Markmap Interaktivt Mindmap';
       if (type === 'D2') return 'D2 Deklarativ Vektor';

@@ -15,6 +15,12 @@ classDiagram
         class Identifiable {
             <<interface>>
         }
+        class GitBranchStorage {
+            <<JGitPlumbing refs/heads/*>>
+            -ReentrantReadWriteLock rwLock
+            +appendAndCommit(...) String
+            +readBranchCommits(...) List~BranchCommit~
+        }
     }
 
     namespace JournalFeature_Slice {
@@ -50,10 +56,12 @@ classDiagram
 
         class JournalGitService {
             <<package-private Service JGit>>
-            -ReentrantLock gitWriteLock
+            -GitBranchStorage branchStorage
+            -Map historyCache_LRU_512
             +init() void
             +commitJournalEntryWithHash(String patientId, String content, String msg, String author, String branch) String
-            +readJournalEntry(String patientId) String
+            +listBranches() List~String~
+            +readJournalEntry(String patientId, String branch) String
             +getCommitHistory(String patientId) List~Map~
         }
 
@@ -132,5 +140,6 @@ classDiagram
     JournalService --> JournalEntryRepository : gemmer klientindlæg
     JournalService --> TherapistClinicalNoteRepository : gemmer fortrolige noter
     JournalService --> TherapistNoteRepository : gemmer lægenoter
-    JournalService --> JournalGitService : committer SHA-1 snapshot
+    JournalService --> JournalGitService : committer SHA-1 på refs/heads/*
+    JournalGitService --> GitBranchStorage : in-memory DirCache & CAS RefUpdate
     JournalService ..> JournalEntryDto : filtrerer & returnerer DTO

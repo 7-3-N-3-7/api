@@ -123,6 +123,7 @@ erDiagram
 
     git_audit_commits {
         VARCHAR commit_hash PK "SHA-1 (40 tegn)"
+        VARCHAR branch_ref "refs/heads/<branch>"
         VARCHAR author_name "NOT NULL"
         VARCHAR message "NOT NULL"
         TEXT blob_markdown "Markdown Snapshot"

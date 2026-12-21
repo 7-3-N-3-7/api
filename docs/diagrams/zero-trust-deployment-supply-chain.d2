@@ -96,7 +96,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
       }
     }
 
-    backend: "Spring Boot 3.3 API (:8081)\nghcr.io/7-3-n-3-7/backend:main\nJWT + HMAC-SHA256 BFF Filter (401)\n7 Slices (OpenAPI/Finance fra i prod)" {
+    backend: "Spring Boot 4.2.1 API (:8081)\nJava 25 Virtual Threads + HikariCP (max 20)\nghcr.io/7-3-n-3-7/backend:main\nJWT + HMAC-SHA256 BFF Filter (401)" {
       style: {
         fill: "#ECFDF5"
         stroke: "#059669"
@@ -152,7 +152,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
       border-radius: 10
     }
 
-    business_db: "PostgreSQL 16 (business-db)\nKlinik, Aftaler, PCL-5\n(business_db_data)" {
+    business_db: "PostgreSQL 16 (business-db)\nmax_connections=40 (50% headroom)\nKlinik, Aftaler, PCL-5 (business_db_data)" {
       shape: cylinder
       style: {
         fill: "#EFF6FF"
@@ -176,7 +176,7 @@ runtime: "Zero-Trust Produktionsmiljø (docker-compose.prod.yml — 4 Isolerede 
       }
     }
 
-    jgit_vol: "Eclipse JGit Volume\n/app/journal-repo\n(journal_repo_data)" {
+    jgit_vol: "Eclipse JGit Volume\n/app/journal-repo (refs/heads/*)\n(journal_repo_data)" {
       shape: cylinder
       style: {
         fill: "#FEFCE8"

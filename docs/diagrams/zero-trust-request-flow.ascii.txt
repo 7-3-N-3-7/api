@@ -17,10 +17,10 @@
 │                       │ HTTPS                            │ Stripped X-Auth-*     │
 │                       ▼                                  ▼                       │
 │   ┌───────────────────────────────────┐    ┌─────────────────────────────────┐   │
-│   │ Next.js 16 Dual-App & BFF (:3000) │    │ Spring Boot 3.3 API (:8081)     │   │
-│   │  • HTTP-only NextAuth Cookies     ├───►│  • SecurityConfig (OAuth2 JWT)  │   │
+│   │ Next.js 16 Dual-App & BFF (:3000) │    │ Spring Boot 4.2.1 API (:8081)   │   │
+│   │  • HTTP-only NextAuth Cookies     ├───►│  • Java 25 Virtual Threads      │   │
 │   │  • Proxy: /api/backend/[...path]  │    │  • 2-File Core + RFC 7807       │   │
-│   │  • Bearer JWT + Verified X-Auth   │    │  • 7 Aktive Vertical Slices     │   │
+│   │  • Bearer JWT + Verified X-Auth   │    │  • 7 Slices + HikariCP (max 20) │   │
 │   └───────────────────┬───────────────┘    └──────┬────────────────────┬─────┘   │
 └───────────────────────┼───────────────────────────┼────────────────────┼─────────┘
                         │ OIDC Token Exchange       │ JWKS Validering    │

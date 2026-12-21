@@ -1,8 +1,8 @@
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#2563EB', 'lineColor': '#334155', 'secondaryColor': '#F8FAFC', 'tertiaryColor': '#FEFCE8', 'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '14px'}, 'flowchart': {'curve': 'basis', 'nodeSpacing': 75, 'rankSpacing': 90, 'padding': 20, 'subGraphTitleMargin': {'top': 12, 'bottom': 12}}}}%%
 flowchart TB
-    subgraph Backend ["Backend (Java 17 / Spring Boot 3.3 — Vertical Slice Arkitektur)"]
+    subgraph Backend ["Backend (Java 25 LTS / Spring Boot 4.2.1 / Jakarta EE 11 — Vertical Slice Arkitektur)"]
         direction TB
-        subgraph BackendCore ["Generisk 2-Fils Core (com.platform.core)"]
+        subgraph BackendCore ["Generisk 2-Fils CRUD Core + GitBranchStorage (com.platform.core)"]
             direction LR
             JavaDomainCore["BaseDomainCore.java
 • interface HasId / Identifiable
@@ -12,6 +12,10 @@ flowchart TB
             JavaWebCore["BaseWebCore.java
 • abstract class BaseController<Entity, DTO>
 • GlobalExceptionHandler (RFC 7807)"]
+            JavaGitCore["GitBranchStorage.java
+• JGit plumbing på refs/heads/*
+• In-memory DirCache + CAS RefUpdate
+• ReentrantReadWriteLock & fsync"]
             JavaWebCore -->|"afhænger af"| JavaDomainCore
         end
 
@@ -23,9 +27,10 @@ clinic/* (10 package-private filer)"]
 PsychotraumatologyFeature.java"]
             JavaSliceOps["ManagementFeature.java
 UserFeature.java & I18nFeature.java"]
-            JavaNote["Backend-indkapsling:
+            JavaNote["Backend-indkapsling & Runtime:
 Alle Entities, Services, Repositories & Controllers er package-private.
-Kun smalle Port-interfaces og read-only record-DTO'er/Snapshots eksponeres."]
+Kun smalle Port-interfaces og read-only record-DTO'er/Snapshots eksponeres.
+Virtual Threads aktiveret + HikariCP bounded pool (max 20) + open-in-view=false."]
         end
 
         BackendSlices -->|"nedarver fra BaseService & BaseController"| BackendCore
@@ -79,7 +84,7 @@ ESLint no-restricted-imports + DeepReadonly DTO'er håndhæves i CI."]
     DashboardCore <==>|"3. 1:1 HTTP REST / JSON + Bearer JWT + RFC 7807 ProblemDetail"| BackendCore
     FrontendSlices <==>|"4. 1:1 DTO & Slice-spejling (/api/backend/* <-> /api/v1/*)"| BackendSlices
 
-    class JavaDomainCore,JavaWebCore,TsDomainCore,TsUiCore core
+    class JavaDomainCore,JavaWebCore,JavaGitCore,TsDomainCore,TsUiCore core
     class JavaSliceApp,JavaSliceClin,JavaSliceOps,TsSliceBooking,TsSliceClinical,TsSliceOps slice
     class TsLandingFeature,TsAuthGateway auth
     class JavaNote,TsNote data

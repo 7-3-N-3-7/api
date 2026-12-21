@@ -45,8 +45,8 @@ node "Lokal Docker Host (Docker Compose)" as DockerHost #F4F6F7 {
 
     package "Applikationslag (public-net & backend-net)" as AppLayer #EAFAF1 {
         component "frontend (Next.js 16 / React 19 BFF)\nplatform.localhost\nNextAuth + /api/backend/[...path] [Port: 3000]" as Frontend
-        component "backend (Spring Boot 3.3 / Java 17)\napi.localhost\nOAuth2 Resource Server [Port: 8081]" as Backend
-        database "JGit Fil-Repository\n./journal-repo (patients/<id>.md)\nImmutable SHA-1 Commit Historik" as JGitRepo #E8F8F5
+        component "backend (Spring Boot 4.2.1 / Java 25 LTS)\nVirtual Threads + HikariCP (<=20)\nOAuth2 Resource Server [Port: 8081]" as Backend
+        database "JGit Fil-Repository\n./journal-repo (refs/heads/*)\nGitBranchStorage SHA-1 Commit Historik" as JGitRepo #E8F8F5
     }
 
     package "Data, Cache & Event Streaming Lag (backend-net & kafka-net)" as DataLayer #EBF5FB {

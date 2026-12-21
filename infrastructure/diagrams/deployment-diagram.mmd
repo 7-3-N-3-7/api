@@ -30,12 +30,13 @@ Keycloak IAM Database")]
             Frontend["frontend (Dual-App & Next.js BFF)
 apps/landing (:5173) + apps/dashboard (:5174)
 NextAuth + /api/backend/* (:3000)"]
-            Backend["backend (Spring Boot 3.3 / Java 17)
+            Backend["backend (Spring Boot 4.2.1 / Java 25 LTS)
+Virtual Threads + HikariCP (max 20)
 7 aktive Vertical Slices + 2-Fils Core
 OAuth2 JWT + HMAC-SHA256 BFF (:8081)"]
             JGitRepo[("JGit Fil-Repository
-journal-repo
-Versionsstyret revisionsspor (ReentrantLock)")]
+journal-repo (refs/heads/*)
+GitBranchStorage (in-memory DirCache + CAS)")]
             Frontend -->|"BFF Proxy + Bearer JWT + HMAC-SHA256"| Backend
             Backend -->|"Read / Commit Markdown"| JGitRepo
         end
@@ -43,7 +44,7 @@ Versionsstyret revisionsspor (ReentrantLock)")]
         subgraph DataLayer ["Data-, Cache- & Event-lag (backend-net & kafka-net)"]
             direction LR
             BusinessDb[("business-db (postgres:16)
-Kerneforretning (3NF)")]
+max_connections=40 • Kerneforretning (3NF)")]
             MongoDb[("mongodb (mongo:7.0)
 integrate_mongo
 i18n_dictionaries")]

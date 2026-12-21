@@ -6,7 +6,7 @@
 - Schemas: **75** DTO-kontrakter
 - SHA-256: `5b61339fc0658c72…`
 
-## Backend Java 17 (8 Vertical Slices)
+## Backend Java 25 / Spring Boot 4.2.1 (8 Vertical Slices)
 ### AppointmentFeature
 - REST: `/api/v1/appointments`
 - Controllers: AppointmentController
@@ -66,34 +66,34 @@
 - Views: `AppointmentFeatureView`, `BookingFeatureView`
 - Hooks: `useAppointmentController()`, `useClinicBookingDirectory()`, `useWeeklyScheduleState()`
 - DeepReadonly DTOs: 8 (SSOT via @edujournal/contracts)
-### @edujournal/feature-booking (BookingFeature)
-- Views: `BookingFeatureView`
-- DeepReadonly DTOs: 1 (lokal)
 ### @edujournal/feature-clinic (ClinicPlatformFeature)
 - Views: `ClientConsentAndProfileView`, `ClientMarketplaceView`, `ClientPortalWorkspace`, `ClinicPlatformFeatureView`, `ConnectedPortalWorkspaceShell`
 - DeepReadonly DTOs: 14 (SSOT via @edujournal/contracts)
-### @edujournal/feature-finance (FinanceFeature)
-- Views: `FinanceFeatureView`
-- DeepReadonly DTOs: 12 (SSOT via @edujournal/contracts)
+### @edujournal/feature-user (UserFeature)
+- Views: `UserFeatureView`
+- DeepReadonly DTOs: 2 (SSOT via @edujournal/contracts)
+### @edujournal/feature-landing (LandingFeature)
+- Views: `LandingFeatureView`
+- DeepReadonly DTOs: 0 (lokal)
+### @edujournal/feature-journal (JournalFeature)
+- Views: `JournalFeatureView`
+- DeepReadonly DTOs: 5 (SSOT via @edujournal/contracts)
+### @edujournal/feature-booking (BookingFeature)
+- Views: `BookingFeatureView`
+- DeepReadonly DTOs: 1 (lokal)
 ### @edujournal/feature-i18n (I18nFeature)
 - Views: `CachedI18nProvider`, `I18nFeatureView`, `LanguageSwitcher`
 - Hooks: `useI18nCache()`, `useUiLocale()`
 - DeepReadonly DTOs: 2 (SSOT via @edujournal/contracts)
-### @edujournal/feature-journal (JournalFeature)
-- Views: `JournalFeatureView`
-- DeepReadonly DTOs: 5 (SSOT via @edujournal/contracts)
-### @edujournal/feature-landing (LandingFeature)
-- Views: `LandingFeatureView`
-- DeepReadonly DTOs: 0 (lokal)
-### @edujournal/feature-management (ManagementFeature)
-- Views: `ManagementFeatureView`
-- DeepReadonly DTOs: 1 (SSOT via @edujournal/contracts)
+### @edujournal/feature-finance (FinanceFeature)
+- Views: `FinanceFeatureView`
+- DeepReadonly DTOs: 12 (SSOT via @edujournal/contracts)
 ### @edujournal/feature-psychotraumatology (PsychotraumatologyFeature)
 - Views: `PsychotraumatologyFeatureView`
 - DeepReadonly DTOs: 1 (SSOT via @edujournal/contracts)
-### @edujournal/feature-user (UserFeature)
-- Views: `UserFeatureView`
-- DeepReadonly DTOs: 2 (SSOT via @edujournal/contracts)
+### @edujournal/feature-management (ManagementFeature)
+- Views: `ManagementFeatureView`
+- DeepReadonly DTOs: 1 (SSOT via @edujournal/contracts)
 
 ## Fælles BDD Specifikationer (12 filer, 78 scenarier)
 - `appointment.feature` — 11 scenarier

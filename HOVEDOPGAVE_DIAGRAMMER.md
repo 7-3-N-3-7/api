@@ -46,16 +46,16 @@ Dette flowchart viser den samlede udviklings-, SDLC- og CI/CD-pipeline på tvær
 flowchart TD
     subgraph LocalDev["1. Lokal Udvikling & Test-Loop"]
         US["Krav / GitHub Issue\n(Gherkin .feature & GitHub Projects v2)"] --> Branch["Træ-isomorf Branch\nfeature/<id>-<beskrivelse>"]
-        Branch --> Code["Outside-In BDD/TDD Kodning\n(Next.js 16 BFF + Spring Boot 3.3)"]
-        Code --> LocalTest{"Lokal Unit/TDD-test\n(JUnit 5 / Vitest)"}
+        Branch --> Code["Outside-In BDD/TDD Kodning\n(Next.js 16 BFF + Spring Boot 4.2.1 / Java 25)"]
+        Code --> LocalTest{"Lokal Unit/TDD-test\n(JUnit 6 / Vitest)"}
         LocalTest -- "Fejl" --> Code
     end
 
     subgraph GitHubCI["2. GitHub Actions CI, SDLC & 100% Verification"]
         LocalTest -- "Valid" --> Push["git push origin feature/..."]
-        Push --> CommitSync["SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2)"]
-        Push --> BackendTest["Backend Maven Test & Coverage\n• H2 In-Memory + Testcontainers PostgreSQL 16\n• JUnit 5 + Cucumber Java + OpenAPI 3.0.1 SSOT Export"]
-        BackendTest --> JaCoCo{"JaCoCo Coverage Gate\n6 tællere = 100% (sdlc:verify)\n/ >= 98% lokal Maven gate?"}
+        Push --> CommitSync["SDLC Commit Tag Sync\n(sdlc-commit-sync.yml -> GitHub Projects v2\nmed trunk- & closed-issue guard)"]
+        Push --> BackendTest["Backend Maven Test & Coverage (Java 25)\n• H2 In-Memory + Testcontainers 2 PostgreSQL 16\n• JUnit 6 + Cucumber-JVM 8 + OpenAPI 3.1.0 SSOT Export"]
+        BackendTest --> JaCoCo{"JaCoCo Coverage Gate (0.8.16)\nAlle 6 tællere = 100%\n(jacoco:check & sdlc:verify)?"}
         JaCoCo -- "Under tærskel" --> BuildFail["Build / SDLC Gate Fejler\n(jacoco:check / sdlc:verify)"]
         BuildFail --> Code
 
@@ -67,7 +67,7 @@ flowchart TD
         FrontendTest --> PRMerge
         CommitSync --> PRMerge
 
-        PRMerge --> SdlcVerify["SDLC Verify, OpenAPI 3.0.1 SSOT & Docs-as-Code Sync\n(sdlc-verify-and-sync.yml + deploy-diagrams-pages.yml)"]
+        PRMerge --> SdlcVerify["SDLC Verify, OpenAPI 3.1.0 SSOT & Docs-as-Code Sync\n(sdlc-verify-and-sync.yml + deploy-diagrams-pages.yml)"]
         PRMerge --> GHCRStaging["GHCR Staging Build (:dev)\n• SLSA Build Provenance + Trivy SARIF\n• ghcr.io/7-3-n-3-7/{backend,frontend}:dev"]
         GHCRStaging --> LocalRun["Lokal Docker Compose Verifikation\n(docker-compose.yml + Docker Secrets)"]
         GHCRStaging --> DigestPromote["Digest Promotion (Merge til main -> Released)\n• Ingen rebuild • SHA-256 Digest -> :main\n• Semver Release"]
@@ -217,7 +217,7 @@ erDiagram
     JGIT_COMMIT_LOG {
         STRING commit_hash PK "SHA-1 (40 tegn / 8 tegn kort)"
         STRING patient_file "./journal-repo/<clientUuid>.md"
-        STRING branch "Logisk tag: [Branch: main | trauma-therapy | ...]"
+        STRING branch "Fysisk Git ref: refs/heads/<branch>"
         STRING author_name
         STRING message
         TEXT blob_snapshot "Fuldt Markdown snapshot ved commit"
@@ -266,7 +266,7 @@ stateDiagram-v2
     state ACTIVE {
         [*] --> ValidatingAccess
         ValidatingAccess --> DateWindowCheck : Tjek validFrom <= LocalDate.now() <= validTo
-        DateWindowCheck --> BranchFilter : Gyldig dato → Filtrer JGit-historik på allowedBranches
+        DateWindowCheck --> BranchFilter : Gyldig dato → Læs kun fysiske refs/heads/<allowedBranches>
         BranchFilter --> PrivacyFilter : Filtrer på historyStartDate..historyEndDate & strip "Klinik Booking"-commits
         PrivacyFilter --> RestrictionCheck : Anvend customRestrictions (fx NO_PCL5_SCORES / NO_MOOD_SCORES)
     }
@@ -314,7 +314,7 @@ stateDiagram-v2
 
     note right of CONFIRMED
         Hver tilstandsovergang persisteres i PostgreSQL (appointments),
-        forsegles med en 8-tegns SHA-1 JGit commit i <clientUuid>.md
+        forsegles med en 8-tegns SHA-1 JGit commit på refs/heads/main (<clientUuid>.md)
         og udgiver et event på Kafka-topic "appointment-events".
     end note
 ```
@@ -336,7 +336,7 @@ Herunder følger et **Aktivitetsdiagram (Swimlane Flowchart)** og et **Sekvensdi
 
 ## 6.1 Domæne 1: `core` & Vertical Slices (`BaseDomainCore` + `BaseWebCore` $\leftrightarrow$ `baseDomainCore.ts` + `baseUiCore.tsx` $\rightarrow$ `<FeatureName>Feature`)
 
-De tre arkitekturdiagrammer [`docs/diagrams/core-and-slice-class-diagram.mmd`](file:///z:/home/work/projects/api/docs/diagrams/core-and-slice-class-diagram.mmd), [`docs/diagrams/fullstack-symmetry.mmd`](file:///z:/home/work/projects/api/docs/diagrams/fullstack-symmetry.mmd) og [`docs/diagrams/double-loop-tdd.mmd`](file:///z:/home/work/projects/api/docs/diagrams/double-loop-tdd.mmd) viser den komplette **1:1 Full-Stack Arkitektursymmetri** mellem Java 17 / Spring Boot 3.3-backend'en og TypeScript 5 / React 19-frontend'en:
+De tre arkitekturdiagrammer [`docs/diagrams/core-and-slice-class-diagram.mmd`](file:///z:/home/work/projects/api/docs/diagrams/core-and-slice-class-diagram.mmd), [`docs/diagrams/fullstack-symmetry.mmd`](file:///z:/home/work/projects/api/docs/diagrams/fullstack-symmetry.mmd) og [`docs/diagrams/double-loop-tdd.mmd`](file:///z:/home/work/projects/api/docs/diagrams/double-loop-tdd.mmd) viser den komplette **1:1 Full-Stack Arkitektursymmetri** mellem Java 25 LTS / Spring Boot 4.2.1-backend'en og TypeScript 5 / React 19-frontend'en:
 - **Backend Core (`com.platform.core`) $\leftrightarrow$ Frontend Core (`src/core`):**
   - [`BaseDomainCore.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/core/BaseDomainCore.java) $\leftrightarrow$ [`baseDomainCore.ts`](file:///z:/home/work/projects/api/frontend/src/core/baseDomainCore.ts) (Ren domænekerne uden UI/React-afhængigheder: `HasId<ID>`, `PageResponse<T>`, `ErrorCode`, `ProblemDetail`, `FrontendDomainException`, `DomainGuard` og den abstrakte `BaseApiService<DTO, ID>`).
   - [`BaseWebCore.java`](file:///z:/home/work/projects/api/backend/src/main/java/com/platform/core/BaseWebCore.java) $\leftrightarrow$ [`baseUiCore.tsx`](file:///z:/home/work/projects/api/frontend/src/core/baseUiCore.tsx) (Præsentations-supertype: den generiske `useBaseCrud<DTO, ID>` hook, RFC 7807 `<ProblemAlert />` med deterministiske `data-testid`-attributter samt `<PortalWorkspaceShell />`).
@@ -355,7 +355,7 @@ De tre arkitekturdiagrammer [`docs/diagrams/core-and-slice-class-diagram.mmd`](f
 classDiagram
     direction TB
 
-    namespace Backend_Java17 {
+    namespace Backend_Java25 {
         class BaseDomainCore_Java["BaseDomainCore.java (Zero-Web / Spring Data)"] {
             +interface HasId~ID~
             +enum ErrorCode
@@ -509,7 +509,7 @@ flowchart TD
     subgraph InfraLane["4. Persistens, JGit, Redis Cache & Kafka Event Swimlane"]
         S6 --> I1[("PostgreSQL: appointments\nGemmer Appointment entitet")]
         S7 --> I1
-        I1 --> I2["JournalGitService.commitJournalEntryWithHash()\n(ReentrantLock) Skriver 'Refs-Appointment' til <clientUuid>.md\nog gemmer gitCommitHash på Appointment"]
+        I1 --> I2["JournalGitService.commitJournalEntryWithHash()\n(GitBranchStorage CAS på refs/heads/main) Skriver 'Refs-Appointment'\ntil <clientUuid>.md og gemmer gitCommitHash på Appointment"]
         I2 --> I3["PlatformCacheService (Redisson/Redis i prod / ConcurrentHashMap i test):\n• evictByPrefix('appointments:client:' + clientUuid)\n• put('appointment:' + id, saved)"]
         I3 --> I4["PlatformEventService (Kafka):\npublishEvent('appointment-events', 'CREATED'/'UPDATED'/'CANCELLED')"]
     end
@@ -556,7 +556,7 @@ sequenceDiagram
     TF-->>Svc: Tilladt (void)
     Svc->>Repo: save(appointment med status="CONFIRMED") & COMMIT
     Repo-->>Svc: Appointment saved (id = UUID)
-    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "Aftale-Markdown", "Aftale oprettet", author) [gitWriteLock]
+    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "Aftale-Markdown", "Aftale oprettet", author) [GitBranchStorage refs/heads/main]
     JGit-->>Svc: 8-tegns SHA-1 gitCommitHash
     Svc->>Repo: save(saved med gitCommitHash)
     Svc->>Cache: evictByPrefix("appointments:client:" + clientUuid)
@@ -779,12 +779,12 @@ flowchart TD
         S5 -- "Klienten selv" --> S7["Fuld adgang til egne JournalEntries,\nmen strip INTERNAL_MEDICAL_NOTES-blok fra JGit-snapshots"]
     end
 
-    subgraph JGit_DB_Lane["4. Eclipse JGit (ReentrantLock) & PostgreSQL Persistens"]
-        S2 --> G1["JournalGitService.commitJournalEntryWithHash()\ngitWriteLock.lock(): append til <clientUuid>.md\ngit.add() + git.commit('[Branch: <branch>] ...') -> unlock()"]
+    subgraph JGit_DB_Lane["4. Eclipse JGit (GitBranchStorage refs/heads/*) & PostgreSQL Persistens"]
+        S2 --> G1["JournalGitService -> GitBranchStorage.appendAndCommit()\nIn-memory DirCache + ObjectInserter + CAS RefUpdate på refs/heads/<branch>\n(nul working-tree checkouts • fsync & RW-lås)"]
         S4 --> G1
         G1 --> G2[("PostgreSQL:\njournal_entries & therapist_clinical_notes\n+ link appointment.journalEntryId")]
 
-        S6 --> G3["JournalGitService.getCommitHistory()\n• Filtrer på logiske allowedBranches-tags & datointerval\n• Skjul klientens private 'Klinik Booking' commits for terapeuter\n• Returner commits med 8-tegns SHA-1 hash & snapshot"]
+        S6 --> G3["JournalGitService.getCommitHistory()\n• Læs kun fysiske refs/heads/<allowedBranches> & datointerval\n• Skjul klientens private 'Klinik Booking' commits for terapeuter\n• Returner commits med 8-tegns SHA-1 hash & snapshot"]
         S7 --> G3
     end
 ```
@@ -803,14 +803,14 @@ sequenceDiagram
     participant NoteRepo as TherapistClinicalNoteRepository
     participant JGit as JournalGitService (Eclipse JGit)
 
-    Note over Client,JGit: Del 1: Klient skriver journalindlæg med logisk JGit branch-tag
+    Note over Client,JGit: Del 1: Klient skriver journalindlæg til fysisk JGit-branch (refs/heads/trauma-therapy)
     Client->>Ctrl: POST /api/v1/journals (title, content, moodRating=8, gitBranch="trauma-therapy", sharedWithTherapists=true)
     Ctrl->>Svc: createJournalEntry(dto, auth)
     activate Svc
     Svc->>Svc: toEntity(dto) -> JournalEntry
     Svc->>JGit: commitJournalEntryWithHash(clientUuid, markdownContent, "Added journal entry: ...", clientName, "trauma-therapy")
     activate JGit
-    JGit->>JGit: gitWriteLock.lock() -> Append til <clientUuid>.md\ngit.add() + git.commit("[Branch: trauma-therapy] ...") -> unlock()
+    JGit->>JGit: GitBranchStorage.appendAndCommit("trauma-therapy", <clientUuid>.md)\nIn-memory DirCache + ObjectInserter + CAS RefUpdate -> refs/heads/trauma-therapy
     JGit-->>Svc: commitHash (fx "9c0d1e2f")
     deactivate JGit
     Svc->>JRepo: save(entry med gitCommitHash="9c0d1e2f")
@@ -824,7 +824,7 @@ sequenceDiagram
     Ctrl->>Svc: createTherapistNote(payload, auth)
     activate Svc
     Svc->>Svc: hasTherapistRole(auth) & sanitizeInternalNoteText(note)
-    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "<!-- INTERNAL_MEDICAL_NOTES -->\n" + sanitized + "\n<!-- /INTERNAL_MEDICAL_NOTES -->", ...) [gitWriteLock]
+    Svc->>JGit: commitJournalEntryWithHash(clientUuid, "<!-- INTERNAL_MEDICAL_NOTES -->\n" + sanitized + "\n<!-- /INTERNAL_MEDICAL_NOTES -->", ...) [GitBranchStorage CAS]
     JGit-->>Svc: commitHash (fx "3f4a5b6c")
     Svc->>NoteRepo: save(TherapistClinicalNote med gitCommitHash="3f4a5b6c")
     Svc-->>Ctrl: TherapistClinicalNote
@@ -837,7 +837,7 @@ sequenceDiagram
     Svc->>HsPort: findByClientUuidAndTherapistUuid(clientUuid, tUuid)
     HsPort-->>Svc: ClientTherapistHandshake (ACTIVE, allowedBranches=["trauma-therapy"], historyStartDate..EndDate)
     Svc->>JGit: getCommitHistory(clientUuid, isTherapist=true, journalService, startDate, endDate, tUuid, ["trauma-therapy"])
-    Note over JGit: 1. Frasorterer klientens private "Klinik Booking" aftale-commits\n2. Filtrerer på allowedBranches ("trauma-therapy") og datointerval\n3. Bevarer INTERNAL_MEDICAL_NOTES da isTherapist == true
+    Note over JGit: 1. Læser kun fysisk refs/heads/trauma-therapy (allowedBranches)\n2. Frasorterer klientens private "Klinik Booking" aftale-commits & tjekker datointerval\n3. Bevarer INTERNAL_MEDICAL_NOTES da isTherapist == true
     JGit-->>Svc: Filtreret List<Map<String, String>> commits
     Svc-->>Ctrl: List<Map<String, String>>
     Ctrl-->>Therapist: HTTP 200 OK (Kun tilladte branches & kliniske commits)
@@ -1038,7 +1038,7 @@ sequenceDiagram
 
 # 7. Frontend 1:1 Symmetri, Dual-App Separation of Concerns (`apps/landing` vs. `apps/dashboard`) & RBAC (`RoleGuard`)
 
-For at opnå 1:1 arkitektonisk symmetri mellem Java 17 / Spring Boot 3-backenden og TypeScript 5 / React 19-frontenden — samtidig med at **Zero-Trust Separation of Concerns (SoC)** håndhæves på klientsiden — er frontenden struktureret som en **Hybrid Dual-App & BFF Arkitektur** med en **2-Fils Core (`baseDomainCore.ts` + `baseUiCore.tsx`)**, et offentligt **Zero-Trust Gateway-lag (`authGateway.ts` + `LandingFeature.tsx`)** i [`apps/landing`](file:///z:/home/work/projects/api/frontend/apps/landing/src/App.tsx) (Port 5173) og en **Rollebaseret Portal (`AuthProvider` + `<RoleGuard />`)** i [`apps/dashboard`](file:///z:/home/work/projects/api/frontend/apps/dashboard/src/App.tsx) (Port 5174) samt Next.js 16 BFF (Port 3000).
+For at opnå 1:1 arkitektonisk symmetri mellem Java 25 LTS / Spring Boot 4.2.1-backenden og TypeScript 5 / React 19-frontenden — samtidig med at **Zero-Trust Separation of Concerns (SoC)** håndhæves på klientsiden — er frontenden struktureret som en **Hybrid Dual-App & BFF Arkitektur** med en **2-Fils Core (`baseDomainCore.ts` + `baseUiCore.tsx`)**, et offentligt **Zero-Trust Gateway-lag (`authGateway.ts` + `LandingFeature.tsx`)** i [`apps/landing`](file:///z:/home/work/projects/api/frontend/apps/landing/src/App.tsx) (Port 5173) og en **Rollebaseret Portal (`AuthProvider` + `<RoleGuard />`)** i [`apps/dashboard`](file:///z:/home/work/projects/api/frontend/apps/dashboard/src/App.tsx) (Port 5174) samt Next.js 16 BFF (Port 3000).
 
 ### 7.1 Arkitekturdiagram: Dual-App SoC (`apps/landing` vs. `apps/dashboard`) & RBAC (`RoleGuard`)
 
@@ -1070,7 +1070,7 @@ flowchart TB
         DomainSlices --> UiCore
     end
 
-    subgraph BackendZone["Spring Boot 3 Backend (:8080 / :8081)"]
+    subgraph BackendZone["Spring Boot 4.2.1 Backend (Java 25 Virtual Threads, :8081)"]
         JavaWeb["BaseWebCore.java\nBaseController<Entity, DTO>\nGlobalExceptionHandler (RFC 7807)"]
         JavaDomain["BaseDomainCore.java\nBaseService<Entity, DTO>\nErrorCode & DomainException"]
         JavaWeb --> JavaDomain
@@ -1093,7 +1093,7 @@ sequenceDiagram
     participant Slice as Vertical Slice (fx ManagementFeature / JournalFeature)
     participant Svc as Module-Private <Name>ApiService (baseDomainCore.ts)
     participant BFF as Next.js 16 BFF Proxy (/api/backend/*)
-    participant API as Spring Boot 3 Backend (/api/v1/*)
+    participant API as Spring Boot 4.2.1 Backend (/api/v1/*)
 
     Visitor->>Landing: Klikker på "Virksomhedsledelse Login" (eller Klient / Terapeut)
     Landing->>AG: AuthGateway.initiateLogin("MANAGEMENT")

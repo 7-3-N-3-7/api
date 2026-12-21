@@ -10,9 +10,9 @@ Kør Cucumber-test -> FEJLER (Invalid)"]
 Verificér HTTP 409 & RFC 7807 ProblemDetail -> BESTÅR (Valid)"]
     end
 
-    subgraph InnerLoop ["Indre Loop: TDD / JUnit 5 & Mockito (Domænelogik i Isolation)"]
+    subgraph InnerLoop ["Indre Loop: TDD / JUnit 6 & Mockito (Domænelogik i Isolation)"]
         direction TB
-        UnitInvalid["3. Skriv JUnit 5 Unit Test (<Feature>ServiceTest.java)
+        UnitInvalid["3. Skriv JUnit 6 Unit Test (<Feature>ServiceTest.java)
 Mock Repository -> Test validateBeforeCreate() -> FEJLER (Invalid)"]
         ImplSlice["4. Implementér Vertical Slice (<Feature>Feature.java)
 Brug ErrorCode.CONFLICT.require(...) i Service -> BESTÅR (Valid)"]

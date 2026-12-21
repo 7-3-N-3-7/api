@@ -748,7 +748,7 @@ async function main() {
     await browser.close();
   }
 
-  const activePdfNames = new Set(jobs.map((j) => `${j.slug}.pdf`));
+  const activePdfNames = new Set([...jobs.map((j) => `${j.slug}.pdf`), "forside.pdf"]);
   for (const existing of fs.readdirSync(OUT_DIR)) {
     if (existing.endsWith(".pdf") && !activePdfNames.has(existing)) {
       fs.unlinkSync(path.join(OUT_DIR, existing));
