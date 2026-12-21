@@ -1,10 +1,10 @@
 # EduJournal Live Codebase Map (Auto-genereret)
 
-## OpenAPI 3.0.1 Kontrakt (SSOT)
+## OpenAPI 3.1.0 Kontrakt (SSOT)
 - Spec: `EduJournal Platform API` (v1)
 - Endpoints: **74** REST paths
 - Schemas: **75** DTO-kontrakter
-- SHA-256: `4eb9e593b848ddc0…`
+- SHA-256: `5b61339fc0658c72…`
 
 ## Backend Java 17 (8 Vertical Slices)
 ### AppointmentFeature
@@ -66,42 +66,43 @@
 - Views: `AppointmentFeatureView`, `BookingFeatureView`
 - Hooks: `useAppointmentController()`, `useClinicBookingDirectory()`, `useWeeklyScheduleState()`
 - DeepReadonly DTOs: 8 (SSOT via @edujournal/contracts)
-### @edujournal/feature-clinic (ClinicPlatformFeature)
-- Views: `ClientConsentAndProfileView`, `ClientMarketplaceView`, `ClientPortalWorkspace`, `ClinicPlatformFeatureView`, `ConnectedPortalWorkspaceShell`
-- DeepReadonly DTOs: 14 (SSOT via @edujournal/contracts)
-### @edujournal/feature-user (UserFeature)
-- Views: `UserFeatureView`
-- DeepReadonly DTOs: 2 (SSOT via @edujournal/contracts)
-### @edujournal/feature-landing (LandingFeature)
-- Views: `LandingFeatureView`
-- DeepReadonly DTOs: 0 (lokal)
-### @edujournal/feature-journal (JournalFeature)
-- Views: `JournalFeatureView`
-- DeepReadonly DTOs: 5 (SSOT via @edujournal/contracts)
 ### @edujournal/feature-booking (BookingFeature)
 - Views: `BookingFeatureView`
 - DeepReadonly DTOs: 1 (lokal)
+### @edujournal/feature-clinic (ClinicPlatformFeature)
+- Views: `ClientConsentAndProfileView`, `ClientMarketplaceView`, `ClientPortalWorkspace`, `ClinicPlatformFeatureView`, `ConnectedPortalWorkspaceShell`
+- DeepReadonly DTOs: 14 (SSOT via @edujournal/contracts)
+### @edujournal/feature-finance (FinanceFeature)
+- Views: `FinanceFeatureView`
+- DeepReadonly DTOs: 12 (SSOT via @edujournal/contracts)
 ### @edujournal/feature-i18n (I18nFeature)
 - Views: `CachedI18nProvider`, `I18nFeatureView`, `LanguageSwitcher`
 - Hooks: `useI18nCache()`, `useUiLocale()`
 - DeepReadonly DTOs: 2 (SSOT via @edujournal/contracts)
-### @edujournal/feature-finance (FinanceFeature)
-- Views: `FinanceFeatureView`
-- DeepReadonly DTOs: 12 (SSOT via @edujournal/contracts)
-### @edujournal/feature-psychotraumatology (PsychotraumatologyFeature)
-- Views: `PsychotraumatologyFeatureView`
-- DeepReadonly DTOs: 1 (SSOT via @edujournal/contracts)
+### @edujournal/feature-journal (JournalFeature)
+- Views: `JournalFeatureView`
+- DeepReadonly DTOs: 5 (SSOT via @edujournal/contracts)
+### @edujournal/feature-landing (LandingFeature)
+- Views: `LandingFeatureView`
+- DeepReadonly DTOs: 0 (lokal)
 ### @edujournal/feature-management (ManagementFeature)
 - Views: `ManagementFeatureView`
 - DeepReadonly DTOs: 1 (SSOT via @edujournal/contracts)
+### @edujournal/feature-psychotraumatology (PsychotraumatologyFeature)
+- Views: `PsychotraumatologyFeatureView`
+- DeepReadonly DTOs: 1 (SSOT via @edujournal/contracts)
+### @edujournal/feature-user (UserFeature)
+- Views: `UserFeatureView`
+- DeepReadonly DTOs: 2 (SSOT via @edujournal/contracts)
 
-## Fælles BDD Specifikationer (11 filer, 75 scenarier)
+## Fælles BDD Specifikationer (12 filer, 78 scenarier)
 - `appointment.feature` — 11 scenarier
 - `clinic.feature` — 10 scenarier
 - `core_architecture.feature` — 2 scenarier
 - `encapsulation_boundaries.feature` — 2 scenarier
 - `finance.feature` — 10 scenarier
 - `i18n.feature` — 7 scenarier
+- `java25_spring_boot4_virtual_threads.feature` — 3 scenarier
 - `journal.feature` — 8 scenarier
 - `management.feature` — 3 scenarier
 - `psychotraumatology.feature` — 5 scenarier
