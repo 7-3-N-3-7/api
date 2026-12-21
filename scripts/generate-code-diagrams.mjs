@@ -191,6 +191,7 @@ function buildBackendMermaid(parsedFiles) {
     "ErrorCode",
     "DomainException",
     "GlobalExceptionHandler",
+    "GitBranchStorage",
   ]);
 
   lines.push("  namespace Core {");
@@ -199,13 +200,15 @@ function buildBackendMermaid(parsedFiles) {
       if (t.role === "Slice" || t.name === "BaseDomainCore" || t.name === "BaseWebCore") continue;
       if (!coreBaseNames.has(t.name)) continue;
       const stereo =
-        t.kind === "interface"
-          ? "<<interface>>"
-          : t.kind === "enum"
-            ? "<<enumeration>>"
-            : t.role === "ControllerAdvice"
-              ? "<<RestControllerAdvice>>"
-              : "<<abstract>>";
+        t.name === "GitBranchStorage"
+          ? "<<JGitPlumbing>>"
+          : t.kind === "interface"
+            ? "<<interface>>"
+            : t.kind === "enum"
+              ? "<<enumeration>>"
+              : t.role === "ControllerAdvice"
+                ? "<<RestControllerAdvice>>"
+                : "<<abstract>>";
       lines.push(`    class ${sanitizeId(t.name)} {`);
       lines.push(`      ${stereo}`);
       lines.push("    }");
@@ -308,7 +311,7 @@ function buildBackendPlantUml(parsedFiles) {
   const lines = [
     "@startuml",
     "' AUTO-GENERATED FROM 7-3-N-3-7/backend (scripts/generate-code-diagrams.mjs)",
-    "title EduJournal Backend — Live Java 17 Vertical Slice Class Diagram",
+    "title EduJournal Backend — Live Java 25 / Spring Boot 4.2.1 Vertical Slice Class Diagram",
     "left to right direction",
     "skinparam shadowing false",
     "skinparam roundcorner 8",
@@ -335,6 +338,7 @@ function buildBackendPlantUml(parsedFiles) {
     "ErrorCode",
     "DomainException",
     "GlobalExceptionHandler",
+    "GitBranchStorage",
   ]);
 
   const coreFiles = parsedFiles.filter((f) => f.category === "core");
@@ -345,8 +349,16 @@ function buildBackendPlantUml(parsedFiles) {
   for (const f of coreFiles) {
     for (const t of f.types) {
       if (!coreBaseNames.has(t.name)) continue;
-      const kw = t.kind === "interface" ? "interface" : t.kind === "enum" ? "enum" : "abstract class";
-      lines.push(`  ${kw} ${sanitizeId(t.name)} <<Core>>`);
+      const kw =
+        t.name === "GitBranchStorage"
+          ? "class"
+          : t.kind === "interface"
+            ? "interface"
+            : t.kind === "enum"
+              ? "enum"
+              : "abstract class";
+      const stereo = t.name === "GitBranchStorage" ? "<<JGitPlumbing>>" : "<<Core>>";
+      lines.push(`  ${kw} ${sanitizeId(t.name)} ${stereo}`);
     }
   }
   lines.push("}");
@@ -607,7 +619,7 @@ function scanOpenApi() {
   const pathsCount = Object.keys(json.paths || {}).length;
   const schemasCount = Object.keys(json.components?.schemas || {}).length;
   return {
-    openapiVersion: json.openapi || "3.0.1",
+    openapiVersion: json.openapi || "3.1.0",
     title: json.info?.title || "EduJournal API",
     version: json.info?.version || "1.0.0",
     pathsCount,
@@ -640,7 +652,7 @@ function buildCodebaseMarkmap(backendFiles, frontendFiles, featureSpecs, openApi
       if (!backendSlices.has(f.sliceName)) backendSlices.set(f.sliceName, []);
       backendSlices.get(f.sliceName).push(f);
     }
-    lines.push(`## Backend Java 17 (${backendSlices.size} Vertical Slices)`);
+    lines.push(`## Backend Java 25 / Spring Boot 4.2.1 (${backendSlices.size} Vertical Slices)`);
     for (const [sliceName, files] of backendSlices) {
       const allTypes = files.flatMap((f) => f.types);
       const sliceClass =

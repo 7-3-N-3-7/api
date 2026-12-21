@@ -12,13 +12,17 @@
   - `baseDomainCore.ts` (`BaseApiService`, `DomainGuard`, `ErrorCode`, `ProblemDetail`)
   - `baseUiCore.tsx` (`useBaseCrud`, `ConfirmActionDialog`, `ProblemAlert`, `WorkspaceShell`)
 - Kontraktsikkerhed
-  - `src/generated/api-types.ts` auto-genereret fra OpenAPI 3.0.1 SSOT
+  - `src/generated/api-types.ts` auto-genereret fra OpenAPI 3.1.0 SSOT
   - `npm run check:api-types` verificerer SHA-256 paritet i CI
 
-## Backend (Spring Boot 3.3 / Java 17)
-- 2-Fils Backend Core
+## Backend (Spring Boot 4.2.1 / Java 25 LTS / Jakarta EE 11)
+- 2-Fils Backend CRUD Core + JGit Plumbing (`com.platform.core`)
   - `BaseDomainCore.java` (`Identifiable`, `HasId`, `ErrorCode`, `BaseRepository`, `BaseService`)
-  - `BaseWebCore.java` (`BaseController`, global RFC 7807 `ProblemDetail` handler)
+  - `BaseWebCore.java` (`BaseController`, global RFC 7807/9457 `ProblemDetail` handler)
+  - `GitBranchStorage.java` (fysiske `refs/heads/*` JGit-branches via in-memory `DirCache` & CAS `RefUpdate`)
+- Virtual Threads & Bounded HikariCP
+  - `spring.threads.virtual.enabled=true` + `spring.jpa.open-in-view=false`
+  - `edujournal-hikari-pool` (`maximum-pool-size=20` mod PostgreSQL `max_connections=40`)
 - Indkapslede Vertical Feature Slices (`com.platform.features.*`)
   - `AppointmentFeature` — booking, konflikttjek & Timefold AI Solver
   - `ClinicPlatformFeature` — CVR-organisationer, ydelser & klient-terapeut-handshakes
@@ -32,12 +36,12 @@
   - `SecurityConfig` — OAuth2 Resource Server JWT + rolle-mapping
   - `PlatformCacheService` — Redis caching & invalidering
   - `PlatformEventService` — Kafka domæneevents
-  - `OpenApiConfig` — deterministisk OpenAPI 3.0.1 eksport
+  - `OpenApiConfig` — deterministisk OpenAPI 3.1.0 eksport (Springdoc 3.3.0 / Jackson 3)
 
 ## Polyglot Persistens & Runtime
 - PostgreSQL (`business-db`) — transaktionelle entiteter (brugere, klinikker, aftaler, handshakes, finans, PCL-5)
 - MongoDB (`i18n_dictionaries`) — dynamiske flersprogede ordbøger
-- Eclipse JGit (`journal-repo`) — uforanderligt revisionsspor & privatlivsfiltrering
+- Eclipse JGit (`journal-repo`) — uforanderligt revisionsspor på fysiske Git-branches (`refs/heads/*`) & privatlivsfiltrering
 - Redis — hurtig read-through cache for i18n & opslagsdata
 - Apache Kafka — asynkrone domæneevents på tværs af slices
 - Edge & Identitet

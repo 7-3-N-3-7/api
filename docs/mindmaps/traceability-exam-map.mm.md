@@ -35,7 +35,7 @@
   - 3 fysiske repos (`api`, `backend`, `frontend`) + `package-private` Vertical Slices
   - Verifikation: `GenericBaseArchitectureTest` + REST Assured + Cucumber.js
 - **NFK-02: Maintainability (100 % Gates)**
-  - Backend: 6 JaCoCo-tællere = 100 % i CI (≥ 98 % lokal Maven)
+  - Backend: 6 JaCoCo-tællere = 100 % i både lokal Maven (`jacoco:check`) og CI (`0.8.16`)
   - Frontend + `sdlc/core/`: 4 Istanbul-tællere = 100 % i Vitest
   - Verifikation: `npm run sdlc:verify` (`SDLC Full-Stack Gate`)
 - **NFK-03: Security & GDPR**
@@ -45,7 +45,7 @@
   - 0 nøgler i Git; read-only `/run/secrets/*` via `entrypoint-secrets.sh`
   - Sanitized `EduJournal-realm.prod.json` + Trivy SARIF scan
 - **NFK-05: Auditability**
-  - Kryptografisk SHA-1 hash, forfatter, tidsstempel og `[Branch: ...]`-tag i Eclipse JGit
+  - Kryptografisk SHA-1 hash, forfatter, tidsstempel og fysiske Git-branches (`refs/heads/*`) i Eclipse JGit (`GitBranchStorage`)
   - Persistent `journal_repo_data` Docker-volumen
 - **NFK-06: 1:1 Arkitektursymmetri**
   - Backend 2-Fils Core (`BaseDomainCore.java` + `BaseWebCore.java`)
@@ -56,7 +56,7 @@
 - **Delt Gherkin SSOT (`specs/features/`)**
   - Scenarier tagget med `@issue-N`, `@parent-N`, `@fullstack`
   - Afvikles ensartet i både Cucumber-JVM (backend) og Cucumber.js (frontend)
-- **OpenAPI 3.0.1 SSOT (`specs/openapi/openapi.json`)**
+- **OpenAPI 3.1.0 SSOT (`specs/openapi/openapi.json`)**
   - Deterministisk eksport i `OpenApiExportTest` (74 paths / 75 schemas)
   - SHA-256 kontraktvalidering mod `frontend/src/generated/api-types.ts`
 - **GitHub Projects v2 Tilstandsmaskine (`sdlc-domain.ts`)**

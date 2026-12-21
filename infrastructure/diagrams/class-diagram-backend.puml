@@ -16,7 +16,7 @@ skinparam class {
     HeaderBackgroundColor #F4F6F7
 }
 
-title Backend Klassediagram (com.platform - Java 17 / Spring Boot 3.3 - Generisk Base Arkitektur & Spring IoC DI Swimlanes)
+title Backend Klassediagram (com.platform - Java 25 LTS / Spring Boot 4.2.1 - Generisk Base Arkitektur & Spring IoC DI Swimlanes)
 
 package "Generic Core Base Layer (com.platform.core)" as PkgCore #F9EBEA {
     abstract class "BaseController<Entity extends BaseEntity<ID>, DTO extends BaseDTO<ID>, ID>" as BaseController <<AbstractController>> {

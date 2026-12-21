@@ -9,7 +9,7 @@ Validerer OIDC-session mod Keycloak IAM & vedhæfter Bearer JWT"]
         UserAction -->|"1. Udløser API-kald"| BffAuth
     end
 
-    subgraph WebLayer ["2. Web-lag (BaseWebCore.BaseController)"]
+    subgraph WebLayer ["2. Web-lag (BaseWebCore.BaseController • Java 25 Virtual Threads)"]
         direction LR
         Dispatcher["Spring DispatcherServlet & SecurityConfig
 Verificerer JWT-signatur & router til /api/v1/..."]
@@ -43,7 +43,7 @@ Returnerer RFC 7807 ProblemDetail (HTTP 400/403/404/409)"]
 eller I18nDictionaryRepository (MongoDB)"]
         SideEffects{"Kræver ekstern
 systemsynkronisering?"}
-        AuditSideEffects["• JGit SHA-1 commit (Journal & Aftaler)
+        AuditSideEffects["• JGit SHA-1 commit på refs/heads/* (GitBranchStorage)
 • PlatformCacheService (Redis L2 invalidering)
 • PlatformEventService (Kafka event)"]
 

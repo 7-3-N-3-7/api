@@ -70,7 +70,8 @@ classDiagram
         }
 
         class FinanceGitService {
-            <<Service JGit Finansbilag>>
+            <<Service JGit Finansbilag refs/heads/*>>
+            -GitBranchStorage branchStorage
             +init() void
             +commitFinancialVoucher(...) String
             +getClientFinanceHistory(UUID clientUuid) List~Map~

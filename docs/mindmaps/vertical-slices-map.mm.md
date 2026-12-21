@@ -1,9 +1,10 @@
 # Vertical Feature Slices & Domæneoversigt
 
-## Core Framework (2-Fils Symmetri)
-- Backend: `BaseDomainCore.java` & `BaseWebCore.java`
-  - `Identifiable`, `HasId`, `ErrorCode` (RFC 7807 `ProblemDetail`)
+## Core Framework (2-Fils CRUD Symmetri + JGit Plumbing)
+- Backend: `BaseDomainCore.java` & `BaseWebCore.java` (+ `GitBranchStorage.java`)
+  - `Identifiable`, `HasId`, `ErrorCode` (RFC 7807/9457 `ProblemDetail`)
   - `BaseRepository<T>`, `BaseService<E, D>`, `BaseController<E, D>`
+  - `GitBranchStorage`: fysiske `refs/heads/*` JGit-branches uden working-tree checkout
 - Frontend: `baseDomainCore.ts` & `baseUiCore.tsx` + `authGateway.ts`
   - `BaseApiService<D>`, `DomainGuard`, `useBaseCrud`, `WorkspaceShell`
 
@@ -21,7 +22,7 @@
 - `JournalFeature` (`/api/v1/journals`)
   - Privat klientdagbog & fortrolige terapeutnoter (`INTERNAL_MEDICAL_NOTES`)
   - Semantisk zoom-tidslinje (Makro / Meso / Mikro)
-  - Eclipse JGit versionsstyring med 4-trins privatlivsfiltrering
+  - Eclipse JGit versionsstyring på fysiske `refs/heads/*`-branches med 4-trins privatlivsfiltrering
   - Spejler: `frontend/src/features/journal/JournalFeature.tsx`
 - `PsychotraumatologyFeature` (`/api/v1/psychotraumatology/tests`)
   - DSM-5 PCL-5 screening (20 spørgsmål, 4 symptomklynger, score 0–80)
@@ -40,7 +41,7 @@
   - Komplethedsoversigt, fallback-kæde & Redis-cache
   - Spejler: `frontend/src/features/i18n/I18nFeature.tsx`
 - `UserFeature` (`/api/users`, `/api/v1/user/profile`, `/api/v1/public/health`)
-  - Brugerstyring med `WRITE_ONLY` password & rollevalidering (`CLIENT`, `THERAPIST`, `ADMIN`)
+  - Brugerstyring med 0 `password`-felter, `ROLE_ADMIN`-lås på `POST` & rollevalidering (`CLIENT`, `THERAPIST`, `ADMIN`)
   - Keycloak JWT profiludtræk
   - Spejler: `frontend/src/features/user/UserFeature.tsx`
 - `ManagementFeature` (`/api/v1/management`)

@@ -4,7 +4,7 @@
 - `sdlc-domain.ts` — Ren, domæneuafhængig tilstandsmaskine
   - Branch-navngivning & hierarkisk sub-issue-evaluering
   - Parsere for Cucumber JSON, JaCoCo XML (6 tællere) og Istanbul JSON (4 tællere)
-  - OpenAPI 3.0.1 SSOT SHA-256 kontraktvalidering
+  - OpenAPI 3.1.0 SSOT SHA-256 kontraktvalidering
   - GHCR release-planlægning, digest-validering og rollback-kontrakt
 - `sdlc-github.ts` — GitHub CLI / GraphQL adapter
   - Synkroniserer GitHub Issues, Sub-Issues og Projects v2 felter
@@ -30,8 +30,8 @@
   - Bottom-up `@spawn-subissue` opretter automatisk manglende sub-issues
 
 ## 100 % Full-Stack Quality Gates
-- `2a` Backend Gate (`7-3-N-3-7/backend`)
-  - JUnit 5 + Cucumber-JVM mod fælles `specs/features/`
+- `2a` Backend Gate (`7-3-N-3-7/backend` — Java 25 LTS / Spring Boot 4.2.1)
+  - JUnit 6 + Cucumber-JVM 8 mod fælles `specs/features/`
   - 100 % JaCoCo på alle 6 tællere (Instruction, Branch, Line, Complexity, Method, Class)
   - Deterministisk `OpenApiExportTest` eksport
 - `2b` Frontend & SDLC Core Gate (`7-3-N-3-7/frontend` + `sdlc/core`)

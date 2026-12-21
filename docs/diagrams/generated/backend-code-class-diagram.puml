@@ -1,6 +1,6 @@
 @startuml
 ' AUTO-GENERATED FROM 7-3-N-3-7/backend (scripts/generate-code-diagrams.mjs)
-title EduJournal Backend — Live Java 17 Vertical Slice Class Diagram
+title EduJournal Backend — Live Java 25 / Spring Boot 4.2.1 Vertical Slice Class Diagram
 left to right direction
 skinparam shadowing false
 skinparam roundcorner 8
@@ -25,6 +25,7 @@ package "com.platform.core" #EFF6FF {
   abstract class BaseService <<Core>>
   abstract class BaseController <<Core>>
   abstract class GlobalExceptionHandler <<Core>>
+  class GitBranchStorage <<JGitPlumbing>>
 }
 
 package "com.platform.config" #FEFCE8 {

@@ -84,12 +84,15 @@ package "3. Service & JGit Versioning Swimlane" as LaneSvc #F4ECF7 {
         +hasTherapistRole(auth: Authentication): boolean
     }
 
-    class JournalGitService <<@Service (Eclipse JGit)>> {
+    class JournalGitService <<@Service (Eclipse JGit refs/heads/*)>> {
         -repoPath: String
         -git: Git
+        -branchStorage: GitBranchStorage
+        -historyCache: Map (LRU 512)
         +init(): void
-        +commitJournalEntryWithHash(patientId: String, content: String, msg: String, author: String): String
-        +readJournalEntry(patientId: String): String
+        +commitJournalEntryWithHash(patientId: String, content: String, msg: String, author: String, branch: String): String
+        +listBranches(): List<String>
+        +readJournalEntry(patientId: String, branch: String): String
         +getCommitHistory(patientId: String, isTherapist: boolean, journalService: JournalService, from: LocalDate, to: LocalDate, therapistUuid: String): List<Map<String, String>>
     }
 

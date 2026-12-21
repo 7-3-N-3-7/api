@@ -17,10 +17,10 @@ flowchart TD
 • Eksekvér Cucumber-JVM mod specs/features/ (not @ui-only)
 • Resultat: FEJLER (Invalid) — manglende slice eller endpoint"]
         Step4["4. Backend TDD (Inner Loop)
-• Skriv fejlende JUnit 5 unit-tests oven på BaseDomainCore & BaseWebCore
+• Skriv fejlende JUnit 6 unit-tests oven på BaseDomainCore & BaseWebCore
 • Implementér <Name>Feature.java -> BESTÅR (Valid)"]
         Step5["5. Backend Verifikation & 100 % JaCoCo Gate
-• Kør JUnit 5 + Cucumber-JVM (cucumber-report.json)
+• Kør JUnit 6 + Cucumber-JVM 8 (cucumber-report.json)
 • Alle 6 JaCoCo-tællere = 100 % -> BESTÅR (Valid)"]
         Step3 -->|"3. Driver implementation"| Step4
         Step4 -->|"4. Kvalitetssikring"| Step5
